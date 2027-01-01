@@ -1,53 +1,52 @@
-# Arcade body anatomy & collision detail (Phaser 4.3)
+# Anatomi body Arcade & detail collision (Phaser 4.3)
 
-Depth on the Arcade `Body` and the collision system. The `SKILL.md` covers the
-common path; reach for this when tuning feel, shaping hitboxes, or filtering
-collisions.
+Pendalaman soal `Body` Arcade dan sistem collision. `SKILL.md` membahas jalur umum; buka file ini saat
+nyetel rasa gerak, membentuk hitbox, atau menyaring collision.
 
 Contents:
 
-- Dynamic vs static bodies
-- Movement properties (table)
-- Custom hitboxes
-- Colliders, overlaps, and callbacks
-- Contact state (`touching`, `blocked`, `wasTouching`)
-- World bounds
-- Collision categories & masks
+- Body dynamic vs static
+- Property gerakan (tabel)
+- Hitbox custom
+- Collider, overlap, dan callback
+- State kontak (`touching`, `blocked`, `wasTouching`)
+- Batas world
+- Collision category & mask
 - Debugging
 
-## Dynamic vs static bodies
+## Body dynamic vs static
 
-- **Dynamic** (`this.physics.add.sprite`, `image`, `group`): moved by velocity,
-  acceleration, drag, and gravity; pushed by collisions.
-- **Static** (`staticImage`, `staticSprite`, `staticGroup`): never moves, never
-  pushed. Cheaper. Use for ground, walls, platforms. After moving its parent game
-  object, call `body.updateFromGameObject()` (or `gameObject.refreshBody()`) so the
-  body re-syncs — static bodies do **not** track their parent automatically.
+- **Dynamic** (`this.physics.add.sprite`, `image`, `group`): digerakkan velocity, acceleration, drag,
+  dan gravitasi; terdorong oleh collision.
+- **Static** (`staticImage`, `staticSprite`, `staticGroup`): nggak pernah gerak, nggak pernah terdorong.
+  Lebih murah. Pakai untuk lantai, dinding, platform. Setelah memindahkan game object induknya, panggil
+  `body.updateFromGameObject()` (atau `gameObject.refreshBody()`) supaya body sinkron lagi — body static
+  **nggak** mengikuti induknya secara otomatis.
 
-Make a dynamic body behave like a wall with `body.setImmovable(true)`; it still
-exists in the simulation but won't be displaced by collisions.
+Bikin body dynamic berperilaku seperti dinding dengan `body.setImmovable(true)`; ia tetap ada di
+simulasi tapi nggak akan tergeser oleh collision.
 
-## Movement properties
+## Property gerakan
 
-| Property | Setter | Notes |
-|----------|--------|-------|
-| velocity | `setVelocity(x, y)` / `setVelocityX/Y` | pixels per second |
-| acceleration | `setAcceleration(x, y)` | pixels/sec²; accumulates into velocity |
-| gravity | `setGravity(x, y)` | added on top of world gravity |
-| drag | `setDrag(x, y)` | px/sec² of slowdown, applied only while that axis has no acceleration; with `setDamping(true)` it is the share of velocity kept per second (e.g. `0.05`) |
-| max velocity | `setMaxVelocity(x, y)` | clamp speed |
-| bounce | `setBounce(x, y)` | 0 = stop on hit, 1 = full rebound |
-| friction | `setFriction(x, y)` | share of motion passed to a riding body |
+| Property | Setter | Catatan |
+|----------|--------|---------|
+| velocity | `setVelocity(x, y)` / `setVelocityX/Y` | piksel per detik |
+| acceleration | `setAcceleration(x, y)` | piksel/detik²; terakumulasi ke velocity |
+| gravity | `setGravity(x, y)` | ditambahkan di atas gravitasi world |
+| drag | `setDrag(x, y)` | perlambatan px/sec², diterapkan cuma saat sumbu itu tanpa acceleration; dengan `setDamping(true)` nilainya jadi porsi velocity yang dipertahankan per detik (misalnya `0.05`) |
+| max velocity | `setMaxVelocity(x, y)` | batasi kecepatan |
+| bounce | `setBounce(x, y)` | 0 = berhenti saat kena, 1 = mantul penuh |
+| friction | `setFriction(x, y)` | porsi gerakan yang diteruskan ke body penumpang |
 
-`body.stop()` zeroes velocity, acceleration, and speed in one call.
-`body.reset(x, y)` teleports the body and clears motion.
+`body.stop()` menolkan velocity, acceleration, dan speed dalam satu panggilan.
+`body.reset(x, y)` men-teleport body dan menghapus gerakan.
 
-Total gravity on a body = `world.gravity + body.gravity`. Disable world gravity
-for a single body with `body.setAllowGravity(false)` (useful for flying enemies).
+Total gravitasi pada body = `world.gravity + body.gravity`. Matikan gravitasi world untuk satu body
+dengan `body.setAllowGravity(false)` (berguna buat musuh terbang).
 
-## Custom hitboxes
+## Hitbox custom
 
-The body defaults to the sprite's frame size. Tighten it to the art:
+Body default-nya seukuran frame sprite. Rapatkan ke art-nya:
 
 ```js
 sprite.body.setSize(20, 36, true);   // width, height, center on the frame
@@ -55,10 +54,10 @@ sprite.body.setOffset(6, 4);         // nudge the box within the frame
 sprite.body.setCircle(16);           // circular body of radius 16
 ```
 
-`setSize`'s third argument re-centers the body; pass `false` to keep the offset at
-`(0, 0)` and position it yourself with `setOffset`.
+Argumen ketiga `setSize` memusatkan ulang body; oper `false` buat mempertahankan offset di `(0, 0)` dan
+atur posisinya sendiri dengan `setOffset`.
 
-## Colliders, overlaps, and callbacks
+## Collider, overlap, dan callback
 
 ```js
 const collider = this.physics.add.collider(
@@ -72,17 +71,16 @@ collider.active = false;                 // temporarily disable
 this.physics.world.removeCollider(collider); // remove entirely
 ```
 
-`overlap(...)` has the same signature but never separates the bodies — use it for
-pickups, hurt-boxes, and triggers. A `processCallback` that returns `false`
-discards the pair before the main callback (e.g. ignore collisions with allied
-units).
+`overlap(...)` punya signature yang sama tapi nggak pernah memisahkan body — pakai untuk pickup,
+hurt-box, dan trigger. `processCallback` yang mengembalikan `false` membuang pasangan itu sebelum
+callback utama (misalnya mengabaikan collision dengan unit sekutu).
 
-`objectsA`/`objectsB` may each be a single game object, an array, or a physics
-group, so one call can wire up "all bullets vs all enemies".
+`objectsA`/`objectsB` masing-masing bisa berupa satu game object, array, atau physics group, jadi satu
+panggilan bisa menyambungkan "semua peluru vs semua musuh".
 
-## Contact state
+## State kontak
 
-After the physics step, each body exposes which sides are touching:
+Setelah step fisika, tiap body memberi tahu sisi mana yang bersentuhan:
 
 ```js
 body.blocked.down   // can't move down: bounds, tile, or a blocking body below
@@ -92,15 +90,14 @@ body.onWall()       // blocked.left || blocked.right
 body.wasTouching    // touching state from the previous step (edge detection)
 ```
 
-`touching` is set for any body contact. `blocked` means the body cannot move further
-that way: the world bounds, a colliding tile, an immovable, static or non-pushable
-(`sprite.setPushable(false)`) body, or a body that is itself blocked (a crate resting
-on the floor). That is why `blocked.down`/`onFloor()` works as a ground check on a
-`staticGroup` platform but stays `false` when landing on an ordinary dynamic body in
-mid-air. Compare `touching` against `wasTouching` to detect the first frame of a hit
-(e.g. play a sound once on landing).
+`touching` di-set untuk kontak body apa pun. `blocked` artinya body nggak bisa bergerak lebih jauh ke
+arah itu: batas world, tile yang bertabrakan, body immovable, static, atau non-pushable
+(`sprite.setPushable(false)`), atau body yang dirinya sendiri terblokir (peti yang diam di lantai).
+Makanya `blocked.down`/`onFloor()` jalan sebagai cek lantai di platform `staticGroup`, tapi tetap
+`false` saat mendarat di body dynamic biasa di udara. Bandingkan `touching` dengan `wasTouching` buat
+mendeteksi frame pertama benturan (misalnya memutar suara sekali saat mendarat).
 
-## World bounds
+## Batas world
 
 ```js
 this.physics.world.setBounds(0, 0, 1600, 1200);        // simulation bounds
@@ -109,12 +106,11 @@ body.onWorldBounds = true;                              // emit events at edges
 this.physics.world.on('worldbounds', (b, up, down, left, right) => { /* ... */ });
 ```
 
-## Collision categories & masks
+## Collision category & mask
 
-Every body starts in category `1` with a mask of `1`, so everything collides with
-everything. A pair is tested only when **each** side's mask contains the other side's
-category. Moving a body into a new category therefore also cuts it off from every
-body you have not touched, because their mask is still `1`:
+Setiap body mulai di category `1` dengan mask `1`, jadi semua bertabrakan dengan semua. Sepasang body
+cuma dites kalau mask **tiap** sisi memuat category sisi lainnya. Karena itu, memindahkan body ke
+category baru juga memutusnya dari semua body yang belum kamu sentuh, karena mask mereka masih `1`:
 
 ```js
 const WORLD  = 1;                                  // the default category
@@ -128,8 +124,8 @@ player.setCollidesWith([WORLD, ENEMY]);            // keep the untouched ground
 ground.setCollidesWith([WORLD, PLAYER, ENEMY]);    // or ground.resetCollisionCategory()
 ```
 
-When one side of a collider is a group, the group's own category and mask are checked
-**and** each member's. The group's values are not copied to its members, so set both:
+Kalau salah satu sisi collider adalah group, category dan mask milik group dicek **dan** milik tiap
+anggotanya. Nilai group nggak disalin ke anggota, jadi set dua-duanya:
 
 ```js
 enemies.setCollisionCategory(ENEMY).setCollidesWith([WORLD, PLAYER]);
@@ -137,24 +133,23 @@ const enemy = enemies.create(600, 400, 'enemy');   // and every other member
 enemy.setCollisionCategory(ENEMY).setCollidesWith([WORLD, PLAYER]);
 ```
 
-A dynamic physics group starts with mask `2147483647` (bits 0–30); a static group and
-every body start with mask `1`. `resetCollisionCategory()` sets category `1` and that
-same mask ("collides with everything"), which is wider than a new body's default.
-Phaser documents 32 categories, but the 32nd (`nextCategory()` returning bit 31,
-`-2147483648`) is outside that mask: stay within 31 or set masks explicitly.
-If you only need to skip a few pairs, a `processCallback` that returns `false` is
-simpler than categories.
+Dynamic physics group mulai dengan mask `2147483647` (bit 0–30); static group dan semua body mulai
+dengan mask `1`. `resetCollisionCategory()` men-set category `1` dan mask yang sama itu ("bertabrakan
+dengan semua"), yang lebih lebar daripada default body baru. Phaser mendokumentasikan 32 category, tapi
+yang ke-32 (`nextCategory()` mengembalikan bit 31, `-2147483648`) ada di luar mask itu: tetap di 31 atau
+set mask secara eksplisit. Kalau cuma perlu melewati beberapa pasangan, `processCallback` yang
+mengembalikan `false` lebih simpel daripada category.
 
 ## Debugging
 
-While building, enable `arcade.debug: true` to render body rectangles, static-body
-outlines, and velocity vectors. World-wide defaults for new bodies go in the arcade config
-(`debugShowBody`, `debugShowStaticBody`, `debugShowVelocity`, all `true` by default);
-override one body with `setDebug`:
+Selama membangun, aktifkan `arcade.debug: true` buat merender persegi body, garis luar body static, dan
+vektor velocity. Default untuk body baru di seluruh world ditaruh di config arcade (`debugShowBody`,
+`debugShowStaticBody`, `debugShowVelocity`, semuanya `true` secara default); override satu body dengan
+`setDebug`:
 
 ```js
 // physics: { arcade: { debug: true, debugShowVelocity: false } }  // default for new bodies
 gameObject.setDebug(true, true, 0x00ff00);   // this body: showBody, showVelocity, color
 ```
 
-Turn debug off for release builds; the overlay has a real per-frame cost.
+Matikan debug di build rilis; overlay-nya punya biaya nyata per frame.

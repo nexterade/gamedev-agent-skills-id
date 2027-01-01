@@ -1,91 +1,84 @@
-# three.js materials, lights & IBL reference (r155+)
+# Referensi material, cahaya & IBL three.js (r155+)
 
-Lookup tables and detail behind the materials & lighting skill.
+Tabel rujukan dan detail di balik skill materials & lighting.
 
 Contents:
 
-- Material cheat-sheet and PBR intuition
-- Light types, starting intensities, shadow camera by light type
-- Transparency & sorting
-- IBL without an HDR file: PMREM + RoomEnvironment, tone mapping, `OutputPass`
+- Contekan material dan intuisi PBR
+- Tipe cahaya, intensitas awal, shadow camera per tipe cahaya
+- Transparansi & sorting
+- IBL tanpa file HDR: PMREM + RoomEnvironment, tone mapping, `OutputPass`
 
-## Material cheat-sheet
+## Contekan material
 
-| Material | Lit? | Use for | Key params |
-|----------|:----:|---------|-----------|
-| `MeshBasicMaterial` | no | UI, flat color, billboards, debug | `color`, `map`, `wireframe` |
-| `MeshStandardMaterial` | yes (PBR) | most realistic surfaces | `roughness`, `metalness`, `map`, `normalMap`, `roughnessMap`, `metalnessMap`, `aoMap`, `emissive` |
-| `MeshPhysicalMaterial` | yes (PBR+) | car paint, glass, coatings | adds `clearcoat`, `transmission`, `ior`, `sheen` |
-| `MeshPhongMaterial` | yes (legacy) | cheap shiny look, older tutorials | `shininess`, `specular` |
-| `MeshLambertMaterial` | yes (legacy) | cheap matte | `color`, `map` |
-| `MeshNormalMaterial` | no | debug orientation (no light needed) | — |
-| `MeshDepthMaterial` | no | debug depth / custom depth | — |
-| `MeshToonMaterial` | yes | cel-shaded look | `gradientMap` |
+| Material | Lit? | Dipakai untuk | Parameter utama |
+|----------|:----:|---------------|-----------------|
+| `MeshBasicMaterial` | nggak | UI, warna datar, billboard, debug | `color`, `map`, `wireframe` |
+| `MeshStandardMaterial` | ya (PBR) | kebanyakan permukaan realistis | `roughness`, `metalness`, `map`, `normalMap`, `roughnessMap`, `metalnessMap`, `aoMap`, `emissive` |
+| `MeshPhysicalMaterial` | ya (PBR+) | cat mobil, kaca, coating | menambah `clearcoat`, `transmission`, `ior`, `sheen` |
+| `MeshPhongMaterial` | ya (legacy) | tampilan mengilap murah, tutorial lama | `shininess`, `specular` |
+| `MeshLambertMaterial` | ya (legacy) | matte murah | `color`, `map` |
+| `MeshNormalMaterial` | nggak | debug orientasi (nggak butuh cahaya) | — |
+| `MeshDepthMaterial` | nggak | debug depth / depth custom | — |
+| `MeshToonMaterial` | ya | tampilan cel-shaded | `gradientMap` |
 
-Default to `MeshStandardMaterial`. It responds to lights **and** `scene.environment`,
-matches glTF's PBR model, and is the safe choice for imported assets.
+Default ke `MeshStandardMaterial`. Ia merespons cahaya **dan** `scene.environment`, cocok dengan model PBR
+glTF, dan pilihan aman untuk aset impor.
 
-### Common PBR intuition
+### Intuisi PBR yang umum
 
-- `metalness`: 0 for non-metals (plastic, wood, skin), 1 for bare metal. Avoid
-  in-between values except for transitions (rust, wear).
-- `roughness`: 0 = sharp mirror reflection, 1 = fully diffuse. Most real surfaces
-  sit 0.3–0.8.
-- Metals get their color from the albedo (`color`/`map`); dielectrics reflect the
-  environment near-white.
+- `metalness`: 0 untuk non-metal (plastik, kayu, kulit), 1 untuk metal polos. Hindari nilai di antaranya
+  kecuali untuk transisi (karat, aus).
+- `roughness`: 0 = refleksi cermin tajam, 1 = sepenuhnya diffuse. Kebanyakan permukaan nyata ada di
+  0.3–0.8.
+- Metal mengambil warnanya dari albedo (`color`/`map`); dielektrik memantulkan environment dengan warna
+  mendekati putih.
 
-## Light types
+## Tipe cahaya
 
-| Light | Direction/shape | Casts shadows | Notes |
-|-------|-----------------|:-------------:|-------|
-| `AmbientLight(color, intensity)` | uniform, everywhere | no | flat fill; no form; reflects on PBR materials since r188 |
-| `HemisphereLight(sky, ground, intensity)` | sky-to-ground gradient | no | great cheap outdoor fill; reflects on PBR materials since r188 |
-| `DirectionalLight(color, intensity)` | parallel rays (sun) | yes (orthographic) | the usual key/shadow light |
-| `PointLight(color, intensity, distance, decay)` | omni from a point | yes (6× cost) | bulbs, torches |
-| `SpotLight(color, intensity, distance, angle, penumbra, decay)` | cone | yes (perspective) | flashlights, stage |
-| `RectAreaLight(color, intensity, w, h)` | soft rectangle | no | softboxes, screens (needs init helper) |
+| Cahaya | Arah/bentuk | Bikin bayangan | Catatan |
+|--------|-------------|:--------------:|---------|
+| `AmbientLight(color, intensity)` | seragam, di mana-mana | nggak | fill datar; tanpa bentuk; memantul di material PBR sejak r188 |
+| `HemisphereLight(sky, ground, intensity)` | gradien langit ke tanah | nggak | fill outdoor murah yang bagus; memantul di material PBR sejak r188 |
+| `DirectionalLight(color, intensity)` | sinar paralel (matahari) | ya (orthographic) | key/shadow light yang biasa |
+| `PointLight(color, intensity, distance, decay)` | ke segala arah dari satu titik | ya (biaya 6×) | bohlam, obor |
+| `SpotLight(color, intensity, distance, angle, penumbra, decay)` | kerucut | ya (perspective) | senter, panggung |
+| `RectAreaLight(color, intensity, w, h)` | persegi lembut | nggak | softbox, layar (butuh helper init) |
 
-Since r155 physically correct lighting is the default; the old switch
-(`physicallyCorrectLights`, later `useLegacyLights`) no longer exists in current
-releases, so old tutorial intensities look too dark. Practical starting
-intensities: key `DirectionalLight` 2–3,
-`HemisphereLight`/`AmbientLight` fill ≈ 0.5–1.5, or none to 0.5 next to an environment
-map, because since r188 the fill adds its own reflection on top. `PointLight`/`SpotLight` use
-inverse-square `decay` (default 2), so they fall off fast — increase intensity or
-reduce `decay` if a lamp seems too dim.
+Sejak r155, pencahayaan yang physically correct jadi default; saklar lama (`physicallyCorrectLights`,
+belakangan `useLegacyLights`) udah nggak ada di rilis sekarang, jadi intensitas tutorial lama kelihatan
+terlalu gelap. Intensitas awal yang praktis: key `DirectionalLight` 2–3, fill
+`HemisphereLight`/`AmbientLight` ≈ 0.5–1.5, atau nol sampai 0.5 kalau berdampingan dengan environment map,
+karena sejak r188 fill menambah refleksinya sendiri. `PointLight`/`SpotLight` pakai `decay` inverse-square
+(default 2), jadi cepat meredup — naikkan intensitas atau turunkan `decay` kalau lampu terasa terlalu
+redup.
 
-### Shadow camera by light type
+### Shadow camera per tipe cahaya
 
-- `DirectionalLight` → `OrthographicCamera`; you set `left/right/top/bottom/near/far`.
-  Fit it tightly; oversized frustums waste shadow-map resolution.
-- `SpotLight` → `PerspectiveCamera`; `fov` follows the spot `angle`, aspect is
-  automatic.
-- `PointLight` → 6 renders (cube faces); only `near`/`far` matter, and it's the
-  most expensive shadow.
+- `DirectionalLight` → `OrthographicCamera`; kamu set `left/right/top/bottom/near/far`. Paskan dengan
+  rapat; frustum kegedean membuang resolusi shadow map.
+- `SpotLight` → `PerspectiveCamera`; `fov` mengikuti `angle` spot, aspect otomatis.
+- `PointLight` → 6 render (sisi cube); cuma `near`/`far` yang berpengaruh, dan ini bayangan paling mahal.
 
-Tuning knobs: `light.shadow.mapSize` (default 512×512; raise to 1024/2048 for
-crisper edges at memory cost), `light.shadow.bias` (small negative to fix acne),
-`light.shadow.normalBias`, and `renderer.shadowMap.type` (`BasicShadowMap`,
-`PCFShadowMap`, `VSMShadowMap`). `PCFShadowMap` has been soft since r182, and
-`PCFSoftShadowMap` now just falls back to it with a console warning. Visualise the
-frustum with
-`new THREE.CameraHelper(light.shadow.camera)`.
+Setelan: `light.shadow.mapSize` (default 512×512; naikkan ke 1024/2048 untuk tepi lebih tajam dengan biaya
+memori), `light.shadow.bias` (negatif kecil buat benerin acne), `light.shadow.normalBias`, dan
+`renderer.shadowMap.type` (`BasicShadowMap`, `PCFShadowMap`, `VSMShadowMap`). `PCFShadowMap` udah soft
+sejak r182, dan `PCFSoftShadowMap` sekarang cuma fallback ke situ dengan warning di console.
+Visualisasikan frustum dengan `new THREE.CameraHelper(light.shadow.camera)`.
 
-## Transparency & sorting
+## Transparansi & sorting
 
-- Set `material.transparent = true` and `material.opacity` for blended transparency;
-  three.js sorts transparent objects back-to-front, which can still mis-order
-  intersecting geometry.
-- For binary cutouts (foliage, chain-link), prefer `material.alphaTest = 0.5` with
-  `transparent = false` — it writes depth and avoids sort artifacts.
-- `material.side` = `FrontSide` (default), `BackSide` (interiors/skyboxes), or
-  `DoubleSide` (planes, leaves).
-- `depthWrite = false` on overlapping additive/transparent effects (particles) so
-  they don't occlude each other.
+- Set `material.transparent = true` dan `material.opacity` untuk transparansi blended; three.js mengurutkan
+  objek transparan dari belakang ke depan, yang masih bisa salah urut pada geometry yang berpotongan.
+- Untuk cutout biner (dedaunan, pagar kawat), pilih `material.alphaTest = 0.5` dengan
+  `transparent = false` — ia menulis depth dan menghindari artefak sorting.
+- `material.side` = `FrontSide` (default), `BackSide` (interior/skybox), atau `DoubleSide` (plane, daun).
+- `depthWrite = false` pada efek additive/transparan yang bertumpuk (partikel) supaya nggak saling
+  menutupi.
 
-## IBL without an HDR file: PMREM + RoomEnvironment
+## IBL tanpa file HDR: PMREM + RoomEnvironment
 
-When you don't have an `.hdr`, generate a neutral studio environment procedurally:
+Kalau nggak punya `.hdr`, bikin environment studio netral secara prosedural:
 
 ```js
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -97,30 +90,26 @@ room.dispose();   // the room's own geometry/materials are no longer needed
 pmrem.dispose();  // the generated texture stays valid
 ```
 
-`RoomEnvironment` was repositioned in r183, so a project upgraded across that
-release lights slightly differently; re-check exposure and `scene.environmentIntensity`.
-r187 rebuilt PMREMs on cube render targets and removed `CubeUVReflectionMapping`, so
-IBL also shifts slightly when upgrading across r187. r188 shifts rough metals a little
-again. The code above is unchanged.
+`RoomEnvironment` diubah posisinya di r183, jadi proyek yang upgrade melewati rilis itu pencahayaannya
+agak beda; cek ulang exposure dan `scene.environmentIntensity`. r187 membangun ulang PMREM di cube render
+target dan menghapus `CubeUVReflectionMapping`, jadi IBL juga sedikit bergeser saat upgrade melewati r187.
+r188 menggeser metal kasar sedikit lagi. Kode di atas nggak berubah.
 
-`PMREMGenerator` pre-filters any environment (HDR, RoomEnvironment, or a rendered
-scene) into the mip-mapped format PBR materials sample for reflections at varying
-roughness. Assigning the result to `scene.environment` lights every
-`MeshStandardMaterial`/`MeshPhysicalMaterial` without adding explicit lights (with
-`WebGLRenderer`, `MeshLambertMaterial` and `MeshPhongMaterial` also pick it up
-since r183).
+`PMREMGenerator` melakukan pre-filter environment apa pun (HDR, RoomEnvironment, atau scene yang
+dirender) ke format mip-mapped yang di-sample material PBR untuk refleksi di berbagai roughness. Memasang
+hasilnya ke `scene.environment` menerangi semua `MeshStandardMaterial`/`MeshPhysicalMaterial` tanpa
+menambah cahaya eksplisit (dengan `WebGLRenderer`, `MeshLambertMaterial` dan `MeshPhongMaterial` juga
+ikut memakainya sejak r183).
 
-Pair IBL with tone mapping for a filmic result: set `renderer.toneMapping` to
-`THREE.ACESFilmicToneMapping`, `THREE.AgXToneMapping`, or
-`THREE.NeutralToneMapping` (the Khronos 3D Commerce curve, meant to keep product
-colors close to their authored values) and adjust `renderer.toneMappingExposure`.
-The default is `NoToneMapping`.
+Pasangkan IBL dengan tone mapping untuk hasil filmic: set `renderer.toneMapping` ke
+`THREE.ACESFilmicToneMapping`, `THREE.AgXToneMapping`, atau `THREE.NeutralToneMapping` (kurva Khronos 3D
+Commerce, dimaksudkan menjaga warna produk tetap dekat dengan nilai aslinya) dan sesuaikan
+`renderer.toneMappingExposure`. Default-nya `NoToneMapping`.
 
-The renderer applies `toneMapping` and the sRGB output conversion only when it
-draws straight to the canvas. With `EffectComposer` post-processing, add
-`OutputPass` (from `three/addons/postprocessing/OutputPass.js`) at the end of the
-chain (passes that need sRGB input, such as FXAA, go after it), or the image comes
-out too dark and untoned.
+Renderer menerapkan `toneMapping` dan konversi output sRGB cuma saat menggambar langsung ke canvas. Dengan
+post-processing `EffectComposer`, tambahkan `OutputPass` (dari `three/addons/postprocessing/OutputPass.js`)
+di akhir rantai (pass yang butuh input sRGB, seperti FXAA, ditaruh setelahnya), kalau nggak gambarnya
+keluar terlalu gelap dan tanpa tone mapping.
 
-Scale all IBL at once with `scene.environmentIntensity` (r163+);
-`material.envMapIntensity` only scales a material's own `envMap`.
+Skalakan semua IBL sekaligus dengan `scene.environmentIntensity` (r163+); `material.envMapIntensity` cuma
+men-scale `envMap` milik material itu sendiri.

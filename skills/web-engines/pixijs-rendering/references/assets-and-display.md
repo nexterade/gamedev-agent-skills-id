@@ -1,22 +1,21 @@
-# PixiJS v8 assets & display objects
+# Aset & display object PixiJS v8
 
-Depth on the v8 asset pipeline and the display-object types beyond `Sprite`. The
-`SKILL.md` covers the boot path and scene graph; this file fills in textures and
-the other things you draw.
+Pendalaman soal pipeline aset v8 dan tipe display object selain `Sprite`. `SKILL.md` membahas jalur boot
+dan scene graph; file ini melengkapi soal tekstur dan hal lain yang kamu gambar.
 
 Contents:
 
-- The `Assets` system (aliases, sprite sheets, background loading, unloading)
-- Texture settings
-- Display object types: `AnimatedSprite`, `Graphics`, `Text` and `BitmapText`,
+- Sistem `Assets` (alias, sprite sheet, loading di background, unloading)
+- Setting tekstur
+- Tipe display object: `AnimatedSprite`, `Graphics`, `Text` dan `BitmapText`,
   `TilingSprite`, `ParticleContainer`
-- Filters
-- Cleanup (destroy options, `cacheAsTexture`, app teardown, context loss)
+- Filter
+- Cleanup (opsi destroy, `cacheAsTexture`, pembongkaran app, context loss)
 
-## The `Assets` system (v8)
+## Sistem `Assets` (v8)
 
-`Assets` replaces the v7 `Loader`. It caches by URL/alias, so calling
-`Assets.load` twice for the same source resolves immediately the second time.
+`Assets` menggantikan `Loader` v7. Ia meng-cache berdasarkan URL/alias, jadi memanggil `Assets.load` dua
+kali untuk source yang sama langsung selesai di kali kedua.
 
 ```js
 import { Assets } from 'pixi.js';
@@ -38,9 +37,8 @@ Assets.backgroundLoad(['level-2-bg.png']);
 await Assets.unload('hero');
 ```
 
-Supported source types include images, sprite-sheet JSON (atlases), bitmap fonts,
-web fonts, and audio (with the right loader installed). Atlases load as a
-`Spritesheet`; access frames by name:
+Tipe source yang didukung mencakup gambar, JSON sprite sheet (atlas), bitmap font, web font, dan audio
+(dengan loader yang tepat terpasang). Atlas dimuat sebagai `Spritesheet`; akses frame berdasarkan nama:
 
 ```js
 const sheet = await Assets.load('assets/characters.json'); // TexturePacker JSON
@@ -48,7 +46,7 @@ const idle = new Sprite(sheet.textures['hero_idle.png']);
 const runFrames = sheet.animations['hero_run'];            // Texture[] for animation
 ```
 
-## Texture settings
+## Setting tekstur
 
 ```js
 import { Rectangle, Texture } from 'pixi.js';
@@ -57,14 +55,13 @@ texture.source.scaleMode = 'nearest';  // crisp pixel art ('linear' is the defau
 const sub = new Texture({ source: texture.source, frame: new Rectangle(0, 0, 16, 16) });
 ```
 
-`Texture` is a view into a `TextureSource` (the GPU resource). Many `Texture`s can
-share one source — that's how atlases avoid extra uploads.
+`Texture` adalah view ke sebuah `TextureSource` (resource GPU). Banyak `Texture` bisa berbagi satu
+source — begitulah atlas menghindari upload tambahan.
 
-`Texture.from(id)` only reads the Assets cache in v8; it does not fetch a URL. Call
-`await Assets.load(url)` first (use its return value), or `Texture.from` a source
-that is already loaded.
+Di v8, `Texture.from(id)` cuma membaca cache Assets; ia nggak fetch URL. Panggil `await Assets.load(url)`
+dulu (pakai nilai kembaliannya), atau `Texture.from` dari source yang udah dimuat.
 
-## Display object types
+## Tipe display object
 
 ### AnimatedSprite
 
@@ -76,9 +73,9 @@ anim.play();
 app.stage.addChild(anim);
 ```
 
-### Graphics (vector drawing)
+### Graphics (gambar vektor)
 
-v8 uses a fluent, retained API: define the shape, then call a fill/stroke.
+v8 pakai API fluent yang retained: definisikan bentuknya, lalu panggil fill/stroke.
 
 ```js
 import { Graphics } from 'pixi.js';
@@ -89,8 +86,7 @@ const g = new Graphics()
 app.stage.addChild(g);
 ```
 
-(In v7 the order was `beginFill` → draw → `endFill`; v8 draws the shape first, then
-fills/strokes it.)
+(Di v7 urutannya `beginFill` → gambar → `endFill`; v8 menggambar bentuk dulu, baru di-fill/stroke.)
 
 ### Text & BitmapText
 
@@ -102,10 +98,10 @@ const score = new Text({
 });
 ```
 
-Use `BitmapText` for frequently changing strings (HUD counters): it re-uses glyph
-textures instead of rasterising new ones each change.
+Pakai `BitmapText` untuk string yang sering berubah (counter HUD): ia memakai ulang tekstur glyph, bukan
+me-raster yang baru di tiap perubahan.
 
-### TilingSprite (scrolling backgrounds)
+### TilingSprite (background scrolling)
 
 ```js
 import { TilingSprite } from 'pixi.js';
@@ -113,13 +109,12 @@ const bg = new TilingSprite({ texture: skyTexture, width: app.screen.width, heig
 app.ticker.add((t) => { bg.tilePosition.x -= 0.5 * t.deltaTime; });
 ```
 
-### ParticleContainer (many simple sprites)
+### ParticleContainer (banyak sprite sederhana)
 
-For thousands of cheap, same-texture sprites (bullets, particles), a
-`ParticleContainer` trades per-child features for throughput. In v8 it holds
-`Particle` instances added with `addParticle` (not `Sprite`s via `addChild`), and
-you declare which per-particle fields change at runtime via `dynamicProperties` so
-only those are re-uploaded each frame:
+Untuk ribuan sprite murah dengan tekstur sama (peluru, partikel), `ParticleContainer` menukar fitur
+per-child dengan throughput. Di v8 ia menampung instance `Particle` yang ditambah lewat `addParticle`
+(bukan `Sprite` lewat `addChild`), dan kamu mendeklarasikan field per-partikel mana yang berubah saat
+runtime lewat `dynamicProperties`, supaya cuma itu yang di-upload ulang tiap frame:
 
 ```js
 import { ParticleContainer, Particle, Rectangle } from 'pixi.js';
@@ -137,39 +132,37 @@ p.x = 100; p.y = 50;
 container.addParticle(p);   // NOT container.addChild(new Sprite(...))
 ```
 
-Particles are lightweight records, not full display objects: no children, no
-per-particle events, no filters. Keep every particle on one shared texture (an
-atlas frame) so the batch never breaks.
+Particle itu record ringan, bukan display object penuh: nggak ada child, event per-partikel, atau filter.
+Jaga semua particle di satu tekstur bersama (satu frame atlas) supaya batch nggak pernah putus.
 
-A `ParticleContainer` reports empty bounds (0, 0, 0, 0) to save work. Without a
-`boundsArea`, `getBounds()` is empty and the container vanishes once it is
-`cullable`; set `boundsArea` to the region the particles cover. Its own hit test
-also reads those empty bounds, so to make the container clickable give it a
-`hitArea` (for example the same `Rectangle`).
+`ParticleContainer` melaporkan bounds kosong (0, 0, 0, 0) untuk menghemat kerja. Tanpa `boundsArea`,
+`getBounds()` kosong dan container-nya lenyap begitu `cullable`; set `boundsArea` ke area yang dicakup
+partikel. Hit test miliknya juga membaca bounds kosong itu, jadi supaya container bisa diklik, kasih
+`hitArea` (misalnya `Rectangle` yang sama).
 
-## Filters
+## Filter
 
-Filters are GPU post-process effects applied to a display object and its children:
+Filter adalah efek post-process GPU yang diterapkan ke sebuah display object dan child-nya:
 
 ```js
 import { BlurFilter } from 'pixi.js';
 container.filters = [new BlurFilter({ strength: 4 })];
 ```
 
-Filters render the subtree to a temporary texture, so they cost memory and fill
-rate — apply sparingly and remove (`obj.filters = null`) when not needed.
+Filter merender subtree ke tekstur sementara, jadi makan memori dan fill rate — pakai seperlunya dan
+lepas (`obj.filters = null`) kalau nggak dibutuhkan.
 
 ## Cleanup
 
-- `removeChild(child)` detaches but does **not** free GPU memory.
-- `child.destroy()` frees the display object; pass options to also destroy its
-  texture: `sprite.destroy({ texture: true, textureSource: true })`.
-- Destroy a whole subtree with `container.destroy({ children: true })`; a container
-  with `cacheAsTexture()` on releases its cached texture as part of `destroy()`.
-  (`cacheAsBitmap` from v7 is renamed to the `cacheAsTexture()` method.)
-- `Assets.unload(urlOrAlias)` frees a loaded asset's GPU/CPU memory.
-- Tearing down the whole app to re-create it in the same tab: use
-  `app.destroy({ removeView: true, releaseGlobalResources: true })`. Without
-  `releaseGlobalResources`, pooled batches/textures survive and corrupt the next app.
-- On WebGL/WebGPU context loss, textures are restored from their sources; keep the
-  source (or be ready to reload) for anything generated at runtime.
+- `removeChild(child)` melepas tapi **nggak** membebaskan memori GPU.
+- `child.destroy()` membebaskan display object; oper opsi buat sekalian men-destroy teksturnya:
+  `sprite.destroy({ texture: true, textureSource: true })`.
+- Destroy seluruh subtree dengan `container.destroy({ children: true })`; container dengan
+  `cacheAsTexture()` aktif melepas tekstur cache-nya sebagai bagian dari `destroy()`.
+  (`cacheAsBitmap` dari v7 diganti nama jadi method `cacheAsTexture()`.)
+- `Assets.unload(urlOrAlias)` membebaskan memori GPU/CPU dari aset yang dimuat.
+- Membongkar seluruh app buat dibuat ulang di tab yang sama: pakai
+  `app.destroy({ removeView: true, releaseGlobalResources: true })`. Tanpa `releaseGlobalResources`,
+  batch/tekstur yang di-pool tetap hidup dan merusak app berikutnya.
+- Saat context loss WebGL/WebGPU, tekstur dipulihkan dari source-nya; simpan source-nya (atau siap muat
+  ulang) untuk apa pun yang dibuat saat runtime.

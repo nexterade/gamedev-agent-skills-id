@@ -1,9 +1,9 @@
 # Web engine skills
 
-Agent Skills for browser games, including [browser playtesting](web-game-playtest/SKILL.md), Phaser 4.3 core and Arcade Physics, PixiJS
-8.23 rendering, and three.js r188 scene, glTF, material, and lighting workflows.
+Agent Skills untuk game browser, mencakup [browser playtesting](web-game-playtest/SKILL.md), Phaser 4.3 core dan Arcade Physics,
+rendering PixiJS 8.23, serta alur kerja scene, glTF, material, dan pencahayaan three.js r188.
 
-Each subdirectory is one skill. Existing projects keep their locked dependency
-versions; see [`VERSION-SUPPORT.md`](../../docs/VERSION-SUPPORT.md).
+Tiap subdirektori adalah satu skill. Proyek yang udah ada tetap pakai versi dependency yang
+ke-lock; lihat [`VERSION-SUPPORT.md`](../../docs/VERSION-SUPPORT.md).
 
-See [`docs/SKILL-FORMAT.md`](../../docs/SKILL-FORMAT.md) for the authoring standard.
+Lihat [`docs/SKILL-FORMAT.md`](../../docs/SKILL-FORMAT.md) untuk standar penulisannya.

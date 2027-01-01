@@ -1,68 +1,66 @@
-# Phaser scene flow (Phaser 4.3; core lifecycle also applies to 3.90)
+# Alur scene Phaser (Phaser 4.3; lifecycle inti juga berlaku di 3.90)
 
-The Scene Manager runs every scene through a small state machine. Knowing which
-transition verb does what prevents the most common Phaser bugs: hidden scenes,
-stale state after a restart, and duplicate event listeners.
+Scene Manager menjalankan setiap scene lewat state machine kecil. Tahu kata kerja transisi mana
+melakukan apa bakal mencegah bug Phaser yang paling umum: scene tersembunyi, state basi setelah
+restart, dan event listener dobel.
 
 Contents:
 
-- Lifecycle order
-- Transition verbs (table and rules of thumb)
-- The restart-state bug
-- Duplicate listeners
-- Removing or replacing a scene
-- Keys stay down after release (Phaser 3.90 to 4.3.0)
+- Urutan lifecycle
+- Kata kerja transisi (tabel dan patokan praktis)
+- Bug state saat restart
+- Listener dobel
+- Menghapus atau mengganti scene
+- Tombol nyangkut setelah dilepas (Phaser 3.90 sampai 4.3.0)
 
-## Lifecycle order
+## Urutan lifecycle
 
-A scene is **booted once** (status `INIT`) and can be **started any number of
-times**. On each start it runs:
+Sebuah scene **di-boot sekali** (status `INIT`) dan bisa **di-start berapa kali pun**. Di tiap start ia
+menjalankan:
 
 ```
 start → (loading, if preload queued anything) → create → running
 ```
 
-- `init(data)` — runs first on every start. **Reset run-specific state here.**
-- `preload()` — queue asset downloads. Optional.
-- `create(data)` — build game objects; assets queued in `preload` are now ready.
-- `update(time, delta)` — called every frame while the scene is `running`.
+- `init(data)` — jalan pertama di setiap start. **Reset state khusus permainan di sini.**
+- `preload()` — antrekan download aset. Opsional.
+- `create(data)` — bangun game object; aset yang diantrekan di `preload` sekarang udah siap.
+- `update(time, delta)` — dipanggil tiap frame selama scene `running`.
 
-The same `data` object is passed to `init` and `create`, coming from
+Objek `data` yang sama dioper ke `init` dan `create`, berasal dari
 `scene.start(key, data)` / `scene.launch(key, data)`.
 
-## Transition verbs
+## Kata kerja transisi
 
-| Method | Effect on target | Effect on caller |
-|--------|------------------|------------------|
-| `start(key, data)` | start (or restart) | **stop** the caller |
-| `launch(key, data)` | start in parallel; **restarts** it if already running | caller keeps running |
-| `run(key, data)` | wake if sleeping, resume if paused, otherwise (re)start | caller keeps running |
-| `switch(key)` | wake if sleeping, otherwise start (a paused target restarts) | **sleep** the caller |
-| `pause(key?)` | stop updating, keep rendering | — |
-| `resume(key?)` | resume updating | — |
-| `sleep(key?)` | stop updating AND rendering, keep state | — |
-| `wake(key?)` | resume a sleeping scene | — |
-| `stop(key?)` | shutdown (frees objects) | — |
+| Method | Efek ke target | Efek ke pemanggil |
+|--------|----------------|-------------------|
+| `start(key, data)` | start (atau restart) | **stop** pemanggil |
+| `launch(key, data)` | start paralel; **restart** kalau udah jalan | pemanggil tetap jalan |
+| `run(key, data)` | wake kalau sleeping, resume kalau paused, selain itu (re)start | pemanggil tetap jalan |
+| `switch(key)` | wake kalau sleeping, selain itu start (target yang paused di-restart) | **sleep** pemanggil |
+| `pause(key?)` | berhenti update, tetap render | — |
+| `resume(key?)` | lanjut update | — |
+| `sleep(key?)` | berhenti update DAN render, state disimpan | — |
+| `wake(key?)` | lanjutkan scene yang sleeping | — |
+| `stop(key?)` | shutdown (membebaskan objek) | — |
 
-All of these are queued: the Scene Manager applies them at the start of the next game
-step, so the target scene has not started yet on the line after `start`/`launch`.
+Semua ini diantrekan: Scene Manager menerapkannya di awal step game berikutnya, jadi scene target belum
+start di baris setelah `start`/`launch`.
 
-Rules of thumb:
+Patokan praktis:
 
-- **HUD/overlay** → `launch` it once; a second `launch` or `run` while it is running
-  restarts it, so guard with `this.scene.isActive('hud')`. Scenes draw in scene-list
-  order, so it is on top only if it comes after the gameplay scene in the `scene`
-  config array; otherwise call `this.scene.bringToTop('hud')`. Toggle with
-  `setVisible()` or `sleep`/`wake`, not `start`.
-- **Modal pause menu** → `pause` the gameplay scene and `launch` the menu; `resume`
-  on close.
-- **Title ⇄ gameplay you revisit** → prefer `sleep`/`wake` (state preserved, starts
-  only once) over `stop`/`start` (fresh each time) when re-initialisation is costly.
+- **HUD/overlay** → `launch` sekali; `launch` atau `run` kedua selagi jalan akan me-restart-nya, jadi
+  jaga dengan `this.scene.isActive('hud')`. Scene digambar sesuai urutan daftar scene, jadi ia ada di
+  atas cuma kalau posisinya setelah scene gameplay di array config `scene`; kalau nggak, panggil
+  `this.scene.bringToTop('hud')`. Toggle pakai `setVisible()` atau `sleep`/`wake`, jangan `start`.
+- **Menu pause modal** → `pause` scene gameplay dan `launch` menunya; `resume` saat ditutup.
+- **Title ⇄ gameplay yang dikunjungi berulang** → pilih `sleep`/`wake` (state tersimpan, start cuma
+  sekali) daripada `stop`/`start` (selalu baru) kalau inisialisasi ulang mahal.
 
-## The restart-state bug
+## Bug state saat restart
 
-A Scene is a long-lived instance. Fields set in the constructor are set **once**,
-so they keep their last value after a restart:
+Scene adalah instance berumur panjang. Field yang di-set di constructor cuma di-set **sekali**, jadi
+nilai terakhirnya bertahan setelah restart:
 
 ```js
 // WRONG — gameOver stays true forever after the first game over.
@@ -80,8 +78,8 @@ export default class Play extends Phaser.Scene {
 }
 ```
 
-The same applies to module-level arrays that collect game objects: clear them on
-`shutdown`, or they will hold destroyed objects from the previous run.
+Hal yang sama berlaku untuk array level module yang mengumpulkan game object: kosongkan saat
+`shutdown`, atau isinya bakal menahan objek yang udah di-destroy dari permainan sebelumnya.
 
 ```js
 create() {
@@ -91,13 +89,13 @@ create() {
 }
 ```
 
-## Duplicate listeners
+## Listener dobel
 
-Listeners added in `create` on a **global** emitter (the registry, the input
-manager, another scene) survive scene restarts and stack up. Either:
+Listener yang ditambah di `create` pada emitter **global** (registry, input manager, scene lain) selamat
+dari restart scene dan menumpuk. Pilih salah satu:
 
-- remove them on `shutdown` even for `once` if the event might never fire, or
-- put the listener on a scene-owned emitter with the same lifetime as its consumer:
+- hapus saat `shutdown`, bahkan untuk `once`, kalau event-nya mungkin nggak pernah terjadi, atau
+- pasang listener di emitter milik scene yang umurnya sama dengan pemakainya:
 
 ```js
 create() {
@@ -109,10 +107,10 @@ create() {
 }
 ```
 
-## Removing or replacing a scene
+## Menghapus atau mengganti scene
 
-You cannot reuse a scene key until the original is destroyed. To swap an instance
-under the same key, remove it after it finishes shutting down:
+Key scene nggak bisa dipakai ulang sampai yang asli di-destroy. Untuk menukar instance di bawah key yang
+sama, hapus setelah ia selesai shutdown:
 
 ```js
 this.scene.remove('level'); // remove by key
@@ -120,29 +118,28 @@ this.scene.remove('level'); // remove by key
 this.scene.add('level', NewLevelScene, true); // true = autostart
 ```
 
-A handy alternative to juggling keys is to store the active level key in the
-registry and add/remove by that value.
+Alternatif praktis daripada mengatur-atur key: simpan key level aktif di registry, lalu add/remove
+berdasarkan nilai itu.
 
-## Keys stay down after release (Phaser 3.90 to 4.3.0)
+## Tombol nyangkut setelah dilepas (Phaser 3.90 sampai 4.3.0)
 
-The keyboard manager skips events already marked `defaultPrevented`. With its
-default `window` event target, a host-page listener earlier in propagation can
-cancel `keyup` before Phaser handles it. A tracked `Key` then stays `isDown`;
-opposing directions can cancel each other and later presses lose their down edge.
-This holds in 3.90.0 and 4.0.0–4.3.0; check the source on other versions.
+Keyboard manager melewati event yang udah ditandai `defaultPrevented`. Dengan event target default
+`window`, listener halaman host yang lebih awal dalam propagasi bisa membatalkan `keyup` sebelum Phaser
+menanganinya. `Key` yang dilacak jadi tetap `isDown`; arah yang berlawanan bisa saling membatalkan dan
+tekanan berikutnya kehilangan down edge-nya. Ini berlaku di 3.90.0 dan 4.0.0–4.3.0; cek source-nya di
+versi lain.
 
-1. Inspect `keydown` and `keyup` at window capture and at the configured keyboard
-   target. Compare `event.code`, `event.defaultPrevented`, and the tracked key state.
-2. Temporarily disable host keyboard handlers and test with extensions disabled.
-   Remove or narrow the handler that cancels releases for game-owned keys.
-3. After removing the interference, call the affected Scene's
-   `this.input.keyboard.resetKeys()` once to clear its stale tracked keys.
-   Calling it every frame would break held input. Phaser already resets these keys
-   on game blur, Scene pause, and Scene sleep; adding another blur reset alone
-   does not repair a release cancelled while the game remains focused.
+1. Periksa `keydown` dan `keyup` di window capture dan di keyboard target yang dikonfigurasi. Bandingkan
+   `event.code`, `event.defaultPrevented`, dan state key yang dilacak.
+2. Matikan sementara handler keyboard host dan tes dengan extension dinonaktifkan. Hapus atau
+   persempit handler yang membatalkan release untuk tombol milik game.
+3. Setelah gangguannya hilang, panggil `this.input.keyboard.resetKeys()` di Scene yang terdampak sekali
+   untuk membersihkan key basi yang dilacak. Memanggilnya tiap frame bakal merusak input yang ditahan.
+   Phaser udah me-reset key ini saat game blur, Scene pause, dan Scene sleep; menambah reset blur lagi
+   saja nggak memperbaiki release yang dibatalkan selagi game tetap fokus.
 
-For a local reproduction with the default keyboard target, temporarily register
-this listener, press and release an arrow key, and inspect its `isDown` value:
+Untuk reproduksi lokal dengan keyboard target default, daftarkan listener ini sementara, tekan dan lepas
+tombol panah, lalu periksa nilai `isDown`-nya:
 
 ```js
 const cancelRelease = (event) => {
@@ -154,24 +151,23 @@ document.addEventListener('keyup', cancelRelease);
 // Then reset the affected Scene's keys once as described above.
 ```
 
-If the host cannot be changed, replace keyboard handling deliberately: configure
-the Game with `input: { keyboard: false }`, remove `createCursorKeys()` and other
-keyboard-plugin calls, and own `window` capture listeners for `keydown`/`keyup`.
-The replacement reader needs this contract:
+Kalau host nggak bisa diubah, ganti penanganan keyboard secara sengaja: konfigurasikan Game dengan
+`input: { keyboard: false }`, hapus `createCursorKeys()` dan panggilan keyboard plugin lainnya, dan
+pegang sendiri capture listener `window` untuk `keydown`/`keyup`. Pembaca pengganti butuh kontrak ini:
 
-- Track held keys by `event.code`; latch press/release edges until a simulation
-  tick consumes them so a short tap between ticks is retained. Suppress repeated
-  `keydown` edges while a key is held.
-- Clear held state and pending edges on blur or document hiding. Clear and suspend
-  gameplay input on Scene pause/sleep, resume cleanly on resume/wake, and remove
-  DOM and Scene listeners on shutdown so restarts do not duplicate them.
-- Limit capture to game-owned keys while gameplay owns focus; leave text fields,
-  editable content, and browser shortcuts usable. Process releases for keys already
-  held even if focus changed before release.
-- Test short taps, opposite directions, key repeat, focus loss, pause/resume,
-  sleep/wake, and Scene restart. Capture sees events before later cancellation,
-  but cannot recover an event blocked by an earlier `stopImmediatePropagation()`.
+- Lacak tombol yang ditahan lewat `event.code`; latch edge press/release sampai sebuah tick simulasi
+  mengonsumsinya, supaya tap singkat di antara tick tetap tercatat. Tekan edge `keydown` berulang selagi
+  tombol ditahan.
+- Bersihkan state tahanan dan edge yang pending saat blur atau dokumen tersembunyi. Bersihkan dan
+  tangguhkan input gameplay saat Scene pause/sleep, lanjutkan dengan bersih saat resume/wake, dan hapus
+  listener DOM dan Scene saat shutdown supaya restart nggak menggandakannya.
+- Batasi capture ke tombol milik game selama gameplay memegang fokus; biarkan text field, konten
+  editable, dan shortcut browser tetap bisa dipakai. Proses release untuk tombol yang udah ditahan
+  sekalipun fokus berpindah sebelum dilepas.
+- Tes tap singkat, arah berlawanan, key repeat, kehilangan fokus, pause/resume, sleep/wake, dan restart
+  Scene. Capture melihat event sebelum pembatalan belakangan, tapi nggak bisa memulihkan event yang
+  diblokir oleh `stopImmediatePropagation()` yang lebih awal.
 
-Primary sources: Phaser 4.3.0
+Sumber utama: Phaser 4.3.0
 [KeyboardManager](https://github.com/phaserjs/phaser/blob/v4.3.0/src/input/keyboard/KeyboardManager.js)
-and [KeyboardPlugin](https://github.com/phaserjs/phaser/blob/v4.3.0/src/input/keyboard/KeyboardPlugin.js).
+dan [KeyboardPlugin](https://github.com/phaserjs/phaser/blob/v4.3.0/src/input/keyboard/KeyboardPlugin.js).

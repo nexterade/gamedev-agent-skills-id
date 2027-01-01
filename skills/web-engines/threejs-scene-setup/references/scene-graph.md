@@ -1,32 +1,31 @@
-# three.js scene graph, cameras & cleanup (r150+)
+# Scene graph, kamera & cleanup three.js (r150+)
 
-Depth behind the scene-setup skill: coordinate conventions, the `Object3D`
-hierarchy, the orthographic camera, resource disposal, and the resolution budget.
+Pendalaman di balik skill scene-setup: konvensi koordinat, hierarki `Object3D`, kamera orthographic,
+disposal resource, dan jatah resolusi.
 
 Contents:
 
-- Coordinates & conventions
-- The Object3D hierarchy
+- Koordinat & konvensi
+- Hierarki Object3D
 - PerspectiveCamera vs OrthographicCamera
-- Disposing of resources (avoiding leaks)
-- Stopping and restarting the loop
+- Dispose resource (menghindari leak)
+- Menghentikan dan memulai ulang loop
 - Render-on-demand
-- Adaptive resolution
+- Resolusi adaptif
 
-## Coordinates & conventions
+## Koordinat & konvensi
 
-- Right-handed coordinate system: **+X right, +Y up, +Z toward the viewer**. A fresh
-  `PerspectiveCamera` looks down **-Z**.
-- Rotations are in **radians** (except `PerspectiveCamera`'s `fov`, which is degrees).
-  Use `THREE.MathUtils.degToRad(deg)` when you think in degrees.
-- Units are arbitrary but be consistent. glTF models are authored in metres; pick a
-  scale and stick to it across the project.
+- Sistem koordinat right-handed: **+X kanan, +Y atas, +Z ke arah penonton**. `PerspectiveCamera` yang baru
+  dibuat menghadap **-Z**.
+- Rotasi dalam **radian** (kecuali `fov` milik `PerspectiveCamera`, yang dalam derajat). Pakai
+  `THREE.MathUtils.degToRad(deg)` kalau kamu berpikir dalam derajat.
+- Satuannya bebas tapi harus konsisten. Model glTF dibuat dalam meter; pilih satu skala dan pakai terus di
+  seluruh proyek.
 
-## The Object3D hierarchy
+## Hierarki Object3D
 
-Every visual thing (`Mesh`, `Group`, `Camera`, `Light`) extends `Object3D` and has
-`position`, `rotation`, `quaternion`, and `scale`. Children inherit their parent's
-transform.
+Semua benda visual (`Mesh`, `Group`, `Camera`, `Light`) meng-extend `Object3D` dan punya `position`,
+`rotation`, `quaternion`, dan `scale`. Child mewarisi transform parent-nya.
 
 ```js
 import * as THREE from 'three';
@@ -40,7 +39,7 @@ barrelMesh.removeFromParent();            // detach (r129+)
 scene.add(barrelMesh);                    // re-parent to the scene root
 ```
 
-Useful traversal/lookup helpers:
+Helper traversal/pencarian yang berguna:
 
 ```js
 scene.getObjectByName('Player');          // first descendant with that .name
@@ -48,16 +47,15 @@ root.traverse((obj) => { /* visit every descendant */ });
 obj.getWorldPosition(new THREE.Vector3()); // world-space position
 ```
 
-Avoid scaling parents of physics/gameplay objects: non-unit parent scale compounds
-through children and makes world-space math (raycasts, distances) error-prone.
+Hindari men-scale parent dari objek fisika/gameplay: scale parent yang bukan satu terus terbawa ke child
+dan bikin matematika world-space (raycast, jarak) rawan salah.
 
 ## PerspectiveCamera vs OrthographicCamera
 
-- **PerspectiveCamera(fov, aspect, near, far)** — objects shrink with distance.
-  Default for 3D. Keep `near`/`far` as tight as the scene allows; a huge far/near
-  ratio wrecks depth precision (z-fighting).
-- **OrthographicCamera(left, right, top, bottom, near, far)** — no perspective;
-  ideal for 2.5D, isometric, or CAD-like views. Size the frustum to the aspect:
+- **PerspectiveCamera(fov, aspect, near, far)** — objek mengecil seiring jarak. Default untuk 3D. Jaga
+  `near`/`far` serapat yang scene izinkan; rasio far/near yang raksasa merusak presisi depth (z-fighting).
+- **OrthographicCamera(left, right, top, bottom, near, far)** — tanpa perspektif; ideal untuk 2.5D,
+  isometrik, atau tampilan ala CAD. Sesuaikan ukuran frustum dengan aspect:
 
 ```js
 const aspect = window.innerWidth / window.innerHeight;
@@ -66,14 +64,13 @@ const cam = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 0.1, 10
 // On resize, recompute left/right from the new aspect, then updateProjectionMatrix().
 ```
 
-After changing any projection property (`aspect`, `fov`, frustum extents, `zoom`)
-call `camera.updateProjectionMatrix()`.
+Setelah mengubah property proyeksi apa pun (`aspect`, `fov`, extent frustum, `zoom`), panggil
+`camera.updateProjectionMatrix()`.
 
-## Disposing of resources (avoiding leaks)
+## Dispose resource (menghindari leak)
 
-three.js cannot garbage-collect GPU memory for you. Removing an object from the
-scene frees nothing on the GPU; you must dispose geometries, materials, and
-textures explicitly.
+three.js nggak bisa garbage-collect memori GPU buat kamu. Menghapus objek dari scene nggak membebaskan
+apa pun di GPU; geometry, material, dan tekstur harus kamu dispose secara eksplisit.
 
 ```js
 // Disposes everything under obj. Skip geometries/materials/textures that other
@@ -97,26 +94,25 @@ function disposeObject(obj) {
 }
 ```
 
-`Object3D.dispose()` is on every object since r186 (before that only lights,
-`InstancedMesh`, and `BatchedMesh` had it — guard with `node.dispose?.()` on older
-releases). The base method frees no geometry, materials, or textures; those stay
-manual (`BatchedMesh` is the exception: it owns and disposes its own geometry).
+`Object3D.dispose()` ada di setiap objek sejak r186 (sebelumnya cuma cahaya, `InstancedMesh`, dan
+`BatchedMesh` yang punya — jaga dengan `node.dispose?.()` di rilis lama). Method dasarnya nggak
+membebaskan geometry, material, atau tekstur; itu tetap manual (`BatchedMesh` pengecualian: ia memiliki
+dan men-dispose geometry-nya sendiri).
 
-Also dispose render targets (`renderTarget.dispose()`) and, on full teardown, the
-renderer (`renderer.dispose()`). When swapping levels, dispose the old level's
-subtree before loading the next, or memory grows every transition.
+Dispose juga render target (`renderTarget.dispose()`) dan, saat pembongkaran total, renderer
+(`renderer.dispose()`). Saat ganti level, dispose subtree level lama sebelum memuat yang berikutnya, atau
+memori naik di tiap transisi.
 
-## Stopping and restarting the loop
+## Menghentikan dan memulai ulang loop
 
-`renderer.setAnimationLoop(fn)` starts the loop; `setAnimationLoop(null)` stops it
-(e.g. when the tab is hidden via the Page Visibility API, or a menu is open). This
-is also the loop required by WebXR — `requestAnimationFrame` does not drive XR
-frames.
+`renderer.setAnimationLoop(fn)` memulai loop; `setAnimationLoop(null)` menghentikannya (misalnya saat tab
+tersembunyi lewat Page Visibility API, atau menu terbuka). Ini juga loop yang diwajibkan WebXR —
+`requestAnimationFrame` nggak menggerakkan frame XR.
 
 ## Render-on-demand
 
-For static scenes or editors, you don't need a continuous loop. Render only when
-something changes (input, controls' `change` event, a tween step):
+Untuk scene statis atau editor, kamu nggak butuh loop kontinu. Render cuma saat ada yang berubah (input,
+event `change` milik controls, step tween):
 
 ```js
 let needsRender = true;
@@ -129,20 +125,20 @@ renderer.setAnimationLoop(() => {
 });
 ```
 
-This cuts GPU/battery use dramatically for non-animated content.
+Ini memangkas pemakaian GPU/baterai drastis untuk konten tanpa animasi.
 
-## Adaptive resolution
+## Resolusi adaptif
 
-Pixel ratio is a fill-rate budget: a ratio of 2 draws four times the pixels of 1 at the same
-CSS size. Lowering it helps when the GPU is the bottleneck, not when the simulation is.
+Pixel ratio itu jatah fill rate: rasio 2 menggambar empat kali pixel dari 1 pada ukuran CSS yang sama.
+Menurunkannya membantu kalau GPU yang jadi bottleneck, bukan kalau simulasinya.
 
-To adapt it at runtime:
+Untuk mengadaptasinya saat runtime:
 
-- Measure several seconds of frame time after assets load and shaders warm up. Ignore
-  hidden-tab intervals and loading stalls.
-- If sustained GPU pressure exceeds the budget, lower the ratio in 0.25 steps down to a
-  chosen floor (for example 1). Never go above the device ratio or the user's setting.
-- Wait out a cooldown and use a separate, higher recovery threshold before raising it again,
-  or the ratio oscillates.
-- Reapply the chosen ratio when the display or `devicePixelRatio` changes, and resize render
-  targets and post-processing buffers to match the renderer.
+- Ukur frame time selama beberapa detik setelah aset termuat dan shader warm up. Abaikan interval tab
+  tersembunyi dan stall loading.
+- Kalau tekanan GPU yang berkelanjutan melebihi jatah, turunkan rasio per 0.25 sampai batas bawah yang
+  dipilih (misalnya 1). Jangan pernah di atas device ratio atau setting user.
+- Tunggu cooldown dan pakai threshold pemulihan terpisah yang lebih tinggi sebelum menaikkannya lagi, atau
+  rasionya bakal bolak-balik.
+- Terapkan ulang rasio yang dipilih saat display atau `devicePixelRatio` berubah, dan resize render target
+  serta buffer post-processing supaya cocok dengan renderer.
