@@ -9,39 +9,39 @@ description: >
 
 # three.js glTF loading
 
-Loads `.gltf` / `.glb` models, including compressed geometry (DRACO, Meshopt) and textures
-(KTX2), and plays their animation clips. Patterns target **r188**; an existing project keeps
-its pinned release unless the user asks to upgrade. glTF is the runtime format to default
-to: OBJ has no scene graph or animation, and FBX is heavy to parse in a browser.
+Muat model `.gltf` / `.glb`, termasuk geometry terkompresi (DRACO, Meshopt) dan tekstur (KTX2), lalu
+putar animation clip-nya. Pattern menargetkan **r188**; proyek yang udah ada tetap di rilis yang
+di-pin kecuali user minta upgrade. glTF adalah format runtime yang dijadikan default: OBJ nggak punya
+scene graph atau animasi, dan FBX berat di-parse di browser.
 
-## When to use
+## Kapan dipakai
 
-- Importing a model or character, inspecting its node hierarchy, playing or blending clips,
-  spawning many copies of an animated enemy, or fixing a model that does not appear.
-- Files are `.gltf` / `.glb`, or code imports `GLTFLoader`, `DRACOLoader` or `KTX2Loader`
-  from `three/addons/loaders/...`.
-- Not for the renderer, camera and loop (`threejs-scene-setup`), the model's lighting and
-  materials (`threejs-materials-lighting`), or modelling and export settings in a DCC tool.
+- Impor model atau karakter, memeriksa hierarki node, memutar atau mem-blend clip, spawn banyak salinan
+  musuh beranimasi, atau benerin model yang nggak muncul.
+- Filenya `.gltf` / `.glb`, atau kodenya mengimpor `GLTFLoader`, `DRACOLoader`, atau `KTX2Loader` dari
+  `three/addons/loaders/...`.
+- Bukan buat renderer, kamera, dan loop (`threejs-scene-setup`), pencahayaan dan material model
+  (`threejs-materials-lighting`), atau setting modelling dan export di tool DCC.
 
-## Workflow
+## Alur kerja
 
-1. **Inspect the file before writing loader code** when `gltf-transform` is available:
-   `npx @gltf-transform/cli inspect model.glb` lists meshes, extensions (for example
-   `KHR_draco_mesh_compression`, `EXT_meshopt_compression`, `KHR_texture_basisu`), clips and
-   texture sizes. Each listed compression extension needs its decoder attached.
-2. **Load with `GLTFLoader`** (`loadAsync` in async code). The result has `gltf.scene`, the
-   root `Object3D`, and `gltf.animations`, an `AnimationClip[]`.
-3. **Add `gltf.scene` and frame it.** glTF units are metres; log names and bounds to find
-   the parts code will control.
-4. **One `AnimationMixer` per animated root**, actions from `mixer.clipAction(clip)`, and
-   `mixer.update(seconds)` every frame.
-5. **Attach decoders** for the extensions found in step 1. Since r185 `DRACOLoader` and
-   `KTX2Loader` find their bundled decoder files without a path.
-6. **Verify** with [Verify](#verify).
+1. **Periksa file sebelum nulis kode loader** kalau `gltf-transform` tersedia:
+   `npx @gltf-transform/cli inspect model.glb` menampilkan daftar mesh, extension (misalnya
+   `KHR_draco_mesh_compression`, `EXT_meshopt_compression`, `KHR_texture_basisu`), clip, dan ukuran
+   tekstur. Tiap extension kompresi yang tercantum butuh decoder-nya dipasang.
+2. **Muat dengan `GLTFLoader`** (`loadAsync` di kode async). Hasilnya punya `gltf.scene`, root
+   `Object3D`, dan `gltf.animations`, sebuah `AnimationClip[]`.
+3. **Tambahkan `gltf.scene` dan bingkai di kamera.** Satuan glTF itu meter; log nama dan bounds buat
+   menemukan bagian yang bakal dikontrol kode.
+4. **Satu `AnimationMixer` per root beranimasi**, action dari `mixer.clipAction(clip)`, dan
+   `mixer.update(seconds)` tiap frame.
+5. **Pasang decoder** untuk extension yang ketemu di langkah 1. Sejak r185, `DRACOLoader` dan
+   `KTX2Loader` menemukan file decoder bawaannya tanpa path.
+6. **Verifikasi** dengan [Verify](#verify).
 
 ## Patterns
 
-### 1. Load and frame a model
+### 1. Muat dan bingkai model
 
 ```js
 import * as THREE from 'three';
@@ -56,7 +56,7 @@ console.log('size (m):', box.getSize(new THREE.Vector3()).toArray());
 console.log('clips:', gltf.animations.map((c) => c.name));
 ```
 
-### 2. Play a clip
+### 2. Putar sebuah clip
 
 ```js
 const timer = new THREE.Timer();            // THREE.Clock is deprecated since r183
@@ -71,7 +71,7 @@ renderer.setAnimationLoop(() => {
 });
 ```
 
-### 3. Cross-fade between clips
+### 3. Cross-fade antar clip
 
 ```js
 const actions = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
@@ -87,7 +87,7 @@ function transitionTo(name, duration = 0.3) {
 }
 ```
 
-### 4. Compressed geometry and textures
+### 4. Geometry dan tekstur terkompresi
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -102,11 +102,11 @@ const loader = new GLTFLoader()
 // Share this one loader for every model so decoders and workers are created once.
 ```
 
-On releases before r185, or when the host does not serve the bundled files, copy
-`examples/jsm/libs/draco/` and `libs/basis/` from the installed `three` and pass those folders
-to `setDecoderPath` / `setTranscoderPath`.
+Di rilis sebelum r185, atau kalau host nggak menyajikan file bawaannya, salin
+`examples/jsm/libs/draco/` dan `libs/basis/` dari `three` yang terpasang, lalu oper folder itu ke
+`setDecoderPath` / `setTranscoderPath`.
 
-### 5. Find a named part
+### 5. Cari bagian berdasarkan nama
 
 ```js
 const wheels = [];
@@ -116,7 +116,7 @@ gltf.scene.traverse((node) => {
 // In the loop: for (const w of wheels) w.rotation.x += dt * 4;
 ```
 
-### 6. Shrink a model without losing the parts code needs
+### 6. Kecilkan model tanpa kehilangan bagian yang dibutuhkan kode
 
 ```bash
 # Meshopt, WebP textures at most 1024 px; no flattening, named joins or instancing.
@@ -126,25 +126,25 @@ npx @gltf-transform/cli optimize in.glb out.glb \
 npx @gltf-transform/cli validate out.glb
 ```
 
-`optimize` flattens the hierarchy and joins meshes, named ones included, by default. In a
-model without animations it also replaces five or more nodes that use the same mesh
-(identical copies count, because it deduplicates first) with one unnamed GPU-instanced node
-(`EXT_mesh_gpu_instancing`). That cuts draw calls, but code that looks up `Wheel_FL` or
-animates a door node then finds nothing. Keep the three flags above for any model that
-code reaches into. Empty marker nodes (sockets, spawn points) are still pruned unless you
-also pass `--join false --prune false`, and meshopt quantization moves the mesh of a named
-node that has children onto a new unnamed child, so look that mesh up among the children.
-The output needs `setMeshoptDecoder` (Pattern 4).
+Secara default, `optimize` meratakan hierarki dan menggabungkan mesh, termasuk yang bernama. Di model
+tanpa animasi, ia juga mengganti lima node atau lebih yang pakai mesh yang sama (salinan identik ikut
+dihitung, karena deduplikasi dilakukan dulu) dengan satu node GPU-instanced tanpa nama
+(`EXT_mesh_gpu_instancing`). Itu memangkas draw call, tapi kode yang mencari `Wheel_FL` atau
+menganimasikan node pintu jadi nggak menemukan apa-apa. Pertahankan tiga flag di atas untuk model apa
+pun yang diakses kode. Node marker kosong (socket, spawn point) tetap dipangkas kecuali kamu juga oper
+`--join false --prune false`, dan quantization meshopt memindahkan mesh milik node bernama yang punya
+child ke child baru tanpa nama, jadi cari mesh itu di antara child-nya. Output-nya butuh
+`setMeshoptDecoder` (Pattern 4).
 
 ## Verify
 
-1. **File check**: `npx @gltf-transform/cli validate model.glb` for each new or changed
-   file; fix reported errors before debugging loader code.
-2. **Build**: `npm run build` (or `npx tsc --noEmit`) passes.
-3. **Runtime probe**. In a test entry point, expose `scene` and `mixer` on `window`
-   (`Object.assign(window, { scene, mixer })`). Wait for the asset to load, then run the
-   expression below through Playwright `page.evaluate`. Compare the result to a capture
-   of the model in motion. Keep the test globals out of production.
+1. **Cek file**: `npx @gltf-transform/cli validate model.glb` untuk tiap file baru atau berubah;
+   benerin error yang dilaporkan sebelum debug kode loader.
+2. **Build**: `npm run build` (atau `npx tsc --noEmit`) lolos.
+3. **Probe runtime**. Di entry point tes, ekspos `scene` dan `mixer` di `window`
+   (`Object.assign(window, { scene, mixer })`). Tunggu aset selesai dimuat, lalu jalankan ekspresi di
+   bawah lewat `page.evaluate` milik Playwright. Bandingkan hasilnya dengan capture model yang lagi
+   bergerak. Jangan bawa global tes ke production.
 
 ```js
 (async () => {
@@ -156,68 +156,69 @@ The output needs `setMeshoptDecoder` (Pattern 4).
 })();
 ```
 
-   Expect a non-zero mesh count and `mixerAdvanced: true`, then check a screenshot for
-   scale and orientation.
+   Harapannya jumlah mesh bukan nol dan `mixerAdvanced: true`, lalu cek screenshot untuk skala dan
+   orientasi.
 
 ## Gotchas
 
-- **Model loads but nothing shows** → PBR materials with no light or environment (see
-  `threejs-materials-lighting`), or the scale is off by 100 (a centimetre export). Log the
-  bounding box from Pattern 1.
-- **`gltf` is undefined outside the callback** → `load` is asynchronous. Use `loadAsync`,
-  or assign shared references inside the callback.
-- **Animation never moves** → `mixer.update` is not called each frame, it is given
-  milliseconds, or `play()` was never called.
-- **404 for `draco_*` or `basis_*` files, or a decode error** → the decoder files are not
-  served, or come from another three.js release. Serve the copies from the installed
-  `three` and point the loader at them.
+- **Model termuat tapi nggak kelihatan apa-apa** → material PBR tanpa cahaya atau environment (lihat
+  `threejs-materials-lighting`), atau skalanya meleset 100 kali (export sentimeter). Log bounding box
+  dari Pattern 1.
+- **`gltf` undefined di luar callback** → `load` itu asynchronous. Pakai `loadAsync`, atau isi
+  referensi bersama di dalam callback.
+- **Animasi nggak pernah bergerak** → `mixer.update` nggak dipanggil tiap frame, dikasih milidetik, atau
+  `play()` nggak pernah dipanggil.
+- **404 untuk file `draco_*` atau `basis_*`, atau error decode** → file decoder nggak disajikan, atau
+  berasal dari rilis three.js lain. Sajikan salinan dari `three` yang terpasang dan arahkan loader ke
+  situ.
 - **`No DRACOLoader instance provided`**, **`setKTX2Loader must be called before loading
-  KTX2 textures`** or **`setMeshoptDecoder must be called before loading compressed files`**
-  → the file uses `KHR_draco_mesh_compression`, `KHR_texture_basisu` or meshopt
-  compression; attach the decoder (Pattern 4).
-- **`.hasFeature() called before the backend is initialized`** → `KTX2Loader.detectSupport`
-  ran on a `WebGPURenderer` before `await renderer.init()` finished.
-- **Adding the same model twice moves it** → an `Object3D` has one parent. Clone it, and use
-  `SkeletonUtils.clone` for skinned meshes (see the reference).
-- **Clones animate together, or only one moves** → a plain `.clone()` shares the skeleton;
-  use `SkeletonUtils.clone` and a separate mixer per clone.
-- **Named parts vanish after `gltf-transform optimize`** → the default flatten, join and
-  instance steps merged them. Re-run with `--flatten false --join-named false --instance false`.
-- **Baked offsets fight runtime control** → exporters can bake scale or rotation into child
-  nodes. Dump names and local transforms first; re-parent a part under a fresh `Object3D`
-  for a clean pivot, or ask for a re-export with applied transforms.
+  KTX2 textures`**, atau **`setMeshoptDecoder must be called before loading compressed files`**
+  → file-nya pakai `KHR_draco_mesh_compression`, `KHR_texture_basisu`, atau kompresi meshopt; pasang
+  decoder-nya (Pattern 4).
+- **`.hasFeature() called before the backend is initialized`** → `KTX2Loader.detectSupport` jalan pada
+  `WebGPURenderer` sebelum `await renderer.init()` selesai.
+- **Menambahkan model yang sama dua kali malah memindahkannya** → satu `Object3D` cuma punya satu
+  parent. Clone, dan pakai `SkeletonUtils.clone` untuk skinned mesh (lihat reference).
+- **Clone beranimasi barengan, atau cuma satu yang gerak** → `.clone()` biasa berbagi skeleton; pakai
+  `SkeletonUtils.clone` dan mixer terpisah per clone.
+- **Bagian bernama hilang setelah `gltf-transform optimize`** → langkah flatten, join, dan instance
+  default menggabungkannya. Jalankan ulang dengan
+  `--flatten false --join-named false --instance false`.
+- **Offset hasil bake melawan kontrol runtime** → exporter bisa nge-bake skala atau rotasi ke node
+  child. Dump nama dan transform lokal dulu; re-parent bagian itu di bawah `Object3D` baru supaya
+  pivot-nya bersih, atau minta export ulang dengan transform yang udah di-apply.
 
 ## References
 
-- Read [`references/loaders-and-animation.md`](references/loaders-and-animation.md) for a
-  `LoadingManager` progress bar across many loaders, spawning many animated enemies with
-  `SkeletonUtils.clone`, `AnimationAction` looping and blending detail, decoder hosting
-  notes, and exporter checklists to hand to an artist.
+- Baca [`references/loaders-and-animation.md`](references/loaders-and-animation.md) untuk progress bar
+  `LoadingManager` di banyak loader, spawn banyak musuh beranimasi dengan `SkeletonUtils.clone`, detail
+  looping dan blending `AnimationAction`, catatan hosting decoder, dan checklist exporter buat dikasih
+  ke artist.
 
 ## Related skills
 
-- `threejs-scene-setup`: renderer, camera and loop.
-- `threejs-materials-lighting`: lighting and environment so PBR models look right.
-- `create-game-assets`: briefing, sourcing and checking the 3D assets themselves.
-- `fps-shooter`: a 3D genre that builds on these skills.
+- `threejs-scene-setup`: renderer, kamera, dan loop.
+- `threejs-materials-lighting`: pencahayaan dan environment supaya model PBR kelihatan benar.
+- `create-game-assets`: briefing, sourcing, dan ngecek aset 3D-nya.
+- `fps-shooter`: genre 3D yang dibangun di atas skill ini.
 
 ## Version notes
 
-Last verified: 2026-12-27 against three r188 (npm `three@0.188.0`, published 2026-12-21).
-`@gltf-transform/cli` 4.5.1 was checked 2026-11-30 and is still the latest release.
+Terakhir diverifikasi: 2026-12-27 terhadap three r188 (npm `three@0.188.0`, terbit 2026-12-21).
+`@gltf-transform/cli` 4.5.1 dicek 2026-11-30 dan masih rilis terbaru.
 
-- r185: `DRACOLoader` and `KTX2Loader` default to their bundled decoder folders;
-  `DRACO_GLTF_CONFIG` added; `DRACOLoader.setDecoderConfig()` deprecated (removal planned
-  for r194). r183: `KHR_meshopt_compression` supported next to `EXT_meshopt_compression`.
-  r181: `KTX2Loader.detectSupportAsync()` deprecated.
-- r188 ships the same DRACO and Basis decoder files as r187 and needs no change here. The
-  patterns loaded DRACO, KTX2 with Meshopt, and an animated, cloned character on both.
-- gltf-transform 4.5.1 `optimize` defaults: `--compress meshopt`, `--flatten true`,
+- r185: `DRACOLoader` dan `KTX2Loader` default ke folder decoder bawaannya; `DRACO_GLTF_CONFIG`
+  ditambah; `DRACOLoader.setDecoderConfig()` deprecated (rencananya dihapus di r194). r183:
+  `KHR_meshopt_compression` didukung di samping `EXT_meshopt_compression`. r181:
+  `KTX2Loader.detectSupportAsync()` deprecated.
+- r188 membawa file decoder DRACO dan Basis yang sama dengan r187 dan nggak butuh perubahan di sini.
+  Pattern memuat DRACO, KTX2 dengan Meshopt, dan karakter beranimasi yang di-clone di keduanya.
+- Default `optimize` gltf-transform 4.5.1: `--compress meshopt`, `--flatten true`,
   `--join true`, `--join-named true`, `--instance true` (`--instance-min 5`),
   `--simplify true`, `--texture-compress auto`, `--texture-size 2048`.
-  `--texture-compress ktx2` needs the `ktx` command from KTX-Software 4.4.0 or newer on
+  `--texture-compress ktx2` butuh command `ktx` dari KTX-Software 4.4.0 atau lebih baru di
   `PATH`.
-- Sources: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
+- Sumber: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
   [r188 DRACOLoader.js](https://github.com/mrdoob/three.js/blob/r188/examples/jsm/loaders/DRACOLoader.js),
   [r188 GLTFLoader.js](https://github.com/mrdoob/three.js/blob/r188/examples/jsm/loaders/GLTFLoader.js),
   [glTF Transform CLI](https://gltf-transform.dev/cli), `npx @gltf-transform/cli optimize --help`.

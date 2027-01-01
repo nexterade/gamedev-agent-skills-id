@@ -10,40 +10,39 @@ description: >
 
 # Phaser 4 Arcade Physics
 
-Moves and collides sprites with Phaser's Arcade engine: axis-aligned rectangles and circles,
-no rotation in collision, no joints. That is enough for most platformers, shooters and
-top-down games, and it is fast. New projects target **Phaser 4.3**. Check the installed version
-before editing an existing project. If the game needs hinges, springs, slopes or rotated
-polygons, Matter physics is the separate engine for that, and its bodies never collide with
-Arcade bodies.
+Gerakin dan tabrakkan sprite pakai engine Arcade milik Phaser: persegi axis-aligned dan lingkaran,
+tanpa rotasi saat collision, tanpa joint. Itu cukup buat kebanyakan platformer, shooter, dan game
+top-down, dan cepat. Proyek baru menargetkan **Phaser 4.3**. Cek versi terpasang sebelum ngedit proyek
+yang udah ada. Kalau game butuh engsel, pegas, slope, atau poligon yang berputar, fisika Matter adalah
+engine terpisah buat itu, dan body-nya nggak pernah bertabrakan dengan body Arcade.
 
-## When to use
+## Kapan dipakai
 
-- Platformer or top-down movement, gravity, bouncing, world bounds, and collision or overlap
-  between sprites, groups and tilemap layers.
-- The config has `physics: { default: 'arcade' }`, or code calls `this.physics.add.*`,
-  `body.setVelocity` or `this.physics.add.collider`.
-- Not for scene structure and loading (`phaser-core`), jump-feel rules such as coyote time
-  (`platformer`), or fixed timestep and tunnelling in general (`physics-tuning`).
+- Gerakan platformer atau top-down, gravitasi, mantul, batas world, serta collision atau overlap antara
+  sprite, group, dan layer tilemap.
+- Config punya `physics: { default: 'arcade' }`, atau kodenya memanggil `this.physics.add.*`,
+  `body.setVelocity`, atau `this.physics.add.collider`.
+- Bukan buat struktur scene dan loading (`phaser-core`), aturan rasa lompat seperti coyote time
+  (`platformer`), atau fixed timestep dan tunnelling secara umum (`physics-tuning`).
 
-## Workflow
+## Alur kerja
 
-1. **Enable the world with debug drawing on**: `physics: { default: 'arcade', arcade: {
-   gravity: { x: 0, y: 600 }, debug: true } }`. Body outlines and velocity lines answer most
-   "why didn't it collide" questions at a glance. Turn debug off before release.
-2. **Create bodies through the physics factory**: `this.physics.add.sprite` (dynamic),
-   `this.physics.add.staticImage` or `staticGroup` (walls and ground), or
-   `this.physics.add.existing(obj)` for an object you already made.
-3. **Move dynamic bodies through the body** with velocity, acceleration and gravity. Writing
-   `x`/`y` directly teleports the body past colliders.
-4. **Register each `collider` and `overlap` once in `create`.** A collider separates bodies;
-   an overlap only reports contact (pickups, triggers, hurtboxes).
-5. **Use groups** so one collider covers many objects, and pool projectiles with `maxSize`.
-6. **Verify** with the probe in [Verify](#verify).
+1. **Aktifkan world dengan debug draw menyala**: `physics: { default: 'arcade', arcade: {
+   gravity: { x: 0, y: 600 }, debug: true } }`. Garis luar body dan garis velocity langsung menjawab
+   kebanyakan pertanyaan "kenapa nggak nabrak". Matikan debug sebelum rilis.
+2. **Bikin body lewat physics factory**: `this.physics.add.sprite` (dynamic),
+   `this.physics.add.staticImage` atau `staticGroup` (dinding dan lantai), atau
+   `this.physics.add.existing(obj)` untuk objek yang udah kamu buat.
+3. **Gerakin body dynamic lewat body-nya** pakai velocity, acceleration, dan gravitasi. Nulis `x`/`y`
+   langsung bikin body teleport melewati collider.
+4. **Daftarkan tiap `collider` dan `overlap` sekali di `create`.** Collider memisahkan body; overlap
+   cuma melaporkan kontak (pickup, trigger, hurtbox).
+5. **Pakai group** biar satu collider mencakup banyak objek, dan pool proyektil dengan `maxSize`.
+6. **Verifikasi** dengan probe di [Verify](#verify).
 
 ## Patterns
 
-### 1. Enable Arcade Physics
+### 1. Aktifkan Arcade Physics
 
 ```js
 const config = {
@@ -61,7 +60,7 @@ const config = {
 };
 ```
 
-### 2. Top-down movement
+### 2. Gerakan top-down
 
 ```js
 update() {
@@ -76,7 +75,7 @@ update() {
 }
 ```
 
-### 3. Platformer with a ground check
+### 3. Platformer dengan cek lantai
 
 ```js
 create() {
@@ -113,7 +112,7 @@ this.physics.add.overlap(this.player, this.coins, (player, coin) => {
 });
 ```
 
-### 5. Pooled projectiles
+### 5. Proyektil dengan pool
 
 ```js
 create() {
@@ -138,9 +137,9 @@ update() {
 
 ## Verify
 
-1. `npm run build` (or `npx tsc --noEmit`) passes.
-2. In the running game wait for a landing, press and **hold** jump, then confirm a
-   single takeoff and a stable landing. With a test-only `window.game` in Playwright:
+1. `npm run build` (atau `npx tsc --noEmit`) lolos.
+2. Di game yang lagi jalan, tunggu sampai mendarat, tekan dan **tahan** lompat, lalu pastikan cuma ada
+   satu lompatan dan pendaratannya stabil. Dengan `window.game` khusus tes di Playwright:
 
 ```js
 const grounded = () => window.game?.scene.getScene('play')?.player?.body?.blocked.down;
@@ -155,75 +154,75 @@ try {
 }
 ```
 
-3. Watch the hitboxes with `debug: true`. Trigger more shots than the pool size and verify
-   the group size levels off and an inactive member can be fired again. Inspect the debug
-   capture for mismatched outlines, then switch debug off.
+3. Amati hitbox dengan `debug: true`. Tembak lebih banyak dari ukuran pool, lalu pastikan ukuran group
+   berhenti naik dan anggota yang inactive bisa ditembakkan lagi. Periksa capture debug buat cari garis
+   luar yang nggak pas, lalu matikan debug.
 
 ## Gotchas
 
-- **Holding jump causes another jump on landing** → read `JustDown` every update before
-  the ground check. Short-circuiting with `onGround && JustDown(key)` can leave an airborne
-  press unconsumed until landing. Implement an explicit time window for buffered jumps.
-- **Sprite ignores physics** → it was made with `this.add.sprite`, so it has no body. Use
-  `this.physics.add.sprite` or `this.physics.add.existing(obj)`.
-- **`onFloor()` is always false** → nothing to land on: add the `collider` with the ground,
-  and check gravity is on. Landing on an ordinary dynamic body does not set `blocked`; make
-  platforms static, immovable (`setImmovable(true)`) or non-pushable (`setPushable(false)`).
-- **The player shoves platforms around** → they are dynamic bodies; use a `staticGroup`, or
-  `setImmovable(true)` for moving platforms.
-- **The player slides off a moving platform** → a tween moves the sprite, not its body, so
-  riders are left behind. In a `this.physics.world.on('worldstep', (dt) => ...)` listener call
-  `platform.body.setVelocityX((nextX - platform.body.center.x) / dt)`. Arcade then carries the
-  rider, so don't move the player as well. A tween with `setDirectControl()` drops riders when
-  the game runs below 60 fps. In a physics group also pass `frictionX: 1`; the default is 0.
-- **An overlap with a tilemap layer fires everywhere** → it reports every tile under the
-  body, empty ones (`index` -1) included. Check `tile.index` or a property in the callback.
-- **Bounce or gravity settings vanish** → adding a sprite to a physics group resets its body
-  to the group's config. Put the values in the config, or set them after adding.
-- **A static body moved but collides at the old spot** → static bodies do not follow their
-  game object. Call `body.updateFromGameObject()` (or `refreshBody()` on the object).
-- **Fast bullets pass through thin walls** → Arcade has no swept collision, so a body that
-  moves farther than a wall's thickness in one step skips it. Thicken the wall's body, cap
-  speed with `setMaxVelocity`, or raise `arcade.fps` above its default 60 at CPU cost.
-- **Bodies stop colliding after you add a collision category** → a pair collides only when
-  each side's mask contains the other's category, and untouched bodies keep mask `1`. Widen
-  the other side's mask too, and set a group and its members separately (see the reference).
-- **Drag does nothing while a key is held** → Arcade applies drag only on an axis with zero
-  acceleration; set acceleration to 0 when input stops.
-- **Colliders multiply and the game slows down** → `collider`/`overlap` was called in
-  `update`, adding a new one every frame. Register once in `create`; disable with
-  `collider.active = false`.
-- **The pool stops handing out bullets** → members were hidden but never disabled, so they
-  still count as active. Recycle with `disableBody(true, true)`.
+- **Menahan lompat bikin lompat lagi saat mendarat** → baca `JustDown` di setiap update sebelum cek
+  lantai. Short-circuit dengan `onGround && JustDown(key)` bisa bikin tekanan di udara nggak
+  terkonsumsi sampai mendarat. Buat jendela waktu eksplisit kalau mau jump buffer.
+- **Sprite nggak kena fisika** → dibuat pakai `this.add.sprite`, jadi nggak punya body. Pakai
+  `this.physics.add.sprite` atau `this.physics.add.existing(obj)`.
+- **`onFloor()` selalu false** → nggak ada tempat mendarat: tambahkan `collider` dengan lantai, dan cek
+  gravitasi menyala. Mendarat di body dynamic biasa nggak mengisi `blocked`; bikin platform static,
+  immovable (`setImmovable(true)`), atau non-pushable (`setPushable(false)`).
+- **Player mendorong platform** → platformnya body dynamic; pakai `staticGroup`, atau
+  `setImmovable(true)` buat platform bergerak.
+- **Player merosot dari platform bergerak** → tween menggerakkan sprite, bukan body-nya, jadi
+  penumpangnya ketinggalan. Di listener `this.physics.world.on('worldstep', (dt) => ...)` panggil
+  `platform.body.setVelocityX((nextX - platform.body.center.x) / dt)`. Arcade lalu membawa
+  penumpangnya, jadi jangan gerakin player juga. Tween dengan `setDirectControl()` menjatuhkan
+  penumpang kalau game jalan di bawah 60 fps. Di physics group, oper juga `frictionX: 1`; default-nya
+  0.
+- **Overlap dengan layer tilemap menyala di mana-mana** → ia melaporkan setiap tile di bawah body,
+  termasuk yang kosong (`index` -1). Cek `tile.index` atau sebuah property di callback.
+- **Setting bounce atau gravitasi hilang** → menambahkan sprite ke physics group me-reset body-nya ke
+  config group. Taruh nilainya di config, atau set setelah ditambahkan.
+- **Body static dipindah tapi collision-nya masih di posisi lama** → body static nggak mengikuti game
+  object-nya. Panggil `body.updateFromGameObject()` (atau `refreshBody()` di objeknya).
+- **Peluru cepat tembus dinding tipis** → Arcade nggak punya swept collision, jadi body yang bergerak
+  lebih jauh dari tebal dinding dalam satu step akan melewatinya. Tebalkan body dinding, batasi speed
+  dengan `setMaxVelocity`, atau naikkan `arcade.fps` di atas default 60 dengan biaya CPU.
+- **Body berhenti bertabrakan setelah ditambah collision category** → sepasang body cuma tabrakan kalau
+  mask tiap sisi memuat category sisi lainnya, dan body yang nggak disentuh tetap pakai mask `1`.
+  Perlebar juga mask sisi satunya, dan set group serta anggotanya secara terpisah (lihat reference).
+- **Drag nggak ngefek selagi tombol ditahan** → Arcade cuma menerapkan drag di sumbu dengan
+  acceleration nol; set acceleration ke 0 saat input berhenti.
+- **Collider berlipat ganda dan game melambat** → `collider`/`overlap` dipanggil di `update`, nambah
+  yang baru tiap frame. Daftarkan sekali di `create`; matikan dengan `collider.active = false`.
+- **Pool berhenti ngasih peluru** → anggotanya disembunyikan tapi nggak pernah di-disable, jadi masih
+  dihitung aktif. Daur ulang dengan `disableBody(true, true)`.
 
 ## References
 
-- Read [`references/bodies-and-collision.md`](references/bodies-and-collision.md) when tuning
-  drag, bounce or max velocity, shaping hitboxes with `setSize`/`setCircle`/`setOffset`,
-  filtering pairs with collision categories or a process callback, reading `touching` vs
-  `blocked`, or listening for `worldbounds` events.
+- Baca [`references/bodies-and-collision.md`](references/bodies-and-collision.md) saat nyetel drag,
+  bounce, atau max velocity, membentuk hitbox dengan `setSize`/`setCircle`/`setOffset`, menyaring
+  pasangan dengan collision category atau process callback, membaca `touching` vs `blocked`, atau
+  mendengarkan event `worldbounds`.
 
 ## Related skills
 
-- `phaser-core`: game config, scenes, loader and cameras.
-- `platformer`: coyote time, jump buffering, variable jump height and level structure.
-- `physics-tuning`: engine-neutral feel, timestep, tunnelling and jitter.
-- `level-design`: the tile and platform layouts these bodies collide with.
+- `phaser-core`: config game, scene, loader, dan kamera.
+- `platformer`: coyote time, jump buffering, tinggi lompat variabel, dan struktur level.
+- `physics-tuning`: rasa gerak, timestep, tunnelling, dan jitter yang netral engine.
+- `level-design`: layout tile dan platform yang ditabrak body ini.
 
 ## Version notes
 
-Last verified: 2026-12-14 against Phaser 4.3.0. The moving-platform, tilemap-overlap and
-group-default gotchas were run in 4.3.0 on 2026-12-27.
+Terakhir diverifikasi: 2026-12-14 terhadap Phaser 4.3.0. Gotcha platform bergerak, overlap tilemap,
+dan default group dijalankan di 4.3.0 pada 2026-12-27.
 
-- 4.3 can separate group collisions in a different order. For simultaneous pickups, collect
-  unique pairs, then resolve ties by a stable game ID if the order changes the outcome.
-  Group factories now honor the config passed alongside existing children. Recheck inherited
-  body settings. The new Matter resting thresholds have no effect on Arcade.
-- Checked in the v4.3.0 source: `arcade.fps` defaults to 60 and `fixedStep` to true; bodies,
-  static bodies and static groups start in category 1 with mask 1; a dynamic group's mask is
-  `2147483647` (bits 0–30), so the 32nd category `nextCategory()` allows (bit 31) is outside
-  it; drag applies only at zero acceleration.
-- Sources: [Arcade World.js](https://github.com/phaserjs/phaser/blob/v4.3.0/src/physics/arcade/World.js),
+- 4.3 bisa memisahkan collision group dengan urutan berbeda. Untuk pickup yang bersamaan, kumpulkan
+  pasangan unik, lalu selesaikan seri pakai game ID yang stabil kalau urutan mengubah hasil. Factory
+  group sekarang menghormati config yang dioper bareng child yang udah ada. Cek ulang setting body
+  yang diwarisi. Threshold resting Matter yang baru nggak berpengaruh ke Arcade.
+- Dicek di source v4.3.0: `arcade.fps` default 60 dan `fixedStep` true; body, body static, dan static
+  group mulai di category 1 dengan mask 1; mask dynamic group `2147483647` (bit 0–30), jadi category
+  ke-32 yang diizinkan `nextCategory()` (bit 31) ada di luarnya; drag cuma berlaku saat acceleration
+  nol.
+- Sumber: [Arcade World.js](https://github.com/phaserjs/phaser/blob/v4.3.0/src/physics/arcade/World.js),
   [Arcade Body.js](https://github.com/phaserjs/phaser/blob/v4.3.0/src/physics/arcade/Body.js),
   [4.3 changes](https://github.com/phaserjs/phaser/releases/tag/v4.3.0),
   `npm view phaser dist-tags`.

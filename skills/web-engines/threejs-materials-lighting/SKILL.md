@@ -10,40 +10,38 @@ description: >
 
 # three.js materials and lighting
 
-Makes three.js surfaces read correctly: the right material, a light rig, working shadows and
-image-based lighting (IBL). Patterns target **r188**. Lighting has been physically based
-since r155, so intensities from older tutorials look far too dark.
+Bikin permukaan three.js kebaca dengan benar: material yang tepat, rig cahaya, bayangan yang jalan, dan
+image-based lighting (IBL). Pattern menargetkan **r188**. Pencahayaan udah physically based sejak r155,
+jadi intensitas dari tutorial lama kelihatan jauh terlalu gelap.
 
-## When to use
+## Kapan dipakai
 
-- A mesh renders black or flat, a material choice is needed, lights or shadows are being
-  added, or environment reflections (IBL) are being set up.
-- Code constructs `MeshStandardMaterial`, `DirectionalLight` and similar, or sets
-  `renderer.shadowMap.enabled`, `scene.environment` or `renderer.toneMapping`.
-- Not for the renderer, camera and loop (`threejs-scene-setup`), loading models
-  (`threejs-gltf-loading`), or custom GLSL and node shaders (`shader-programming` for the
-  technique).
+- Mesh ter-render hitam atau datar, perlu milih material, mau nambah cahaya atau bayangan, atau lagi
+  nyiapin refleksi environment (IBL).
+- Kodenya membuat `MeshStandardMaterial`, `DirectionalLight`, dan sejenisnya, atau nge-set
+  `renderer.shadowMap.enabled`, `scene.environment`, atau `renderer.toneMapping`.
+- Bukan buat renderer, kamera, dan loop (`threejs-scene-setup`), loading model
+  (`threejs-gltf-loading`), atau GLSL custom dan node shader (`shader-programming` buat tekniknya).
 
-## Workflow
+## Alur kerja
 
-1. **Rule out geometry first.** Swap the material for `MeshNormalMaterial`. If the mesh is
-   still missing, the problem is the camera, scale or loading, not lighting.
-2. **Default to `MeshStandardMaterial`.** It reacts to lights and `scene.environment` and
-   matches glTF's PBR model. Use `MeshPhysicalMaterial` only for clearcoat, transmission or
-   sheen, and `MeshBasicMaterial` for unlit UI, sprites and flat colour.
-3. **Light the scene**: an environment map or a hemisphere fill, plus one directional key
-   light. Start the key at about 2 to 3. With an environment map, leave the fill out or keep
-   it low: since r188 both reflect on standard and physical materials.
-4. **Turn on shadows in three places**: the renderer, the light, and each mesh's
-   `castShadow` / `receiveShadow`. Then fit the light's shadow camera to the play area.
-5. **Tag colour textures sRGB** and leave data maps (normal, roughness, metalness) linear.
-6. **Choose a tone mapping curve** once, and finish any post-processing chain with
-   `OutputPass`.
-7. **Verify** with [Verify](#verify).
+1. **Singkirkan dulu kemungkinan geometry.** Tukar material ke `MeshNormalMaterial`. Kalau mesh tetap
+   hilang, masalahnya di kamera, skala, atau loading, bukan pencahayaan.
+2. **Default ke `MeshStandardMaterial`.** Ia bereaksi ke cahaya dan `scene.environment`, dan cocok
+   dengan model PBR glTF. Pakai `MeshPhysicalMaterial` cuma untuk clearcoat, transmission, atau sheen,
+   dan `MeshBasicMaterial` untuk UI unlit, sprite, dan warna datar.
+3. **Terangi scene**: environment map atau fill hemisphere, plus satu key light directional. Mulai key
+   di sekitar 2 sampai 3. Kalau pakai environment map, tiadakan fill atau jaga tetap rendah: sejak r188
+   keduanya memantul di material standard dan physical.
+4. **Nyalakan bayangan di tiga tempat**: renderer, cahaya, dan `castShadow` / `receiveShadow` tiap mesh.
+   Lalu paskan shadow camera milik cahaya ke area main.
+5. **Tandai tekstur warna sebagai sRGB** dan biarkan map data (normal, roughness, metalness) linear.
+6. **Pilih kurva tone mapping** sekali, dan akhiri rantai post-processing apa pun dengan `OutputPass`.
+7. **Verifikasi** dengan [Verify](#verify).
 
 ## Patterns
 
-### 1. PBR material under a key and fill
+### 1. Material PBR dengan key dan fill
 
 ```js
 import * as THREE from 'three';
@@ -61,7 +59,7 @@ key.position.set(5, 10, 7);
 scene.add(key);
 ```
 
-### 2. Unlit material with a colour texture
+### 2. Material unlit dengan tekstur warna
 
 ```js
 const tex = new THREE.TextureLoader().load('assets/logo.png');
@@ -69,7 +67,7 @@ tex.colorSpace = THREE.SRGBColorSpace; // colour maps are sRGB
 const logo = new THREE.MeshBasicMaterial({ map: tex, transparent: true }); // ignores lights
 ```
 
-### 3. Shadows with a fitted shadow camera
+### 3. Bayangan dengan shadow camera yang pas
 
 ```js
 renderer.shadowMap.enabled = true;
@@ -89,11 +87,11 @@ mesh.castShadow = true;
 ground.receiveShadow = true;
 ```
 
-For a level larger than the shadow frustum, move the light and its `target` with the player
-each frame instead of growing the frustum, which spreads the same map over more ground. Add
-the target to the scene (`scene.add(sun.target)`) so its world matrix updates.
+Untuk level yang lebih besar dari shadow frustum, pindahkan cahaya dan `target`-nya mengikuti player
+tiap frame, jangan membesarkan frustum, karena itu menyebar map yang sama ke area yang lebih luas.
+Tambahkan target ke scene (`scene.add(sun.target)`) supaya world matrix-nya ter-update.
 
-### 4. PBR texture set
+### 4. Set tekstur PBR
 
 ```js
 const loader = new THREE.TextureLoader();
@@ -107,7 +105,7 @@ const brick = new THREE.MeshStandardMaterial({
 });
 ```
 
-### 5. Image-based lighting from an HDR file
+### 5. Image-based lighting dari file HDR
 
 ```js
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'; // RGBELoader before r180
@@ -121,15 +119,15 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; // default is NoToneMapping
 renderer.toneMappingExposure = 1.0;
 ```
 
-No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
+Nggak punya file HDR? Reference menunjukkan `RoomEnvironment` lewat `PMREMGenerator`.
 
 ## Verify
 
-1. `npm run build` (or `npx tsc --noEmit`) passes.
-2. Probe the running **test build**. Make `renderer` and `scene` available to a temporary
-   test entry point (`Object.assign(window, { renderer, scene })`). After scene loading,
-   run the expression below through Playwright `page.evaluate`. Inspect the returned
-   values alongside a rendered frame. Keep test globals out of the release build.
+1. `npm run build` (atau `npx tsc --noEmit`) lolos.
+2. Probe **build tes** yang lagi jalan. Sediakan `renderer` dan `scene` ke entry point tes sementara
+   (`Object.assign(window, { renderer, scene })`). Setelah scene dimuat, jalankan ekspresi di bawah
+   lewat `page.evaluate` milik Playwright. Periksa nilai yang dikembalikan bareng frame yang ter-render.
+   Jangan bawa global tes ke build rilis.
 
 ```js
 (() => {
@@ -152,78 +150,75 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 })();
 ```
 
-   Expect at least one light or an environment, `shadowMap: true` with a `:shadow` light and
-   at least one caster when shadows are wanted, and an empty `colorMapsNotSRGB`. Then take a screenshot and check that highlights face the
-   key light and shadows land under objects.
+   Harapannya minimal ada satu cahaya atau environment, `shadowMap: true` dengan cahaya `:shadow` dan
+   minimal satu caster kalau bayangan diinginkan, serta `colorMapsNotSRGB` kosong. Lalu ambil
+   screenshot dan cek highlight menghadap key light dan bayangan jatuh di bawah objek.
 
 ## Gotchas
 
-- **Mesh is pure black** → a lit material with no light and no `scene.environment`. Add one;
-  confirm the geometry with `MeshNormalMaterial`. Before r188 a full metal also stayed black
-  under only an `AmbientLight` or `HemisphereLight`; it needed an environment map.
-- **Metals, wet or glossy dark surfaces turn brighter or greyer after upgrading to r188** →
-  ambient and hemisphere lights now reflect on standard and physical materials. Lower that
-  light's `intensity`. A smooth metal shows the hemisphere as a hard sky/ground line; give it
-  an environment map instead.
-- **`aoMap` looks weaker after upgrading to r188** → occlusion now lets light bounce, so pale
-  surfaces and bright metals darken less. Darken or re-bake the map; keep `aoMapIntensity` at
-  1 or below.
-- **`SSAOPass`, `SAOPass`, `GTAOPass`, `SSRPass`, `TAARenderPass`, `Refractor` or `Water2` no
-  longer imports** → r188 removed them from the addons. Stay on r187, or move to
-  `WebGPURenderer`, which has `GTAONode`, `SSAONode` and `SSRNode`. `SSAARenderPass` replaces
-  `TAARenderPass`. `UnrealBloomPass`, `OutputPass`, `Reflector` and `Water` are still there.
-- **Too dark even with lights** → intensities from pre-r155 tutorials. Raise the key light to
-  about 2 to 3 or add an environment map.
-- **No shadows** → one of the three switches is missing: `renderer.shadowMap.enabled`,
-  `light.castShadow`, or mesh `castShadow` / `receiveShadow`.
-- **Shadows cut off or blocky** → the directional light's orthographic shadow camera does not
-  cover the scene, or covers far too much. Fit `left/right/top/bottom/near/far`, raise
-  `shadow.mapSize`, and view it with `CameraHelper`.
-- **Shadow acne or floating shadows** → tune `shadow.bias` (small negative) and
-  `shadow.normalBias`.
-- **Colours washed out or too bright** → colour textures you load yourself need
-  `colorSpace = THREE.SRGBColorSpace`; data maps stay linear. `GLTFLoader` already tags glTF
-  textures.
-- **Dark and untoned once post-processing is added** → tone mapping and the sRGB conversion
-  run only when rendering straight to the canvas. End the `EffectComposer` chain with
-  `OutputPass`.
-- **Environment light too strong or weak** → scale it with `scene.environmentIntensity`;
-  `material.envMapIntensity` only affects a material's own `envMap`.
-- **`PCFSoftShadowMap` logs a warning** → since r182 `PCFShadowMap` is already soft and
-  `PCFSoftShadowMap` falls back to it.
-- **Point-light shadows tank the frame rate** → each renders the scene six times. Keep one
-  shadow-casting directional light and fake the rest.
+- **Mesh hitam pekat** → material lit tanpa cahaya dan tanpa `scene.environment`. Tambahkan salah satu;
+  pastikan geometry-nya dengan `MeshNormalMaterial`. Sebelum r188, metal penuh juga tetap hitam kalau
+  cuma ada `AmbientLight` atau `HemisphereLight`; butuh environment map.
+- **Metal, permukaan gelap yang basah atau glossy jadi lebih terang atau keabu-abuan setelah upgrade ke
+  r188** → cahaya ambient dan hemisphere sekarang memantul di material standard dan physical. Turunkan
+  `intensity` cahaya itu. Metal yang halus menampilkan hemisphere sebagai garis tegas langit/tanah;
+  kasih environment map saja.
+- **`aoMap` terlihat lebih lemah setelah upgrade ke r188** → occlusion sekarang membiarkan cahaya
+  memantul, jadi permukaan pucat dan metal terang nggak segelap dulu. Gelapkan atau bake ulang map-nya;
+  jaga `aoMapIntensity` di 1 atau kurang.
+- **`SSAOPass`, `SAOPass`, `GTAOPass`, `SSRPass`, `TAARenderPass`, `Refractor`, atau `Water2` nggak bisa
+  di-import lagi** → r188 menghapusnya dari addons. Tetap di r187, atau pindah ke `WebGPURenderer`, yang
+  punya `GTAONode`, `SSAONode`, dan `SSRNode`. `SSAARenderPass` menggantikan `TAARenderPass`.
+  `UnrealBloomPass`, `OutputPass`, `Reflector`, dan `Water` masih ada.
+- **Terlalu gelap padahal ada cahaya** → intensitas dari tutorial pra-r155. Naikkan key light ke sekitar
+  2 sampai 3 atau tambah environment map.
+- **Nggak ada bayangan** → salah satu dari tiga saklar kurang: `renderer.shadowMap.enabled`,
+  `light.castShadow`, atau `castShadow` / `receiveShadow` pada mesh.
+- **Bayangan terpotong atau kotak-kotak** → shadow camera orthographic milik directional light nggak
+  mencakup scene, atau mencakup jauh kebanyakan. Paskan `left/right/top/bottom/near/far`, naikkan
+  `shadow.mapSize`, dan lihat dengan `CameraHelper`.
+- **Shadow acne atau bayangan melayang** → setel `shadow.bias` (negatif kecil) dan `shadow.normalBias`.
+- **Warna pudar atau terlalu terang** → tekstur warna yang kamu muat sendiri butuh
+  `colorSpace = THREE.SRGBColorSpace`; map data tetap linear. `GLTFLoader` udah menandai tekstur glTF.
+- **Gelap dan tanpa tone mapping begitu post-processing ditambah** → tone mapping dan konversi sRGB cuma
+  jalan saat render langsung ke canvas. Akhiri rantai `EffectComposer` dengan `OutputPass`.
+- **Cahaya environment terlalu kuat atau lemah** → skalakan dengan `scene.environmentIntensity`;
+  `material.envMapIntensity` cuma memengaruhi `envMap` milik material itu sendiri.
+- **`PCFSoftShadowMap` nge-log warning** → sejak r182 `PCFShadowMap` udah soft dan `PCFSoftShadowMap`
+  fallback ke situ.
+- **Bayangan point light menjatuhkan frame rate** → tiap cahaya merender scene enam kali. Pertahankan
+  satu directional light yang membuat bayangan dan palsukan sisanya.
 
 ## References
 
-- Read [`references/materials-lights-table.md`](references/materials-lights-table.md) when
-  choosing among materials, looking up light parameters and units, fixing transparency
-  sorting or `alphaTest` cutouts, building IBL from `RoomEnvironment` without an HDR file, or
-  choosing a tone mapping curve with post-processing.
+- Baca [`references/materials-lights-table.md`](references/materials-lights-table.md) saat milih
+  material, mencari parameter dan satuan cahaya, benerin sorting transparansi atau cutout `alphaTest`,
+  bikin IBL dari `RoomEnvironment` tanpa file HDR, atau milih kurva tone mapping dengan
+  post-processing.
 
 ## Related skills
 
-- `game-visuals` can help identify which highlight, reflection or shadow the player wants.
-- `threejs-scene-setup`: renderer, camera and loop.
-- For a black imported model, use `threejs-gltf-loading` to inspect the mesh materials in
-  `gltf.scene`. Try a known light and environment before replacing the original textures.
-- `shader-programming`: custom shader effects as a technique.
+- `game-visuals` bisa bantu mengenali highlight, refleksi, atau bayangan mana yang dimau player.
+- `threejs-scene-setup`: renderer, kamera, dan loop.
+- Untuk model impor yang hitam, pakai `threejs-gltf-loading` buat memeriksa material mesh di
+  `gltf.scene`. Coba cahaya dan environment yang udah pasti benar sebelum mengganti tekstur asli.
+- `shader-programming`: efek shader custom sebagai teknik.
 
 ## Version notes
 
-Last verified: 2026-12-27 against three r188 (npm `three@0.188.0`, published 2026-12-21). The
-patterns ran on r187 and r188 side by side in headless Chromium.
+Terakhir diverifikasi: 2026-12-27 terhadap three r188 (npm `three@0.188.0`, terbit 2026-12-21).
+Pattern dijalankan di r187 dan r188 berdampingan di headless Chromium.
 
-- r155 made physically based lighting the default; r163 added `scene.environmentIntensity`;
-  r180 deprecated `RGBELoader` in favour of `HDRLoader`; r182 made `PCFShadowMap` soft; r183 repositioned
-  `RoomEnvironment`; r187 rebuilt PMREMs on cube render targets and removed
-  `CubeUVReflectionMapping`, so IBL looks slightly different after an upgrade.
-- r188 made ambient and hemisphere lights reflect
-  ([#35580](https://github.com/mrdoob/three.js/pull/35580)), softened ambient occlusion
-  ([#35586](https://github.com/mrdoob/three.js/pull/35586)) and stopped `LightProbe` from
-  lighting anything (use `scene.environment`). Lambert and Phong materials, directional light
-  and shadows render as in r187.
-- Shadow `mapSize` still defaults to 512 in r188.
-- Sources: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
+- r155 menjadikan physically based lighting sebagai default; r163 menambah
+  `scene.environmentIntensity`; r180 men-deprecate `RGBELoader` demi `HDRLoader`; r182 membuat
+  `PCFShadowMap` soft; r183 mengubah posisi `RoomEnvironment`; r187 membangun ulang PMREM di cube render
+  target dan menghapus `CubeUVReflectionMapping`, jadi IBL terlihat agak beda setelah upgrade.
+- r188 membuat cahaya ambient dan hemisphere memantul
+  ([#35580](https://github.com/mrdoob/three.js/pull/35580)), melembutkan ambient occlusion
+  ([#35586](https://github.com/mrdoob/three.js/pull/35586)), dan membuat `LightProbe` berhenti
+  menerangi apa pun (pakai `scene.environment`). Material Lambert dan Phong, directional light, dan
+  bayangan ter-render seperti di r187.
+- `mapSize` bayangan masih default 512 di r188.
+- Sumber: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
   [Migration Guide 187→188](https://github.com/mrdoob/three.js/wiki/Migration-Guide#187--188),
   [r188 source](https://github.com/mrdoob/three.js/tree/r188/src).

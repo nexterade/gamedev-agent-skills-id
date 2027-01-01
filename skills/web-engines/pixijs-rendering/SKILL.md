@@ -7,43 +7,43 @@ description: >
   sprite edge. Not for dashboards or charts, Phaser (`phaser-core`) or 3D (`threejs-scene-setup`).
 ---
 
-# PixiJS 8 rendering for games
+# PixiJS 8 rendering untuk game
 
-Sets up and structures a PixiJS **8.23** game renderer: the async `Application`, asset
-loading through `Assets`, the `Container` scene graph, the ticker loop, pointer events and
-render groups. PixiJS draws; it has no scenes, physics or input mapping. A game that wants
-those built in is usually better served by Phaser. With PixiJS you write the loop, the
-screen manager and the collision code yourself.
+Siapin dan susun renderer game PixiJS **8.23**: `Application` yang async, loading aset lewat `Assets`,
+scene graph `Container`, loop ticker, event pointer, dan render group. PixiJS cuma menggambar; nggak
+ada scene, fisika, atau input mapping. Game yang butuh itu semua bawaan biasanya lebih cocok pakai
+Phaser. Dengan PixiJS, loop, screen manager, dan kode collision kamu tulis sendiri.
 
-## When to use
+## Kapan dipakai
 
-- Starting a PixiJS v8 game or playable, fixing a blank canvas, structuring the display list,
-  loading textures and sprite sheets, animating with the ticker, or handling pointer input.
-- `package.json` depends on `pixi.js` 8.x and code imports from `'pixi.js'`.
-- Not for dashboards, charts or other non-game UIs, Phaser projects (`phaser-core`) or 3D
-  (`threejs-scene-setup`). PixiJS v7 code (`new Application({...})`, `Loader`,
-  `beginFill`) must be migrated first; the Gotchas list the renames.
+- Mulai game atau playable PixiJS v8, benerin canvas kosong, nyusun display list, muat tekstur dan
+  sprite sheet, animasi pakai ticker, atau nanganin input pointer.
+- `package.json` bergantung pada `pixi.js` 8.x dan kodenya import dari `'pixi.js'`.
+- Bukan buat dashboard, chart, atau UI non-game lain, proyek Phaser (`phaser-core`), atau 3D
+  (`threejs-scene-setup`). Kode PixiJS v7 (`new Application({...})`, `Loader`, `beginFill`) harus
+  dimigrasi dulu; daftar ganti namanya ada di Gotchas.
 
-## Workflow
+## Alur kerja
 
-1. **Read the installed version.** v8 changed boot, loading, Graphics and events, so v7
-   answers from memory break here.
-2. **Create, then `await app.init({...})`.** The v8 constructor takes no options. Append
-   `app.canvas` to the page.
-3. **Load before you build.** `await Assets.load(...)` or a manifest bundle per screen; the
-   returned `Texture` is what `Sprite` takes.
-4. **Build the display list from `Container`s**, one per layer (world, effects, HUD). Child
-   transforms are relative to the parent; later children draw on top.
-5. **Run game logic in one ticker callback** scaled by `ticker.deltaMS / 1000` (seconds) or
-   `ticker.deltaTime` (≈1 per 60 Hz frame). Keep rules in plain modules the callback calls.
-6. **Turn on input per object** with `eventMode = 'static'`, then `on('pointerdown', ...)`.
-7. **Clean up on screen changes**: `destroy()` what you remove and `Assets.unload()` what the
-   next screen does not need.
-8. **Verify** with [Verify](#verify).
+1. **Baca versi yang terpasang.** v8 mengubah boot, loading, Graphics, dan event, jadi jawaban v7 dari
+   ingatan bakal rusak di sini.
+2. **Buat, lalu `await app.init({...})`.** Constructor v8 nggak menerima opsi. Append `app.canvas` ke
+   halaman.
+3. **Muat dulu sebelum membangun.** `await Assets.load(...)` atau bundle manifest per layar; `Texture`
+   yang dikembalikan itulah yang diterima `Sprite`.
+4. **Bangun display list dari `Container`**, satu per layer (world, efek, HUD). Transform child relatif
+   ke parent; child yang ditambah belakangan digambar di atas.
+5. **Jalankan logika game di satu callback ticker** yang diskalakan dengan `ticker.deltaMS / 1000`
+   (detik) atau `ticker.deltaTime` (≈1 per frame 60 Hz). Simpan aturan di modul biasa yang dipanggil
+   callback itu.
+6. **Nyalakan input per objek** dengan `eventMode = 'static'`, lalu `on('pointerdown', ...)`.
+7. **Beres-beres saat ganti layar**: `destroy()` yang kamu buang dan `Assets.unload()` yang nggak
+   dibutuhkan layar berikutnya.
+8. **Verifikasi** dengan [Verify](#verify).
 
 ## Patterns
 
-### 1. Async boot
+### 1. Boot async
 
 ```js
 import { Application, Assets, Sprite } from 'pixi.js';
@@ -65,7 +65,7 @@ bunny.position.set(app.screen.width / 2, app.screen.height / 2);
 app.stage.addChild(bunny);
 ```
 
-### 2. Layers as containers
+### 2. Layer sebagai container
 
 ```js
 import { Container } from 'pixi.js';
@@ -78,7 +78,7 @@ world.position.set(-camera.x, -camera.y);
 world.scale.set(2);
 ```
 
-### 3. One game loop on the ticker
+### 3. Satu game loop di ticker
 
 ```js
 app.ticker.add((ticker) => {
@@ -88,10 +88,10 @@ app.ticker.add((ticker) => {
 });
 ```
 
-### 4. Pointer input and dragging
+### 4. Input pointer dan dragging
 
-Use one pointer per drag. A sprite's position is local to its parent. Converting from
-screen coordinates first keeps the grab point under the finger inside a scaled world.
+Pakai satu pointer per drag. Posisi sprite itu lokal terhadap parent-nya. Konversi dulu dari koordinat
+layar supaya titik pegang tetap di bawah jari di dalam world yang di-scale.
 
 ```js
 bunny.eventMode = 'static';
@@ -124,11 +124,11 @@ function removeDrag() {
 }
 ```
 
-Try grabbing off-centre. Drag past the sprite's old bounds, release outside, then move
-again. Try cancelling a touch and starting a fresh drag. A second finger should have no
-effect on the first drag.
+Coba pegang di luar titik tengah. Drag melewati batas lama sprite, lepas di luar, lalu gerak lagi.
+Coba batalkan sebuah sentuhan dan mulai drag baru. Jari kedua harusnya nggak berpengaruh ke drag
+pertama.
 
-### 5. Load a screen's assets by name
+### 5. Muat aset per layar berdasarkan nama
 
 ```js
 // addBundle works at any time; Assets.init({ manifest }) only works before the first load.
@@ -143,7 +143,7 @@ const hero = new Sprite(level.hero);
 Assets.backgroundLoadBundle('level-2'); // warm the next screen while this one plays
 ```
 
-### 6. Render group for a large static layer
+### 6. Render group untuk layer statis besar
 
 ```js
 const background = new Container({ isRenderGroup: true });
@@ -154,12 +154,12 @@ app.stage.addChildAt(background, 0);
 
 ## Verify
 
-1. `npm run build` (or `npx tsc --noEmit`) passes.
-2. With the dev server running and `window.app` exposed as in Pattern 1, run
-   `node smoke.mjs <url>` after `npm i -D playwright` and `npx playwright install chromium`.
-   This example expects a running ticker. For on-demand rendering, wait for your own
-   first draw. Without a browser driver, run the available build and logic checks and
-   say which visual or input checks remain.
+1. `npm run build` (atau `npx tsc --noEmit`) lolos.
+2. Dengan dev server jalan dan `window.app` diekspos seperti di Pattern 1, jalankan
+   `node smoke.mjs <url>` setelah `npm i -D playwright` dan `npx playwright install chromium`.
+   Contoh ini mengharapkan ticker yang jalan. Untuk rendering on-demand, tunggu draw pertama versimu
+   sendiri. Tanpa browser driver, jalankan cek build dan logika yang tersedia, lalu sebutkan cek
+   visual atau input mana yang masih tersisa.
 
 ```js
 import { chromium } from 'playwright';
@@ -196,80 +196,79 @@ try {
 }
 ```
 
-Expect a backend name, a non-zero child count, `tickerRunning: true`, a canvas size other
-than 0 × 0, and no errors. Open `smoke.png`: a correct display list with missing textures
-still renders blank sprites.
+Harapannya: ada nama backend, jumlah child bukan nol, `tickerRunning: true`, ukuran canvas selain
+0 × 0, dan tanpa error. Buka `smoke.png`: display list yang benar tapi teksturnya hilang tetap merender
+sprite kosong.
 
 ## Gotchas
 
-- **Blank canvas, or `TypeError` reading `canvas` or `screen`** → `init()` was not awaited,
-  or options went to the constructor. `app.stage` exists at once, but `app.renderer` is
-  `undefined` until `init()` resolves.
-- **Ticker callback animates nothing (`NaN`)** → the callback's argument is the `Ticker`,
-  not a delta number. Read `ticker.deltaTime` or `ticker.deltaMS` from it.
-- **Speed changes with frame rate** → movement was not scaled by delta. `deltaTime` is a
-  multiplier (≈1 at 60 Hz), not milliseconds.
-- **Clicks do nothing** → `eventMode` is still `'passive'`. Use `'static'`, or `'dynamic'`
-  for objects that move under a still cursor.
-- **Drag stops at the object's edge** → `pointermove` fires only over the object in v8; use
+- **Canvas kosong, atau `TypeError` saat baca `canvas` atau `screen`** → `init()` nggak di-await, atau
+  opsinya dioper ke constructor. `app.stage` langsung ada, tapi `app.renderer` masih `undefined`
+  sampai `init()` selesai.
+- **Callback ticker nggak menganimasikan apa pun (`NaN`)** → argumen callback itu `Ticker`, bukan angka
+  delta. Baca `ticker.deltaTime` atau `ticker.deltaMS` darinya.
+- **Kecepatan berubah mengikuti frame rate** → gerakan nggak diskalakan dengan delta. `deltaTime` itu
+  pengali (≈1 di 60 Hz), bukan milidetik.
+- **Klik nggak ngapa-ngapain** → `eventMode` masih `'passive'`. Pakai `'static'`, atau `'dynamic'` buat
+  objek yang bergerak di bawah kursor yang diam.
+- **Drag berhenti di tepi objek** → `pointermove` di v8 cuma menyala di atas objek; pakai
   `globalpointermove`.
-- **`AssetManager already initialized` warning, then `loadBundle` returns `undefined`** →
-  `Assets.init({ manifest })` ran after an `Assets.load`, so the manifest was ignored. Call
-  `init` once before any load, or register bundles with `Assets.addBundle`.
-- **`Texture.from(url)` gives a blank texture** → in v8 it only reads the `Assets` cache.
-  `await Assets.load(url)` first and use the returned texture.
-- **`addChild` on a `Sprite`, `Graphics` or `Text` logs a deprecation warning** → only
-  `Container`s should hold children in v8. Put the sprite and its children side by side in a
-  `Container`.
-- **Right-click opens the browser menu over the game** → listen for `contextmenu` on the
-  object and call `event.preventDefault()` (PixiJS 8.22+); cancelling `rightdown` does not
-  stop the menu. On older 8.x, add a native `contextmenu` listener to `app.canvas`.
-- **Pixel art is blurry or shimmers** → set `TextureStyle.defaultOptions.scaleMode =
-  'nearest'` before loading (or `texture.source.scaleMode = 'nearest'` per texture), and pass
-  `roundPixels: true` to `init()`.
-- **WebGPU-only code fails on some machines** → `preference` is a hint and PixiJS falls back.
-  Branch on `app.renderer.name` before using backend-specific features.
-- **Memory grows across levels** → `removeChild` frees nothing on the GPU. `destroy()` removed
-  objects and `Assets.unload()` assets the next screen does not use.
-- **Flicker or corrupt textures after re-creating the app in the same tab** → destroy the old
-  one with `app.destroy({ removeView: true, releaseGlobalResources: true })`.
-- **Porting v7 code** → `Loader`/`loader.add` became `Assets.load`;
-  `new Application({...})` became an empty constructor plus `await app.init({...})`;
-  `beginFill()`/`endFill()` became shape-first `.rect(...).fill(...)`; `app.view` became
-  `app.canvas`; `interactive = true` became `eventMode = 'static'`; `buttonMode` became
-  `cursor = 'pointer'`; `cacheAsBitmap` became `cacheAsTexture()`. The old `app.view` and
-  constructor options still work with deprecation warnings; `interactive = true` is still a
-  silent alias for `eventMode = 'static'`, but prefer `eventMode`.
+- **Warning `AssetManager already initialized`, lalu `loadBundle` mengembalikan `undefined`** →
+  `Assets.init({ manifest })` jalan setelah sebuah `Assets.load`, jadi manifest diabaikan. Panggil
+  `init` sekali sebelum load apa pun, atau daftarkan bundle dengan `Assets.addBundle`.
+- **`Texture.from(url)` menghasilkan tekstur kosong** → di v8 ia cuma membaca cache `Assets`.
+  `await Assets.load(url)` dulu, lalu pakai tekstur yang dikembalikan.
+- **`addChild` pada `Sprite`, `Graphics`, atau `Text` nge-log warning deprecation** → di v8 cuma
+  `Container` yang boleh punya child. Taruh sprite dan child-nya berdampingan di dalam `Container`.
+- **Klik kanan membuka menu browser di atas game** → dengarkan `contextmenu` di objeknya dan panggil
+  `event.preventDefault()` (PixiJS 8.22+); membatalkan `rightdown` nggak menghentikan menu. Di 8.x
+  yang lebih lama, pasang listener `contextmenu` native ke `app.canvas`.
+- **Pixel art buram atau berkedip halus** → set `TextureStyle.defaultOptions.scaleMode =
+  'nearest'` sebelum loading (atau `texture.source.scaleMode = 'nearest'` per tekstur), dan oper
+  `roundPixels: true` ke `init()`.
+- **Kode khusus WebGPU gagal di sebagian mesin** → `preference` cuma petunjuk dan PixiJS bisa fallback.
+  Cabangkan berdasarkan `app.renderer.name` sebelum pakai fitur khusus backend.
+- **Memori naik terus antar level** → `removeChild` nggak membebaskan apa pun di GPU. `destroy()` objek
+  yang dibuang dan `Assets.unload()` aset yang nggak dipakai layar berikutnya.
+- **Kedip atau tekstur rusak setelah app dibuat ulang di tab yang sama** → destroy yang lama dengan
+  `app.destroy({ removeView: true, releaseGlobalResources: true })`.
+- **Porting kode v7** → `Loader`/`loader.add` jadi `Assets.load`;
+  `new Application({...})` jadi constructor kosong plus `await app.init({...})`;
+  `beginFill()`/`endFill()` jadi `.rect(...).fill(...)` yang bentuknya dulu; `app.view` jadi
+  `app.canvas`; `interactive = true` jadi `eventMode = 'static'`; `buttonMode` jadi
+  `cursor = 'pointer'`; `cacheAsBitmap` jadi `cacheAsTexture()`. `app.view` lama dan opsi constructor
+  masih jalan dengan warning deprecation; `interactive = true` masih alias diam-diam untuk
+  `eventMode = 'static'`, tapi lebih baik pakai `eventMode`.
 
 ## References
 
-- Read [`references/assets-and-display.md`](references/assets-and-display.md) when working
-  with sprite sheets and animations, background loading and unloading, `Graphics`, `Text`
-  and `BitmapText`, `TilingSprite`, `ParticleContainer`, filters, or teardown and context
-  loss.
+- Baca [`references/assets-and-display.md`](references/assets-and-display.md) saat ngurus sprite sheet
+  dan animasi, loading dan unloading di background, `Graphics`, `Text` dan `BitmapText`,
+  `TilingSprite`, `ParticleContainer`, filter, atau pembongkaran dan context loss.
 
 ## Related skills
 
-- `web-game-playtest`: capture input, state changes and runtime errors in a local build.
-- `phaser-core`: a full 2D game framework with scenes, physics and input.
-- `create-game-assets`: making and packing the sprites and atlases PixiJS loads.
-- `game-ui-ux`: HUD and menu layout rules for the `hud` layer.
-- `prototype-fast`: greyboxing a playable slice.
+- `web-game-playtest`: tangkap input, perubahan state, dan error runtime di build lokal.
+- `phaser-core`: framework game 2D lengkap dengan scene, fisika, dan input.
+- `create-game-assets`: bikin dan pack sprite serta atlas yang dimuat PixiJS.
+- `game-ui-ux`: aturan layout HUD dan menu untuk layer `hud`.
+- `prototype-fast`: greyboxing slice yang bisa dimainin.
 
 ## Version notes
 
-Last verified: 2026-12-14 against pixi.js 8.23.0 (npm `latest`, released 2026-11-11).
+Terakhir diverifikasi: 2026-12-14 terhadap pixi.js 8.23.0 (npm `latest`, rilis 2026-11-11).
 
-- 8.22 added the federated `contextmenu` event.
-- 8.23 sends `globalpointermove`, `globalmousemove` and `globaltouchmove` to an interactive
-  ancestor of the object under the pointer (such as an interactive `app.stage`) once per move
-  instead of twice; code that counted calls or summed movement per call sees half as many.
-- The renderer order `["webgl", "webgpu", "canvas"]`, the deprecation warnings for
-  constructor options, `app.view` and leaf `addChild`, and the cache-only `Texture.from` were
-  checked in the 8.23.0 build.
-- PixiJS's Quick Start still says Vite 6.0.6 and older fail on top-level `await` in the boot
-  code; on those versions wrap boot in an async function. Current Vite is 8.x.
-- Sources: [v8.23.0 release notes](https://github.com/pixijs/pixijs/releases/tag/v8.23.0),
+- 8.22 menambah event federated `contextmenu`.
+- 8.23 mengirim `globalpointermove`, `globalmousemove`, dan `globaltouchmove` ke ancestor interaktif
+  dari objek di bawah pointer (misalnya `app.stage` yang interaktif) sekali per gerakan, bukan dua
+  kali; kode yang menghitung jumlah panggilan atau menjumlah pergerakan per panggilan bakal melihat
+  setengahnya.
+- Urutan renderer `["webgl", "webgpu", "canvas"]`, warning deprecation untuk opsi constructor,
+  `app.view`, dan `addChild` pada leaf, serta `Texture.from` yang cuma baca cache, dicek di build
+  8.23.0.
+- Quick Start PixiJS masih bilang Vite 6.0.6 ke bawah gagal pada top-level `await` di kode boot; di
+  versi itu bungkus boot dalam fungsi async. Vite saat ini 8.x.
+- Sumber: [v8.23.0 release notes](https://github.com/pixijs/pixijs/releases/tag/v8.23.0),
   [v8.22.0 release notes](https://github.com/pixijs/pixijs/releases/tag/v8.22.0),
   [PixiJS v8 migration guide](https://pixijs.com/8.x/guides/migrations/v8),
   [Quick Start](https://pixijs.com/8.x/guides/getting-started/quick-start),

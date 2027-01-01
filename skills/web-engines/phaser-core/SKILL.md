@@ -9,41 +9,40 @@ description: >
 
 # Phaser 4 core
 
-Builds the foundation of a Phaser game: one `Phaser.Game`, a scene per screen, assets loaded
-per scene into a global cache, and a clear split between game rules and the scenes that draw
-them. New projects target **Phaser 4.3**. Keep the locked version, including 3.90 or 4.2,
-unless the user asks for a migration.
+Bangun fondasi game Phaser: satu `Phaser.Game`, satu scene per layar, aset yang dimuat per scene ke
+cache global, dan pemisahan yang jelas antara aturan game dan scene yang menggambarnya. Proyek baru
+menargetkan **Phaser 4.3**. Pertahankan versi yang udah ke-lock, termasuk 3.90 atau 4.2, kecuali user
+minta migrasi.
 
-## When to use
+## Kapan dipakai
 
-- Starting a Phaser game, structuring scenes, loading assets, wiring cameras, passing data
-  between scenes, or porting Phaser 3 code to Phaser 4.
-- The project has `phaser` in `package.json`, `import Phaser from 'phaser'`, or classes that
-  extend `Phaser.Scene`.
-- Not for bodies, colliders and movement (`phaser-arcade-physics`), Matter.js physics, or
-  engine-neutral menu and HUD design (`game-ui-ux`; load it next to this skill for UI work).
+- Mulai game Phaser, nyusun scene, muat aset, nyambungin kamera, ngoper data antar scene, atau porting
+  kode Phaser 3 ke Phaser 4.
+- Proyeknya punya `phaser` di `package.json`, `import Phaser from 'phaser'`, atau class yang
+  meng-extend `Phaser.Scene`.
+- Bukan buat body, collider, dan gerakan (`phaser-arcade-physics`), fisika Matter.js, atau desain menu
+  dan HUD yang netral engine (`game-ui-ux`; muat bareng skill ini untuk kerjaan UI).
 
-## Workflow
+## Alur kerja
 
-1. **Read the installed major.** Check `package.json` and the lockfile. Phaser 3 and 4 share
-   the scene model but not the renderer, so a v3 snippet can run and still look wrong in v4.
-2. **Keep rules out of scenes.** Put state and rules (score, turns, inventory, AI) in plain
-   modules with no Phaser import. A scene reads that state, draws it, and sends input actions
-   back. The rules then run under `node --test` without a browser, and a restart is just new
-   state.
-3. **Create one game from a config** with `type: Phaser.AUTO`, a size, a `scale` mode and a
-   `scene` array. The first scene in the array (and any with `active: true`) starts on boot.
-4. **One `Scene` subclass per screen** with a unique key. Reset run state in `init()`, queue
-   assets in `preload()`, build objects in `create()`, step in `update(time, delta)`.
-5. **Move between screens with the right verb** (`start`, `launch`, `run`, `switch`, `sleep`;
-   see Patterns 4) and share data through `this.registry` or a scene's `events`.
-6. **Pick where UI lives.** A score or health readout fits a parallel HUD scene. Text-heavy
-   menus and settings work better as HTML over the canvas (`this.add.dom` or a plain overlay).
-7. **Verify** with the build and the headless smoke check in [Verify](#verify).
+1. **Baca major version yang terpasang.** Cek `package.json` dan lockfile. Phaser 3 dan 4 berbagi
+   model scene tapi beda renderer, jadi snippet v3 bisa jalan tapi tetap kelihatan salah di v4.
+2. **Jauhin aturan dari scene.** Taruh state dan aturan (skor, giliran, inventory, AI) di modul biasa
+   tanpa import Phaser. Scene baca state itu, gambar, dan kirim balik aksi input. Aturannya jadi bisa
+   jalan di `node --test` tanpa browser, dan restart tinggal bikin state baru.
+3. **Buat satu game dari config** dengan `type: Phaser.AUTO`, ukuran, mode `scale`, dan array `scene`.
+   Scene pertama di array (dan yang punya `active: true`) jalan saat boot.
+4. **Satu subclass `Scene` per layar** dengan key unik. Reset state permainan di `init()`, antrekan
+   aset di `preload()`, bangun objek di `create()`, jalankan per frame di `update(time, delta)`.
+5. **Pindah layar pakai kata kerja yang tepat** (`start`, `launch`, `run`, `switch`, `sleep`; lihat
+   Patterns 4) dan bagi data lewat `this.registry` atau `events` milik scene.
+6. **Tentuin tempat UI.** Tampilan skor atau health cocok di scene HUD paralel. Menu dan setting yang
+   banyak teks lebih enak sebagai HTML di atas canvas (`this.add.dom` atau overlay biasa).
+7. **Verifikasi** dengan build dan smoke check headless di [Verify](#verify).
 
 ## Patterns
 
-### 1. Game config and boot
+### 1. Config game dan boot
 
 ```js
 // main.js: one Game owns the renderer, loop, cache and Scene Manager.
@@ -66,7 +65,7 @@ const config = {
 const game = new Phaser.Game(config);
 ```
 
-### 2. A scene with the full lifecycle
+### 2. Scene dengan lifecycle lengkap
 
 ```js
 // scenes/PlayScene.js
@@ -104,7 +103,7 @@ export default class PlayScene extends Phaser.Scene {
 }
 ```
 
-### 3. Cross-scene data and events
+### 3. Data dan event lintas scene
 
 ```js
 // HUD scene: react to registry changes instead of polling every frame.
@@ -119,12 +118,12 @@ create() {
 
 ```
 
-The first write to a key emits `setdata`. Only subsequent writes emit
-`changedata-score`. Seed the registry in Play's `init` and render the current value when
-the HUD opens, even if the game loaded a nonzero score. For transient messages to a running
-HUD, use `this.scene.get('hud').events.emit('show-message', 'Level cleared!')`.
+Penulisan pertama ke sebuah key memancarkan `setdata`. Cuma penulisan berikutnya yang memancarkan
+`changedata-score`. Isi registry di `init` milik Play dan render nilai saat ini waktu HUD dibuka,
+sekalipun game memuat skor yang bukan nol. Untuk pesan sementara ke HUD yang lagi jalan, pakai
+`this.scene.get('hud').events.emit('show-message', 'Level cleared!')`.
 
-### 4. Scene transitions
+### 4. Transisi scene
 
 ```js
 this.scene.start('gameover', { score }); // stop this scene, start the target
@@ -136,7 +135,7 @@ this.scene.sleep();                      // stop updating and drawing, keep stat
 this.scene.bringToTop('hud');            // draw order follows the scene list
 ```
 
-### 5. HTML over the canvas
+### 5. HTML di atas canvas
 
 ```js
 // Requires dom.createContainer and parent in the game config (Pattern 1).
@@ -146,7 +145,7 @@ panel.addListener('input');
 panel.on('input', (event) => this.sound.setVolume(event.target.value / 100));
 ```
 
-### 6. Camera follow
+### 6. Kamera mengikuti
 
 ```js
 this.cameras.main.setBounds(0, 0, 1600, 1200);
@@ -155,13 +154,13 @@ this.cameras.main.startFollow(this.player, true, 0.1, 0.1); // lerp follow
 
 ## Verify
 
-1. Build or type-check first: `npm run build` (or `npx tsc --noEmit` in a TypeScript project)
-   must pass.
-2. Test the rules modules with `node --test` when step 2 of the workflow was followed.
-3. Run the actual build in a browser and check page errors, failed requests and the active
-   scenes. Wait for gameplay readiness, then **prove input affects play**. For an existing
-   Playwright test, a test-only entry can expose `window.game = game`. Use the real scene and
-   control names. This example assumes a loaded, unobstructed player with room to move.
+1. Build atau type-check dulu: `npm run build` (atau `npx tsc --noEmit` di proyek TypeScript) harus
+   lolos.
+2. Tes modul aturan dengan `node --test` kalau langkah 2 di alur kerja diikuti.
+3. Jalankan build asli di browser, lalu cek error halaman, request gagal, dan scene yang aktif. Tunggu
+   sampai gameplay siap, lalu **buktikan input memengaruhi permainan**. Untuk tes Playwright yang
+   udah ada, entry khusus tes bisa mengekspos `window.game = game`. Pakai nama scene dan kontrol yang
+   asli. Contoh ini menganggap player udah dimuat, nggak terhalang, dan punya ruang buat gerak.
 
 ```js
 // After navigation, inside a test with a Playwright page.
@@ -179,80 +178,81 @@ try {
 }
 ```
 
-4. Inspect a screenshot. Check a nonzero initial score, earn a point, restart twice and
-   confirm the HUD resets and updates once per change. Use `web-game-playtest` for repeatable
-   browser runs when installed. Keep test globals out of the public build.
+4. Periksa screenshot. Cek skor awal yang bukan nol, dapatkan satu poin, restart dua kali, lalu
+   pastikan HUD ke-reset dan update sekali per perubahan. Pakai `web-game-playtest` buat run browser
+   yang bisa diulang kalau terpasang. Jangan bawa global khusus tes ke build publik.
 
 ## Gotchas
 
-- **Assets are `undefined` in `create`** → they were not queued in `preload`, or the key is
-  wrong. The loader runs between `preload` and `create`. A failed file shows as a 404 in the
-  console, and sprites using that key draw Phaser's placeholder "missing" texture.
-- **State leaks across a restart** → fields set in the constructor. A scene instance is reused,
-  so reset run state in `init()` and clear collections on `shutdown`.
-- **HUD hidden, reset, or drawn underneath** → `start` stopped the gameplay scene; use
-  `launch`. A second `launch` or `run` on a running scene restarts it, so guard with
-  `isActive`. Scenes draw in scene-list order; call `bringToTop('hud')` if it was listed first.
-- **Scene state read right after `start`/`launch` is stale** → scene operations are queued and
-  run at the start of the next game step.
-- **`No DOM Container set in game config`** from `this.add.dom()` → add
-  `dom: { createContainer: true }` and a `parent` element to the game config.
-- **Keys stay down after release, or Left + Right cancel out** → Phaser 3.90 to 4.3.0 skip
-  keyboard events that are already `defaultPrevented`, so a host-page listener that cancels
-  `keyup` leaves the key held. Check host listeners and extensions before touching movement
-  code (diagnosis in the reference).
-- **A Phaser 3 snippet runs but looks wrong in Phaser 4** → `preFX`/`postFX` and `BitmapMask`
-  became filters (`obj.enableFilters()`, then `obj.filters.internal` / `.external`);
-  `setMask()` with a `GeometryMask` works only under Canvas and under WebGL just warns (use
-  `obj.filters.internal.addMask(shape)`); `setPipeline('Light2D')` became `setLighting(true)`;
-  `setTintFill(c)` only logs an error, use `setTint(c).setTintMode(Phaser.TintModes.FILL)`;
-  `Phaser.Math.TAU` is now 2π (use `Phaser.Math.PI_OVER_2` where v3 code meant π/2) and
-  `Phaser.Math.PI2` is gone (use `TAU`); `Geom.Point` is gone (use `Phaser.Math.Vector2`).
-- **A `RenderTexture` or `DynamicTexture` stays blank after `draw()` or `fill()`** → Phaser 4
-  buffers drawing commands; call `rt.render()` after them (`preserve(true)` keeps the
-  commands for the next `render()`).
-- **Phaser 3 custom pipelines, renderer plugins, `Mesh` or `Plane` fail in Phaser 4** → the
-  renderer was rebuilt; the old pipeline extension points and the `Mesh`/`Plane` objects are
-  gone (4.2 adds `Mesh2D` for flat textured triangles). Port against the v4 migration guide
-  instead of copying renderer internals. Canvas rendering still works but is deprecated.
-- **Pixel art is blurry or shimmers** → set `pixelArt: true`; it turns off antialiasing and
-  turns on `roundPixels`, which defaults to `false` in Phaser 4.
-- **Black screen with no error** → no scene started, or the canvas has no size. Run
-  `game.scene.dump()` in the console to list scene states.
-- **`Cannot access 'BootScene' before initialization` in a one-file game** (Firefox: `can't
+- **Aset `undefined` di `create`** → nggak diantrekan di `preload`, atau key-nya salah. Loader jalan
+  di antara `preload` dan `create`. File yang gagal muncul sebagai 404 di console, dan sprite yang
+  pakai key itu menggambar tekstur "missing" bawaan Phaser.
+- **State bocor setelah restart** → field di-set di constructor. Instance scene dipakai ulang, jadi
+  reset state permainan di `init()` dan kosongkan collection saat `shutdown`.
+- **HUD hilang, ke-reset, atau tergambar di bawah** → `start` menghentikan scene gameplay; pakai
+  `launch`. `launch` atau `run` kedua pada scene yang lagi jalan akan me-restart-nya, jadi jaga dengan
+  `isActive`. Scene digambar sesuai urutan daftar scene; panggil `bringToTop('hud')` kalau HUD
+  didaftarkan duluan.
+- **State scene yang dibaca tepat setelah `start`/`launch` masih basi** → operasi scene diantrekan dan
+  baru jalan di awal step game berikutnya.
+- **`No DOM Container set in game config`** dari `this.add.dom()` → tambahkan
+  `dom: { createContainer: true }` dan elemen `parent` ke config game.
+- **Tombol nyangkut setelah dilepas, atau Left + Right saling membatalkan** → Phaser 3.90 sampai 4.3.0
+  melewati event keyboard yang udah `defaultPrevented`, jadi listener di halaman host yang
+  membatalkan `keyup` bikin tombol tetap dianggap ditekan. Cek listener host dan extension dulu
+  sebelum ngutak-atik kode gerakan (diagnosisnya ada di reference).
+- **Snippet Phaser 3 jalan tapi kelihatan salah di Phaser 4** → `preFX`/`postFX` dan `BitmapMask`
+  berubah jadi filter (`obj.enableFilters()`, lalu `obj.filters.internal` / `.external`);
+  `setMask()` dengan `GeometryMask` cuma jalan di Canvas dan di WebGL hanya kasih warning (pakai
+  `obj.filters.internal.addMask(shape)`); `setPipeline('Light2D')` jadi `setLighting(true)`;
+  `setTintFill(c)` cuma nge-log error, pakai `setTint(c).setTintMode(Phaser.TintModes.FILL)`;
+  `Phaser.Math.TAU` sekarang 2π (pakai `Phaser.Math.PI_OVER_2` di tempat kode v3 maksudnya π/2) dan
+  `Phaser.Math.PI2` udah dihapus (pakai `TAU`); `Geom.Point` udah dihapus (pakai
+  `Phaser.Math.Vector2`).
+- **`RenderTexture` atau `DynamicTexture` tetap kosong setelah `draw()` atau `fill()`** → Phaser 4
+  mem-buffer perintah gambar; panggil `rt.render()` setelahnya (`preserve(true)` menyimpan
+  perintahnya untuk `render()` berikutnya).
+- **Custom pipeline, renderer plugin, `Mesh`, atau `Plane` Phaser 3 gagal di Phaser 4** → renderer-nya
+  dibangun ulang; titik ekstensi pipeline lama dan objek `Mesh`/`Plane` udah nggak ada (4.2 menambah
+  `Mesh2D` untuk segitiga datar bertekstur). Port dengan acuan panduan migrasi v4, jangan nyalin
+  internal renderer. Rendering Canvas masih jalan tapi deprecated.
+- **Pixel art buram atau berkedip halus** → set `pixelArt: true`; ini mematikan antialiasing dan
+  menyalakan `roundPixels`, yang default-nya `false` di Phaser 4.
+- **Layar hitam tanpa error** → nggak ada scene yang start, atau canvas nggak punya ukuran. Jalankan
+  `game.scene.dump()` di console buat lihat daftar state scene.
+- **`Cannot access 'BootScene' before initialization` di game satu file** (Firefox: `can't
   access lexical declaration 'BootScene' before initialization`; Safari: `Cannot access
-  uninitialized variable.`) → the config's
-  `scene: [...]` lists classes declared further down, and `class` declarations are not
-  hoisted. Put the scene classes above the config, or build the config after them.
-- **Two canvases after hot reload or a React/Vue remount** → a second `new Phaser.Game` ran
-  while the first was alive. Keep one instance and call `game.destroy(true)` on unmount; the
-  teardown finishes on the next frame. Leave `noReturn` false or no new game can start.
+  uninitialized variable.`) → `scene: [...]` di config mendaftar class yang dideklarasikan lebih
+  bawah, padahal deklarasi `class` nggak di-hoist. Taruh class scene di atas config, atau bikin
+  config setelah class-nya.
+- **Dua canvas setelah hot reload atau remount React/Vue** → `new Phaser.Game` kedua jalan saat yang
+  pertama masih hidup. Simpan satu instance dan panggil `game.destroy(true)` saat unmount;
+  pembongkarannya selesai di frame berikutnya. Biarkan `noReturn` false, kalau nggak game baru nggak
+  bisa start.
 
 ## References
 
-- Read [`references/scene-flow.md`](references/scene-flow.md) when a transition behaves
-  unexpectedly (pause vs sleep vs stop), listeners stack up after restarts, a scene key must be
-  replaced, or keys stay stuck down.
+- Baca [`references/scene-flow.md`](references/scene-flow.md) kalau transisi berperilaku aneh (pause
+  vs sleep vs stop), listener numpuk setelah restart, key scene harus diganti, atau tombol nyangkut.
 
 ## Related skills
 
-- `phaser-arcade-physics`: velocity, gravity, colliders, overlaps and groups.
-- `game-ui-ux`: HUD and menu layout, scaling and focus rules.
-- `input-systems`: rebindable, multi-device input architecture.
-- `platformer`, `puzzle`, `tower-defense`: genre skills that build on Phaser.
+- `phaser-arcade-physics`: velocity, gravitasi, collider, overlap, dan group.
+- `game-ui-ux`: aturan layout, scaling, dan fokus untuk HUD dan menu.
+- `input-systems`: arsitektur input multi-device yang bisa di-rebind.
+- `platformer`, `puzzle`, `tower-defense`: skill genre yang dibangun di atas Phaser.
 
 ## Version notes
 
-Last verified: 2026-12-14 against Phaser 4.3.0.
+Terakhir diverifikasi: 2026-12-14 terhadap Phaser 4.3.0.
 
-- On 4.3 camera follow interprets lerp as the fraction per 60 Hz frame and compensates for
-  elapsed time. Remove custom frame-rate compensation when migrating and compare at 30/120 Hz.
-- The loader snapshots the base URL **when queuing** each file. Set it before adding files.
-  Retries now back off. Wait for the scene's ready state instead of sleeping through preload.
-- A timeline waits for its tweens to finish. If a transition never fires, check for an
-  infinite tween. Use `chain.removeTween(tween)` to drop one tween, `chain.remove()` for
-  the chain itself.
-- Sources: `npm view phaser dist-tags`,
+- Di 4.3, camera follow menafsirkan lerp sebagai fraksi per frame 60 Hz dan mengompensasi waktu yang
+  berlalu. Hapus kompensasi frame rate buatan sendiri saat migrasi, lalu bandingkan di 30/120 Hz.
+- Loader mengambil snapshot base URL **saat mengantrekan** tiap file. Set dulu sebelum nambah file.
+  Retry sekarang pakai backoff. Tunggu state siap dari scene, jangan sleep selama preload.
+- Timeline menunggu tween-nya selesai. Kalau transisi nggak pernah jalan, cek ada tween tak terbatas
+  atau nggak. Pakai `chain.removeTween(tween)` buat buang satu tween, `chain.remove()` buat chain-nya.
+- Sumber: `npm view phaser dist-tags`,
   [Phaser 4 migration guide](https://github.com/phaserjs/phaser/blob/v4.0.0/changelog/v4/4.0/MIGRATION-GUIDE.md),
   [Phaser 3 to 4 article](https://phaser.io/news/2026/04/migrating-from-phaser-3-to-phaser-4-what-you-need-to-know),
   [4.3 migration notes](https://github.com/phaserjs/phaser/blob/v4.3.0/changelog/v4/4.3/CHANGELOG-v4.3.0.md),

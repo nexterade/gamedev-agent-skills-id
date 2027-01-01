@@ -9,41 +9,40 @@ description: >
 
 # three.js scene setup
 
-Builds the base every three.js game needs: module loading, the scene, camera and renderer,
-one render loop, resize handling, and a resolution budget. Patterns target **r188**. Read
-the installed `three` version first; addons, defaults and deprecations move every release.
+Bangun dasar yang dibutuhkan setiap game three.js: loading module, scene, kamera dan renderer, satu
+render loop, penanganan resize, dan jatah resolusi. Pattern menargetkan **r188**. Baca dulu versi
+`three` yang terpasang; addon, default, dan deprecation berubah tiap rilis.
 
-## When to use
+## Kapan dipakai
 
-- Bootstrapping a three.js scene, fixing a black or blank canvas, making the canvas
-  responsive, setting up the loop, adding `OrbitControls`, or choosing between
-  `WebGLRenderer` and `WebGPURenderer`.
-- `package.json` depends on `three`, or code does `import * as THREE from 'three'`.
-- Not for models and animation (`threejs-gltf-loading`), surface look, lights and shadows
-  (`threejs-materials-lighting`), or React Three Fiber (`@react-three/fiber`) components,
-  whose `<Canvas>` owns the renderer and loop. For 2D, use `pixijs-rendering` or Phaser.
+- Nge-bootstrap scene three.js, benerin canvas hitam atau kosong, bikin canvas responsif, nyiapin loop,
+  nambah `OrbitControls`, atau milih antara `WebGLRenderer` dan `WebGPURenderer`.
+- `package.json` bergantung pada `three`, atau kodenya `import * as THREE from 'three'`.
+- Bukan buat model dan animasi (`threejs-gltf-loading`), tampilan permukaan, cahaya, dan bayangan
+  (`threejs-materials-lighting`), atau komponen React Three Fiber (`@react-three/fiber`), yang
+  `<Canvas>`-nya memegang renderer dan loop. Untuk 2D, pakai `pixijs-rendering` atau Phaser.
 
-## Workflow
+## Alur kerja
 
-1. **Read `three` from `package.json` or the import map.** An existing project keeps its
-   release unless the user asks to upgrade. Then read the Migration Guide and check the peer
-   range of every package built on three (see [Version notes](#version-notes)).
-2. **Resolve `three` and `three/addons/`** with a bundler or an import map; addons live under
+1. **Baca `three` dari `package.json` atau import map.** Proyek yang udah ada tetap di rilisnya kecuali
+   user minta upgrade. Kalau upgrade, baca Migration Guide dan cek peer range setiap package yang
+   dibangun di atas three (lihat [Version notes](#version-notes)).
+2. **Resolve `three` dan `three/addons/`** pakai bundler atau import map; addon ada di bawah
    `three/addons/...`.
-3. **Create the scene, camera and renderer**, with the camera moved back from the origin and
-   the pixel ratio capped (Pattern 2).
-4. **Prove the pipeline with an unlit mesh first** (`MeshNormalMaterial`). Only then switch
-   to lit materials and add lights.
-5. **Drive everything from `renderer.setAnimationLoop`** with a `Timer` and a clamped delta.
-   Keep game state in plain objects and copy it onto meshes each frame. Meshes then stay a
-   view, and state can be saved and tested without a GPU.
-6. **Handle resize** (aspect, projection matrix, renderer size) and add `OrbitControls`
-   while developing.
-7. **Verify** with [Verify](#verify).
+3. **Buat scene, kamera, dan renderer**, dengan kamera dimundurkan dari origin dan pixel ratio dibatasi
+   (Pattern 2).
+4. **Buktikan pipeline dengan mesh unlit dulu** (`MeshNormalMaterial`). Baru setelah itu pindah ke
+   material lit dan tambah cahaya.
+5. **Gerakkan semuanya dari `renderer.setAnimationLoop`** dengan `Timer` dan delta yang di-clamp. Simpan
+   state game di objek biasa dan salin ke mesh tiap frame. Mesh jadi tetap sekadar tampilan, dan state
+   bisa disimpan serta dites tanpa GPU.
+6. **Tangani resize** (aspect, projection matrix, ukuran renderer) dan tambahkan `OrbitControls` selama
+   development.
+7. **Verifikasi** dengan [Verify](#verify).
 
 ## Patterns
 
-### 1. Import map (no bundler)
+### 1. Import map (tanpa bundler)
 
 ```html
 <canvas id="c"></canvas>
@@ -58,11 +57,11 @@ the installed `three` version first; addons, defaults and deprecations move ever
 <script type="module" src="./main.js"></script>
 ```
 
-With Vite or webpack, `npm i three` and the same imports resolve without a map. To self-host,
-copy the whole `build/` folder: `three.module.js` imports `three.core.js`, and since r188
-`three.webgpu.js` and `three.tsl.js` import `three.nodes.js`.
+Dengan Vite atau webpack, `npm i three` dan import yang sama ter-resolve tanpa map. Untuk self-host,
+salin seluruh folder `build/`: `three.module.js` mengimpor `three.core.js`, dan sejak r188
+`three.webgpu.js` serta `three.tsl.js` mengimpor `three.nodes.js`.
 
-### 2. Scene, camera and renderer
+### 2. Scene, kamera, dan renderer
 
 ```js
 import * as THREE from 'three';
@@ -85,7 +84,7 @@ scene.add(cube);
 Object.assign(window, { renderer, scene }); // for the smoke check and console debugging
 ```
 
-### 3. Render loop with Timer
+### 3. Render loop dengan Timer
 
 ```js
 const timer = new THREE.Timer();        // replaces the deprecated THREE.Clock (r183+)
@@ -102,10 +101,10 @@ renderer.setAnimationLoop(() => {
 // timer.dispose();                 // remove visibility listener when tearing down
 ```
 
-Call `update()` with no argument when the timer is connected. Visibility reset samples
-`performance.now()`, so passing the loop's timestamp can produce a negative delta right after
-a hidden tab returns. The clamp also protects a fixed-step accumulator; the 0.1 s upper bound
-drops time after a stall on purpose, so tune it to the game's catch-up policy.
+Panggil `update()` tanpa argumen kalau timer-nya di-connect. Reset visibility mengambil sampel
+`performance.now()`, jadi mengoper timestamp milik loop bisa menghasilkan delta negatif tepat setelah
+tab yang tersembunyi kembali. Clamp juga melindungi accumulator fixed-step; batas atas 0.1 s sengaja
+membuang waktu setelah stall, jadi setel sesuai kebijakan catch-up game.
 
 ### 4. Resize
 
@@ -127,10 +126,10 @@ controls.enableDamping = true;
 // In the loop, before render: controls.update(); (required every frame with damping)
 ```
 
-### 6. WebGPURenderer, only when needed
+### 6. WebGPURenderer, cuma kalau perlu
 
-Stay on `WebGLRenderer` by default. Switch when the project needs TSL node materials or
-compute shaders; `WebGPURenderer` falls back to a WebGL 2 backend where WebGPU is missing.
+Default-nya tetap di `WebGLRenderer`. Pindah kalau proyek butuh node material TSL atau compute shader;
+`WebGPURenderer` fallback ke backend WebGL 2 kalau WebGPU nggak ada.
 
 ```js
 // Official WebGPU examples map both "three" and "three/webgpu" to
@@ -146,19 +145,19 @@ await renderer.init();                  // required before direct render()/compu
 renderer.setAnimationLoop(() => renderer.render(scene, camera));
 ```
 
-Scenes, cameras, most addons and the built-in `Mesh*Material`s carry over, except
-`MeshDepthMaterial` and `MeshDistanceMaterial`. Custom GLSL (`ShaderMaterial`,
-`RawShaderMaterial`, `onBeforeCompile`) and `EffectComposer` passes do not: port them to TSL
-and `RenderPipeline` (`PostProcessing` before r183), or stay on `WebGLRenderer`.
+Scene, kamera, kebanyakan addon, dan `Mesh*Material` bawaan tetap bisa dipakai, kecuali
+`MeshDepthMaterial` dan `MeshDistanceMaterial`. GLSL custom (`ShaderMaterial`, `RawShaderMaterial`,
+`onBeforeCompile`) dan pass `EffectComposer` nggak bisa: port ke TSL dan `RenderPipeline`
+(`PostProcessing` sebelum r183), atau tetap di `WebGLRenderer`.
 
 ## Verify
 
-1. `npm run build` (or `npx tsc --noEmit` with `@types/three` matching the `three` version)
-   passes.
-2. Using `WebGLRenderer` in Pattern 2, run `node smoke.mjs <url>` against the dev server
-   after `npm i -D playwright` and `npx playwright install chromium`. Use a disposable
-   session for context loss. Without a browser driver, run the available build and logic
-   checks and identify the unverified rendering steps.
+1. `npm run build` (atau `npx tsc --noEmit` dengan `@types/three` yang cocok dengan versi `three`)
+   lolos.
+2. Dengan `WebGLRenderer` di Pattern 2, jalankan `node smoke.mjs <url>` terhadap dev server setelah
+   `npm i -D playwright` dan `npx playwright install chromium`. Pakai session sekali pakai untuk
+   context loss. Tanpa browser driver, jalankan cek build dan logika yang tersedia, lalu sebutkan
+   langkah rendering yang belum diverifikasi.
 
 ```js
 import { chromium } from 'playwright';
@@ -215,70 +214,70 @@ try {
 }
 ```
 
-Inspect both screenshots. The second should still show the scene. An advancing frame
-counter and nonzero draw calls do not prove that textures and effects survived.
-This test expects continuous WebGL animation. For render-on-demand scenes, explicitly
-request a frame after restoration. WebGPU needs a separate device-loss check.
+Periksa kedua screenshot. Yang kedua harus tetap menampilkan scene. Frame counter yang maju dan draw
+call bukan nol nggak membuktikan tekstur dan efek selamat. Tes ini mengharapkan animasi WebGL yang
+kontinu. Untuk scene render-on-demand, minta satu frame secara eksplisit setelah restore. WebGPU butuh
+cek device-loss tersendiri.
 
 ## Gotchas
 
-- **`Failed to resolve module specifier "three"`** → no import map or bundler. Map both
-  `"three"` and `"three/addons/"`; the addons entry must end with `/`.
-- **Black canvas, no errors** → the camera sits inside or behind the object, or a lit
-  material has no light. Move the camera back and test with `MeshNormalMaterial`.
-- **Stretched view after resize** → the renderer was resized but `camera.aspect` and
-  `updateProjectionMatrix()` were not updated.
-- **Slow or hot on HiDPI and phones** → a pixel ratio of 2 draws four times the pixels of 1,
-  so a cap of 2 does nothing on a 2× screen. Start at 1.25 to 1.5 and offer a resolution
-  setting; adaptive resolution is in the reference.
-- **Simulation freezes after the tab returns** → in r186 to r188 a loop timestamp passed to
-  `timer.update(time)` can precede the visibility reset and give a negative delta. Call
-  `update()` with no argument and clamp as in Pattern 3.
-- **`THREE.Clock: This module has been deprecated`** → since r183; use `THREE.Timer`.
-- **Old tutorials use `<script src="three.min.js">` or `examples/js/...`** → `examples/js` was
-  removed in r148 and `build/three.min.js` in r161. Use modules and an import map.
-- **OrbitControls feel dead** → with `enableDamping` on, `controls.update()` must run every
+- **`Failed to resolve module specifier "three"`** → nggak ada import map atau bundler. Map-kan
+  `"three"` dan `"three/addons/"`; entry addons harus diakhiri `/`.
+- **Canvas hitam, tanpa error** → kamera ada di dalam atau di belakang objek, atau material lit nggak
+  dapat cahaya. Mundurkan kamera dan tes dengan `MeshNormalMaterial`.
+- **Tampilan melar setelah resize** → renderer di-resize tapi `camera.aspect` dan
+  `updateProjectionMatrix()` nggak di-update.
+- **Lambat atau panas di HiDPI dan HP** → pixel ratio 2 menggambar empat kali pixel dari 1, jadi batas
+  2 nggak berefek apa pun di layar 2×. Mulai di 1.25 sampai 1.5 dan sediakan setting resolusi; resolusi
+  adaptif ada di reference.
+- **Simulasi membeku setelah tab kembali** → di r186 sampai r188, timestamp loop yang dioper ke
+  `timer.update(time)` bisa mendahului reset visibility dan menghasilkan delta negatif. Panggil
+  `update()` tanpa argumen dan clamp seperti di Pattern 3.
+- **`THREE.Clock: This module has been deprecated`** → sejak r183; pakai `THREE.Timer`.
+- **Tutorial lama pakai `<script src="three.min.js">` atau `examples/js/...`** → `examples/js` dihapus
+  di r148 dan `build/three.min.js` di r161. Pakai module dan import map.
+- **OrbitControls terasa mati** → kalau `enableDamping` menyala, `controls.update()` harus jalan tiap
   frame.
-- **Canvas goes black after a GPU reset or many tabs** → the WebGL context was lost.
-  `WebGLRenderer` handles `webglcontextlost` and rebuilds its own state on restore; code that
-  keeps raw GL objects or skips the loop while lost does not recover. Test with
-  the `WEBGL_lose_context` extension as in Verify.
+- **Canvas jadi hitam setelah GPU reset atau banyak tab** → context WebGL hilang. `WebGLRenderer`
+  menangani `webglcontextlost` dan membangun ulang state-nya sendiri saat restore; kode yang memegang
+  objek GL mentah atau melewati loop selama context hilang nggak akan pulih. Tes dengan extension
+  `WEBGL_lose_context` seperti di Verify.
 - **`.render() called before the backend is initialized`** (WebGPURenderer) → `await
-  renderer.init()` before a direct `render()`/`compute()`, or render only from
-  `setAnimationLoop`, which initialises first.
-- **`Material "ShaderMaterial" is not compatible`, or `onBeforeCompile` is ignored**
-  (WebGPURenderer) → it renders node materials only. Port the effect to TSL or stay on
+  renderer.init()` sebelum `render()`/`compute()` langsung, atau render cuma dari `setAnimationLoop`,
+  yang melakukan inisialisasi dulu.
+- **`Material "ShaderMaterial" is not compatible`, atau `onBeforeCompile` diabaikan**
+  (WebGPURenderer) → ia cuma merender node material. Port efeknya ke TSL atau tetap di
   `WebGLRenderer`.
 
 ## References
 
-- Read [`references/scene-graph.md`](references/scene-graph.md) for coordinate conventions,
-  parenting with `Group`, `OrthographicCamera` for 2.5D, disposing geometries, materials and
-  textures between levels, stopping the loop, render-on-demand, and adaptive resolution.
+- Baca [`references/scene-graph.md`](references/scene-graph.md) untuk konvensi koordinat, parenting
+  dengan `Group`, `OrthographicCamera` untuk 2.5D, dispose geometry, material, dan tekstur antar level,
+  menghentikan loop, render-on-demand, dan resolusi adaptif.
 
 ## Related skills
 
-- `web-game-playtest`: exercise controls and inspect screenshots of local builds.
-- `threejs-materials-lighting`: lights, shadows, PBR and environment maps.
-- `threejs-gltf-loading`: loading models and playing their animations.
-- `camera-systems`: follow, orbit and first-person camera design.
-- `fps-shooter`: a 3D genre that builds on these skills.
+- `web-game-playtest`: coba kontrol dan periksa screenshot dari build lokal.
+- `threejs-materials-lighting`: cahaya, bayangan, PBR, dan environment map.
+- `threejs-gltf-loading`: memuat model dan memutar animasinya.
+- `camera-systems`: desain kamera follow, orbit, dan first-person.
+- `fps-shooter`: genre 3D yang dibangun di atas skill ini.
 
 ## Version notes
 
-Last verified: 2026-12-27 against three r188 (npm `three@0.188.0`, published 2026-12-21;
-`@types/three@0.188.0`). WebGPU ran on a software adapter and on its WebGL 2 fallback, not on a
-real GPU.
+Terakhir diverifikasi: 2026-12-27 terhadap three r188 (npm `three@0.188.0`, terbit 2026-12-21;
+`@types/three@0.188.0`). WebGPU dijalankan di software adapter dan di fallback WebGL 2-nya, bukan di
+GPU asli.
 
-- `Timer.update()` is unchanged from r186 to r188, so the negative-delta note holds.
-- Packages checked with r188 on 2026-12-27: `@react-three/fiber` 9.8.2 with
-  `@react-three/drei` 10.7.9 installs and a small scene renders. `postprocessing` 6.39.6, which
-  `@react-three/postprocessing` 3.2.2 needs, requires three below 0.188, so npm refuses the
-  install; keep those projects on r187 until it allows r188.
-- r188 removed several addons (the list is in `threejs-materials-lighting`) and changed how
-  ambient and hemisphere lights look.
-- The r188 WebGPU examples still map `three` and `three/webgpu` to `build/three.webgpu.js`.
-- Sources: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
+- `Timer.update()` nggak berubah dari r186 ke r188, jadi catatan delta negatif masih berlaku.
+- Package yang dicek dengan r188 pada 2026-12-27: `@react-three/fiber` 9.8.2 dengan
+  `@react-three/drei` 10.7.9 bisa di-install dan scene kecil ter-render. `postprocessing` 6.39.6, yang
+  dibutuhkan `@react-three/postprocessing` 3.2.2, mensyaratkan three di bawah 0.188, jadi npm menolak
+  install; tahan proyek seperti itu di r187 sampai r188 diizinkan.
+- r188 menghapus beberapa addon (daftarnya ada di `threejs-materials-lighting`) dan mengubah tampilan
+  cahaya ambient dan hemisphere.
+- Contoh WebGPU r188 masih me-map `three` dan `three/webgpu` ke `build/three.webgpu.js`.
+- Sumber: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
   [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide),
   [r188 Timer.js](https://github.com/mrdoob/three.js/blob/r188/src/core/Timer.js),
   [r188 responsive rendering manual](https://github.com/mrdoob/three.js/blob/r188/manual/pages/responsive.html),

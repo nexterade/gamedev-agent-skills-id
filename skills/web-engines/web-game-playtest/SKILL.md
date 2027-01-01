@@ -10,45 +10,45 @@ description: >
 
 # Browser game playtesting
 
-Prove a short player journey in the running build. Use the project's existing browser tests,
-an available browser driver, or the bundled local runner. Keep test data and saves isolated.
+Buktikan satu perjalanan singkat pemain di build yang lagi jalan. Pakai tes browser yang udah ada di
+proyek, browser driver yang tersedia, atau runner lokal bawaan. Isolasi data tes dan save.
 
-## Workflow
+## Alur kerja
 
-1. Find the launch command, actual controls, starting state and expected outcome. Run the
-   build and relevant logic tests. Open a self-contained local HTML game offline or start a
-   trusted local server bound to loopback. Record the target and viewport. Use a new
-   browser context with no personal login.
-2. Pick an observable **before → input → after**. Example: score reads 0, move right to
-   a pickup, score becomes 1. Include a failure or alternate route, then restart in the
-   same tab. Check that one action still counts once. Try holding the activation key on
-   a focused button. Native key repeat can produce multiple clicks.
-3. Wait for an interactive control or gameplay state. Drive real keys, clicks, taps or drags.
-   A canvas element alone can appear before a loader or physics world is ready. Never
-   mutate the state under test to force a pass.
-4. Capture opening, active play and outcome. Inspect the **whole viewport** for controls
-   covering the player, a blank renderer, clipped text and layout jumps. On a short laptop
-   (e.g. 1024 × 600) and a phone in both orientations, check that the player can read the
-   cues and reach the controls. Touch emulation cannot measure phone GPU speed.
-5. Read page exceptions, console errors, failed requests and HTTP failures. Verify the
-   state change and the screenshot agree. Report reproduction steps and actual evidence.
-   When asked to fix problems, replay the same route on the changed build, then a new one.
+1. Cari command buat launch, kontrol yang asli, state awal, dan hasil yang diharapkan. Jalankan build
+   dan tes logika yang relevan. Buka game HTML lokal yang self-contained secara offline, atau start
+   server lokal tepercaya yang di-bind ke loopback. Catat target dan viewport. Pakai browser context
+   baru tanpa login pribadi.
+2. Pilih **sebelum → input → sesudah** yang bisa diamati. Contoh: skor terbaca 0, gerak kanan ke
+   pickup, skor jadi 1. Sertakan rute gagal atau alternatif, lalu restart di tab yang sama. Cek satu
+   aksi tetap dihitung sekali. Coba tahan tombol aktivasi di button yang lagi fokus. Key repeat native
+   bisa menghasilkan beberapa klik.
+3. Tunggu kontrol interaktif atau state gameplay. Kirim tombol, klik, tap, atau drag yang asli. Elemen
+   canvas saja bisa muncul sebelum loader atau physics world siap. Jangan pernah memutasi state yang
+   lagi dites supaya lolos.
+4. Capture pembukaan, permainan aktif, dan hasil akhir. Periksa **seluruh viewport** buat cari kontrol
+   yang menutupi player, renderer kosong, teks terpotong, dan layout yang loncat. Di laptop pendek
+   (misalnya 1024 × 600) dan HP di kedua orientasi, cek pemain bisa baca petunjuk dan menjangkau
+   kontrol. Emulasi sentuh nggak bisa mengukur kecepatan GPU HP.
+5. Baca page exception, error console, request gagal, dan kegagalan HTTP. Pastikan perubahan state dan
+   screenshot sejalan. Laporkan langkah reproduksi dan bukti nyata. Kalau diminta benerin masalah,
+   ulang rute yang sama di build yang udah diubah, lalu rute baru.
 
 ## Local runner
 
-From a trusted directory with `playwright` or `@playwright/test` installed, use the absolute
-path of this skill's `scripts/playtest.mjs`. Use `--file` for a standalone HTML file. For
-a URL start the server first.
-If the package is absent, use an available browser tool or an isolated test environment.
-Keep test dependencies out of the game's production bundle.
+Dari direktori tepercaya yang terpasang `playwright` atau `@playwright/test`, pakai path absolut
+`scripts/playtest.mjs` milik skill ini. Pakai `--file` untuk file HTML standalone. Untuk URL, start
+server dulu.
+Kalau package-nya nggak ada, pakai browser tool yang tersedia atau environment tes terisolasi. Jangan
+masukkan dependency tes ke bundle production game.
 
 ```bash
 node scripts/playtest.mjs --file "My Game.html" --plan pickup.json --out offline-01
 node scripts/playtest.mjs http://127.0.0.1:5173 --plan pickup.json --out run-01
 ```
 
-Example `pickup.json` for a game with HTML score and restart controls. Adapt selectors,
-values and keys to the actual game. Each output directory must be new.
+Contoh `pickup.json` untuk game dengan skor HTML dan kontrol restart. Sesuaikan selector, nilai, dan
+tombol dengan game aslinya. Tiap direktori output harus baru.
 
 ```json
 {
@@ -68,40 +68,39 @@ values and keys to the actual game. Each output directory must be new.
 }
 ```
 
-For canvas coordinates, continuous gestures, state hooks or CI read
-[browser plans](references/browser-plans.md). Add `--video` to inspect movement between
-captures in a silent WebM. Use the project's tests for multitouch, iframes or pointer lock.
+Untuk koordinat canvas, gesture kontinu, state hook, atau CI, baca
+[browser plans](references/browser-plans.md). Tambahkan `--video` buat memeriksa pergerakan di antara
+capture dalam WebM tanpa suara. Pakai tes proyek untuk multitouch, iframe, atau pointer lock.
 
 ## Verify
 
-Exit 0 means the plan finished with no captured browser errors, 1 means a browser or test
-failure, 2 means setup or plan error. Read `report.json` and open the PNGs even on success.
-Replay a route with the saved `plan.json` in a new directory. The report records the browser
-version and target, excluding the URL query and fragment. Offline mode also records the HTML
-file’s SHA-256 and flags requests for other local files. Use a loopback server for a
-multi-file build. Keep game data, plans, logs and recordings private. Inspect the pixels
-yourself. On failure check `failedStep` and `_failure.png` if available.
-Provide the evidence path, limitations and the first failed
-interaction. Stop only the local servers you started.
+Exit 0 artinya plan selesai tanpa error browser yang tertangkap, 1 artinya kegagalan browser atau tes,
+2 artinya error setup atau plan. Baca `report.json` dan buka PNG-nya sekalipun sukses. Ulang sebuah
+rute dengan `plan.json` yang tersimpan di direktori baru. Report mencatat versi browser dan target,
+tanpa query dan fragment URL. Mode offline juga mencatat SHA-256 file HTML dan menandai request ke file
+lokal lain. Pakai server loopback untuk build multi-file. Jaga data game, plan, log, dan rekaman tetap
+privat. Periksa sendiri pixel-nya. Kalau gagal, cek `failedStep` dan `_failure.png` kalau ada.
+Berikan path bukti, keterbatasan, dan interaksi pertama yang gagal. Stop cuma server lokal yang kamu
+start sendiri.
 
 ## Gotchas
 
-- **A test passes without moving** → it asserted an already true value. Establish the
-  starting state, trigger a different outcome and test the inverse on restart.
-- **Taps miss on high DPI** → use the on-screen canvas rectangle. Its drawing buffer can
-  be much larger. Avoid screen coordinates tied to one viewport.
-- **A held key does nothing** → check focus, overlays and pause state. Use `down` through
-  a state transition and `up` after it. A single `press` may fall between update ticks.
-- **Every test saves a black frame** → confirm the renderer and context, inspect page
-  errors and compare a headed run if available. A successful JS assertion cannot prove rendering.
-- **A local page loads remote content** → test a standalone file in offline mode to detect
-  network dependencies. In server mode only the initial URL is restricted to loopback.
-  Neither mode is a sandbox. Use a trusted build.
+- **Tes lolos tanpa gerak** → ia meng-assert nilai yang dari awal udah benar. Tetapkan state awal, picu
+  hasil yang berbeda, dan tes kebalikannya saat restart.
+- **Tap meleset di DPI tinggi** → pakai rectangle canvas yang tampil di layar. Drawing buffer-nya bisa
+  jauh lebih besar. Hindari koordinat layar yang terikat ke satu viewport.
+- **Tombol ditahan nggak ngefek** → cek fokus, overlay, dan state pause. Pakai `down` melewati transisi
+  state dan `up` setelahnya. Satu `press` bisa jatuh di antara tick update.
+- **Semua tes menyimpan frame hitam** → pastikan renderer dan context, periksa error halaman, dan
+  bandingkan dengan run headed kalau ada. Assertion JS yang sukses nggak membuktikan rendering.
+- **Halaman lokal memuat konten remote** → tes file standalone di mode offline buat mendeteksi
+  ketergantungan jaringan. Di mode server, cuma URL awal yang dibatasi ke loopback. Dua mode itu bukan
+  sandbox. Pakai build tepercaya.
 
 ## Version notes
 
-Last verified 2026-12-14 with Node.js 24 and Playwright 1.66. The runner needs Node 22+,
-one of those packages and its Chromium browser or installed Chrome or Edge.
+Terakhir diverifikasi 2026-12-14 dengan Node.js 24 dan Playwright 1.66. Runner butuh Node 22+, salah
+satu package tersebut, dan browser Chromium-nya atau Chrome atau Edge yang terpasang.
 [Playwright input](https://playwright.dev/docs/input) ·
 [Video](https://playwright.dev/docs/videos) ·
 [Locators](https://playwright.dev/docs/locators) ·
