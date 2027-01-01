@@ -1,36 +1,36 @@
-# Doc rules
+# Aturan dokumen
 
-Where each fact lives and how the docs are written. Read this before writing or syncing any doc.
+Di mana tiap fakta disimpan dan bagaimana dokumen ditulis. Baca ini sebelum nulis atau menyinkronkan dokumen apa pun.
 
-## One fact, one home
+## Satu fakta, satu rumah
 
-Each fact lives in one place, and everything else links to it. A tuning number lives in its feature's `design.md`; the GDD index gives a one-line summary and a link, `implementation.md` names the config constant that holds the number, and `testing.md` tests it. When you are tempted to copy something, link to it.
+Tiap fakta tinggal di satu tempat, dan yang lain nge-link ke situ. Angka tuning tinggal di `design.md` fiturnya; index GDD ngasih ringkasan satu baris plus link, `implementation.md` menyebut nama konstanta config yang memegang angkanya, dan `testing.md` mengetesnya. Kalau tergoda nyalin sesuatu, link saja.
 
-| Kind of content | Home |
+| Jenis konten | Rumahnya |
 |---|---|
-| Pitch, audience, platform, pillars, core loop, tone, art and audio *direction* | GDD |
-| Rules, numbers, UX, feel, art or audio *specific to one feature* | `features/<slug>/design.md` |
-| Which files a feature touches, its data, events, persistence, deviations | `features/<slug>/implementation.md` |
-| Acceptance criteria and their proof, playtest steps, metrics to watch | `features/<slug>/testing.md` |
-| Engine, scene flow, event bus, save format, config conventions, perf budget | ARCHITECTURE (once that code exists) |
-| Decisions that matter beyond today | GDD §Decisions |
-| What changed when | GDD §Change log, and each feature doc's History line |
+| Pitch, audiens, platform, pillar, core loop, tone, *arahan* art dan audio | GDD |
+| Aturan, angka, UX, feel, art atau audio yang *khusus satu fitur* | `features/<slug>/design.md` |
+| File mana yang disentuh fitur, datanya, event, persistensi, penyimpangan | `features/<slug>/implementation.md` |
+| Acceptance criteria dan buktinya, langkah playtest, metrik yang dipantau | `features/<slug>/testing.md` |
+| Engine, alur scene, event bus, format save, konvensi config, perf budget | ARCHITECTURE (begitu kodenya ada) |
+| Keputusan yang pengaruhnya lebih dari hari ini | GDD §Decisions |
+| Apa berubah kapan | GDD §Change log, dan baris History tiap dokumen fitur |
 
-## What counts as a feature
+## Apa yang dihitung sebagai fitur
 
-Anything you can design, build, ship and test as a unit: a mechanic (combo, jump), a system (save, difficulty curve), a screen or flow (garage, tutorial), a content set (biomes, vehicle roster), or a platform concern (controls, PWA). Global direction (pillars, art style) is not a feature. Slugs are short kebab-case nouns (`combo`, `day-night`, `first-run-tutorial`) and never change once created, because other docs link to them.
+Apa pun yang bisa didesain, dibangun, dikirim, dan dites sebagai satu unit: mekanik (combo, jump), sistem (save, kurva kesulitan), layar atau flow (garage, tutorial), set konten (biome, daftar kendaraan), atau urusan platform (kontrol, PWA). Arahan global (pillar, gaya art) bukan fitur. Slug berupa kata benda pendek kebab-case (`combo`, `day-night`, `first-run-tutorial`) dan nggak pernah diubah setelah dibuat, karena dokumen lain nge-link ke situ.
 
-## Decision row
+## Baris keputusan
 
 | ID | Date | Decision | Alternatives considered | Why | Affects |
 |---|---|---|---|---|---|
-| D-014 | 2026-11-02 | Combo cap ×6 | keep ×5; uncapped | playtests: skilled runs flatline at ×5 by 2 km | combo (a relative link to `features/combo/design.md`) |
+| D-014 | 2026-11-02 | Combo cap ×6 | keep ×5; uncapped | playtests: skilled runs flatline at ×5 by 2 km | combo (link relatif ke `features/combo/design.md`) |
 
-IDs run in sequence and are never reused. A superseded decision stays in the table, with "→ superseded by D-021" added to its Decision cell. "Why" names the evidence (a playtest, a measurement, a constraint), so a later reader can tell whether it still holds.
+ID jalan berurutan dan nggak pernah dipakai ulang. Keputusan yang digantikan tetap ada di tabel, dengan "→ superseded by D-021" ditambahkan ke sel Decision-nya. "Why" menyebut buktinya (playtest, pengukuran, batasan), supaya pembaca nanti bisa menilai apakah masih berlaku.
 
 ## Proof annotations
 
-Every criterion in `testing.md` ends with its proof, or the reason it has none, in parentheses. The checker warns about a ticked line with no `(…)`.
+Tiap kriteria di `testing.md` diakhiri buktinya, atau alasan kenapa belum ada, dalam tanda kurung. Checker ngasih warning untuk baris yang dicentang tanpa `(…)`.
 
 ```text
 - [x] Multiplier rises on each stunt  *(tests/combo.test.ts › stunts)*
@@ -38,21 +38,21 @@ Every criterion in `testing.md` ends with its proof, or the reason it has none, 
 - [ ] The iOS share sheet receives the card  *(not proven: needs a device)*
 ```
 
-A criterion that belongs to another feature is not ticked here: write a plain "Covered in" line that links to that feature's `testing.md`.
+Kriteria milik fitur lain nggak dicentang di sini: tulis baris biasa "Covered in" yang nge-link ke `testing.md` fitur itu.
 
-## Testing pitfalls
+## Jebakan testing
 
-A ticked box that isn't true is worse than an unticked one, because nobody checks it again.
+Kotak tercentang yang nggak benar itu lebih parah daripada yang belum dicentang, karena nggak ada yang ngecek lagi.
 
-- **A test's name is not proof; its assertions are.** A test called "oil locks lane changes for 0.8 s" may only check the lane right after the slick, and a unit test of `Combo.update(held)` doesn't prove a real run passes `held`. Read the test body. When the proof covers less than the criterion, split it: tick the proven part, worded as narrowly as the test, and leave the rest unticked with its reason.
-- **A new test that can't fail proves nothing.** Before ticking on it, break the value it guards for a moment (a config number, a data flag), see the test fail, and restore the file.
-- **A stubbed browser check is not "works on device".** Name the date, browser, viewport and stubs in the check, and keep a separate unticked line for the real device.
-- **A check that surprises you is suspect first.** Rule out the check itself (reading a label after it already reset) before blaming the environment, then get the real error. Code that swallows errors into a quiet fallback hides bugs this way.
+- **Nama tes bukan bukti; assertion-nya yang jadi bukti.** Tes berjudul "oil locks lane changes for 0.8 s" bisa jadi cuma mengecek lajur tepat setelah genangan, dan unit test `Combo.update(held)` nggak membuktikan permainan asli mengoper `held`. Baca isi tesnya. Kalau buktinya mencakup kurang dari kriteria, pecah: centang bagian yang terbukti, ditulis sesempit tesnya, dan sisanya biarkan kosong dengan alasannya.
+- **Tes baru yang nggak bisa gagal nggak membuktikan apa-apa.** Sebelum mencentang berdasarkan tes itu, rusak sebentar nilai yang dijaganya (angka config, flag data), lihat tesnya gagal, lalu kembalikan file-nya.
+- **Cek browser dengan stub bukan berarti "jalan di device".** Sebutkan tanggal, browser, viewport, dan stub-nya di cek itu, dan sisakan baris terpisah yang belum dicentang untuk device asli.
+- **Cek yang hasilnya mengejutkan dicurigai duluan.** Singkirkan dulu kemungkinan masalah di cek-nya sendiri (baca label setelah sudah di-reset) sebelum menyalahkan environment, lalu ambil error aslinya. Kode yang menelan error jadi fallback diam-diam menyembunyikan bug dengan cara ini.
 
-## Writing rules
+## Aturan menulis
 
-- **Numbers for every tunable**, with units: speeds, timers, sizes, HP, rates, prices. First guesses are fine; mark them.
-- **Acceptance criteria are checkable statements** with a number or an observable result ("a hit drops the multiplier to ×1 in the same frame"), not wishes ("combo feels good").
-- **Proportionate length.** A small feature's note can be 15 lines. Leave out a section that doesn't apply; no "n/a" padding.
-- **Keep the language** of the existing docs; new docs are in English unless the user asks otherwise. In-game strings stay in the game's language.
-- **Skimmable beats complete.** Short paragraphs, bullets and tables; a diagram or table where it replaces a paragraph.
+- **Angka untuk tiap tunable**, lengkap dengan satuan: kecepatan, timer, ukuran, HP, rate, harga. Tebakan awal boleh; tandai.
+- **Acceptance criteria itu pernyataan yang bisa dicek** dengan angka atau hasil yang teramati ("kena hit menurunkan multiplier ke ×1 di frame yang sama"), bukan harapan ("combo terasa enak").
+- **Panjang secukupnya.** Catatan fitur kecil bisa cuma 15 baris. Buang bagian yang nggak relevan; nggak usah isi "n/a".
+- **Pertahankan bahasa** dokumen yang udah ada; dokumen baru pakai bahasa Inggris kecuali user minta lain. String dalam game tetap pakai bahasa game-nya.
+- **Gampang di-skim lebih penting daripada lengkap.** Paragraf pendek, bullet, dan tabel; diagram atau tabel kalau bisa menggantikan satu paragraf.

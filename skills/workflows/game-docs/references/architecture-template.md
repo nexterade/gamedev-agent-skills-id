@@ -1,8 +1,8 @@
-# ARCHITECTURE template
+# Template ARCHITECTURE
 
-Copy into `ARCHITECTURE.md` next to the GDD once the code has structure that more than one feature depends on (a save format, an event bus, a scene flow), or when the user asks. Until then, the engine is one line in the GDD summary. If the GDD has another file name, change the `[GDD](GDD.md)` link to match. A feature's own modules, data and events go in its `implementation.md`, which links back here for the shared parts.
+Salin ke `ARCHITECTURE.md` di sebelah GDD begitu kodenya punya struktur yang jadi tumpuan lebih dari satu fitur (format save, event bus, alur scene), atau saat user minta. Sebelum itu, engine cukup satu baris di summary GDD. Kalau GDD-nya punya nama file lain, ubah link `[GDD](GDD.md)` supaya cocok. Modul, data, dan event milik satu fitur masuk ke `implementation.md`-nya, yang nge-link balik ke sini untuk bagian bersama.
 
-**Describe the code as it is**: read the repo and use real paths and names. Leave out a section with nothing in it yet. Text in *italics* is guidance; don't copy it.
+**Gambarkan kode apa adanya**: baca repo dan pakai path serta nama asli. Buang section yang belum ada isinya. Teks *miring* itu panduan; jangan disalin.
 
 ~~~markdown
 # <Title> — Architecture

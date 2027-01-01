@@ -1,66 +1,66 @@
-# Workflow modes
+# Mode alur kerja
 
-Steps for each mode in SKILL.md's workflow. Read only the section you need. "The docs folder" is the folder the project already uses, or `docs/` when there is none. Where each fact lives, decision rows and proof rules are in `references/doc-rules.md`. The question rules and the "what to write, and when" table are in SKILL.md.
+Langkah untuk tiap mode di alur kerja SKILL.md. Baca cuma bagian yang kamu butuhkan. "Folder docs" artinya folder yang udah dipakai proyek, atau `docs/` kalau belum ada. Tempat tiap fakta, baris keputusan, dan aturan bukti ada di `references/doc-rules.md`. Aturan bertanya dan tabel "apa yang ditulis, dan kapan" ada di SKILL.md.
 
-**A GDD not in this layout** (one long file, a wiki page): run modes B, C, D and F against the GDD's own sections, in its own format. Make the smallest edit that keeps the doc true, in the user's own style: change the line that holds the old value and, if the doc keeps notes or a change log, record old → new there. Create no index, folders or headers, and don't suggest restructuring unless the user asks.
+**GDD yang nggak pakai layout ini** (satu file panjang, halaman wiki): jalankan mode B, C, D, dan F terhadap section milik GDD itu, dengan formatnya sendiri. Bikin edit sekecil mungkin yang menjaga dokumen tetap benar, dengan gaya user: ubah baris yang memuat nilai lama dan, kalau dokumennya punya catatan atau change log, tulis lama → baru di sana. Jangan bikin index, folder, atau header, dan jangan sarankan restrukturisasi kecuali user minta.
 
-- [Mode A: Draft the GDD](#mode-a-draft-the-gdd)
-- [Mode B: New feature](#mode-b-new-feature)
-- [Mode C: Change a feature](#mode-c-change-a-feature)
-- [Mode D: Sync after coding](#mode-d-sync-after-coding)
-- [Mode E: Migrate existing docs](#mode-e-migrate-existing-docs)
-- [Mode F: Record a decision](#mode-f-record-a-decision)
+- [Mode A: Susun draft GDD](#mode-a-susun-draft-gdd)
+- [Mode B: Fitur baru](#mode-b-fitur-baru)
+- [Mode C: Ubah fitur](#mode-c-ubah-fitur)
+- [Mode D: Sinkron setelah coding](#mode-d-sinkron-setelah-coding)
+- [Mode E: Migrasi dokumen yang ada](#mode-e-migrasi-dokumen-yang-ada)
+- [Mode F: Catat keputusan](#mode-f-catat-keputusan)
 
-## Mode A: Draft the GDD
+## Mode A: Susun draft GDD
 
-1. **Gather.** Take every answer you can from the pitch, the planning chat and the repo. Then ask the one round of questions SKILL.md allows, or none.
-2. **Cut the game into features.** List the MVP features (usually 4 to 10) and the likely later ones as rows in the GDD index. Name each with a short noun slug (`combo`, `day-night`); slugs never change once a folder exists.
-3. **Write `GDD.md`** from `references/gdd-template.md` in the docs folder. Aim for one page, around 100 lines: if a section grows past a screen, that detail belongs in a feature note. The summary, pillars and core loop must state the actual design in concrete words (what the player spends, does, risks and wins), not placeholders.
-4. **Design the core; don't hand back a template.** A draft the user can react to beats an empty form. For the 2 or 3 features the core loop needs (the ones milestone 1 builds), write `features/<slug>/design.md` from `references/feature-templates.md` with a concrete first proposal: rules, starting numbers, how a fight or level is won and lost. Mark every value the user didn't give `[ASSUMPTION]` so they can change it. Set those rows to `designed`. Every other row stays `idea`, with a one-line summary and no folder.
-   - **The game already has code:** features that are built get status `implemented` and a note whose numbers are read from the code. Don't write their `implementation.md` or `testing.md` in this pass; offer them as the next step. The checker's `feature-doc-missing` warnings for those features are expected then, and say so in the handoff.
-5. **Verify and hand off.** Say which values are assumptions, and name one next step only if it isn't obvious (usually prototyping the core loop with `$prototype-fast`). Don't start coding in the same turn unless the user asked.
+1. **Kumpulkan.** Ambil semua jawaban yang bisa dari pitch, chat perencanaan, dan repo. Lalu ajukan satu ronde pertanyaan yang diizinkan SKILL.md, atau nggak sama sekali.
+2. **Potong game jadi fitur-fitur.** Daftarkan fitur MVP (biasanya 4 sampai 10) dan yang kemungkinan menyusul sebagai baris di index GDD. Namai masing-masing dengan slug kata benda pendek (`combo`, `day-night`); slug nggak pernah berubah begitu foldernya ada.
+3. **Tulis `GDD.md`** dari `references/gdd-template.md` di folder docs. Incar satu halaman, sekitar 100 baris: kalau sebuah section tumbuh lebih dari satu layar, detailnya pantas masuk catatan fitur. Summary, pillar, dan core loop harus menyatakan desain yang sebenarnya dengan kata konkret (apa yang player keluarkan, lakukan, pertaruhkan, dan menangkan), bukan placeholder.
+4. **Desain intinya; jangan balikin template kosong.** Draft yang bisa direspons user lebih berguna daripada formulir kosong. Untuk 2 atau 3 fitur yang dibutuhkan core loop (yang dibangun di milestone 1), tulis `features/<slug>/design.md` dari `references/feature-templates.md` dengan usulan pertama yang konkret: aturan, angka awal, bagaimana pertarungan atau level dimenangkan dan dikalahkan. Tandai tiap nilai yang nggak dikasih user dengan `[ASSUMPTION]` supaya bisa diubah. Set baris itu ke `designed`. Baris lain tetap `idea`, dengan ringkasan satu baris dan tanpa folder.
+   - **Game-nya udah punya kode:** fitur yang udah dibangun dapat status `implemented` dan catatan yang angkanya dibaca dari kode. Jangan tulis `implementation.md` atau `testing.md`-nya di putaran ini; tawarkan sebagai langkah berikutnya. Warning `feature-doc-missing` dari checker untuk fitur itu memang wajar pada titik ini, dan sebutkan di serah terima.
+5. **Verifikasi dan serahkan.** Sebutkan nilai mana yang asumsi, dan sebut satu langkah berikutnya cuma kalau nggak jelas (biasanya prototype core loop dengan `$prototype-fast`). Jangan mulai ngoding di turn yang sama kecuali user minta.
 
-## Mode B: New feature
+## Mode B: Fitur baru
 
-1. Read the GDD (pillars, core loop, feature index) and the notes of features this one touches. If the feature fights a pillar, say so plainly; log the decision either way.
-2. If the idea is rough, ask one short round about what's missing: the player-facing goal, interactions with existing systems, numbers, failure and edge cases. Offer options with a recommendation instead of open questions.
-3. Write `features/<slug>/design.md`. Add the index row (status `designed`) and a change-log line.
-4. If code for it already exists, or the user asks, also write `implementation.md` and `testing.md` against the real code (mode D, steps 2 and 3).
+1. Baca GDD (pillar, core loop, feature index) dan catatan fitur yang disentuh fitur ini. Kalau fiturnya melawan sebuah pillar, bilang terus terang; apa pun keputusannya, catat.
+2. Kalau idenya masih kasar, ajukan satu ronde pendek soal yang kurang: tujuan dari sisi player, interaksi dengan sistem yang ada, angka, kasus gagal dan edge case. Tawarkan opsi plus rekomendasi, bukan pertanyaan terbuka.
+3. Tulis `features/<slug>/design.md`. Tambahkan baris index (status `designed`) dan satu baris change log.
+4. Kalau kodenya udah ada, atau user minta, tulis juga `implementation.md` dan `testing.md` berdasarkan kode asli (mode D, langkah 2 dan 3).
 
-## Mode C: Change a feature
+## Mode C: Ubah fitur
 
-1. **Find the new values first.** Check `git diff`, `git log -p` on config or tuning files, and the conversation. Playtest tuning often lands in code before the docs, and a number in the diff is not a question for the user.
-2. **Edit `design.md` in place** so it describes the current design, not its history. Add a dated History line with the old and new value and the reason ("2026-11-02: multiplier cap ×5 → ×6 after playtest, D-014"). Playtest notes earn their place here: what was seen and what changed. Don't write to-dos or follow-ups into the user's doc unless they asked; put open questions in your reply instead.
-3. **Follow it through.** If the code already has the change, update the numbers in `implementation.md` and `testing.md` (when they exist). If the code doesn't have the change yet, set `changed — code pending` in `design.md` and the GDD index. Check the notes of other features that link here.
-4. **Log a decision** (mode F) if the change reverses an earlier choice or picks between real alternatives.
-5. **Cutting:** set the status to `cut`, keep the folder, and add a short note at the top of `design.md` saying why. Cut ideas come back, and the reasoning is the valuable part.
+1. **Cari dulu nilai barunya.** Cek `git diff`, `git log -p` di file config atau tuning, dan percakapan. Tuning hasil playtest sering masuk ke kode sebelum dokumen, dan angka yang ada di diff bukan pertanyaan buat user.
+2. **Edit `design.md` di tempat** supaya menggambarkan desain sekarang, bukan sejarahnya. Tambahkan baris History bertanggal dengan nilai lama, nilai baru, dan alasannya ("2026-11-02: cap multiplier ×5 → ×6 setelah playtest, D-014"). Catatan playtest layak ada di sini: apa yang terlihat dan apa yang diubah. Jangan tulis to-do atau tindak lanjut ke dokumen user kecuali diminta; taruh pertanyaan terbuka di balasanmu saja.
+3. **Tuntaskan.** Kalau kodenya udah memuat perubahan itu, update angka di `implementation.md` dan `testing.md` (kalau ada). Kalau kodenya belum memuatnya, set `changed — code pending` di `design.md` dan index GDD. Cek catatan fitur lain yang nge-link ke sini.
+4. **Catat keputusan** (mode F) kalau perubahannya membalik pilihan sebelumnya atau memilih di antara alternatif yang nyata.
+5. **Memotong fitur:** set status ke `cut`, pertahankan foldernya, dan tambahkan catatan pendek di atas `design.md` soal alasannya. Ide yang dipotong suka balik lagi, dan alasannya itu bagian yang berharga.
 
-## Mode D: Sync after coding
+## Mode D: Sinkron setelah coding
 
-Goal: someone reading the docs tomorrow can trust them to describe the code as it is.
+Tujuannya: orang yang baca dokumen besok bisa percaya dokumen itu menggambarkan kode apa adanya.
 
-1. **Find what changed:** `git diff`, or `git log` since the docs were last touched (`git log -1 --format=%cs -- <docs>/features/<slug>`), or the work done in this conversation.
-2. **Read the code**, not the plan or your memory. When a feature first gets code, set it to `in progress` and create its `implementation.md` from the template, short: real file paths, config constant names, events, save data. Anything built differently from `design.md` goes under Deviations; then either update `design.md` (and log it) or report it as a bug.
-3. **Update `testing.md`** (create it with `implementation.md`). Tick a criterion only when a named test or a dated manual check proves it, with the proof next to it (proof annotations in `references/doc-rules.md`). Run the tests if you can and report the real result.
-4. **Set the status** (`in progress` → `implemented` when the feature works end to end) in `design.md` and the GDD index, and add a History line naming the commit if there is one.
-5. **Shared structure:** when code several features depend on appears or changes (a save version, an event, a scene flow, a folder move), write or update `ARCHITECTURE.md` from `references/architecture-template.md`.
+1. **Cari apa yang berubah:** `git diff`, atau `git log` sejak dokumen terakhir disentuh (`git log -1 --format=%cs -- <docs>/features/<slug>`), atau pekerjaan yang dilakukan di percakapan ini.
+2. **Baca kodenya**, bukan rencana atau ingatanmu. Saat sebuah fitur pertama kali punya kode, set ke `in progress` dan buat `implementation.md`-nya dari template, singkat: path file asli, nama konstanta config, event, data save. Apa pun yang dibangun beda dari `design.md` masuk ke Deviations; lalu update `design.md` (dan catat) atau laporkan sebagai bug.
+3. **Update `testing.md`** (buat bareng `implementation.md`). Centang kriteria cuma kalau ada tes bernama atau cek manual bertanggal yang membuktikannya, dengan buktinya di sebelahnya (proof annotations di `references/doc-rules.md`). Jalankan tesnya kalau bisa dan laporkan hasil sebenarnya.
+4. **Set status** (`in progress` → `implemented` kalau fiturnya jalan dari ujung ke ujung) di `design.md` dan index GDD, lalu tambahkan baris History yang menyebut commit-nya kalau ada.
+5. **Struktur bersama:** saat kode yang jadi tumpuan beberapa fitur muncul atau berubah (versi save, event, alur scene, pindah folder), tulis atau update `ARCHITECTURE.md` dari `references/architecture-template.md`.
 
-## Mode E: Migrate existing docs
+## Mode E: Migrasi dokumen yang ada
 
-Only when the user asked for it. Moving content must not lose any of it: plan, move, then check.
+Cuma kalau user memintanya. Memindahkan konten nggak boleh menghilangkan apa pun: rencanakan, pindahkan, lalu cek.
 
-1. Read the old docs completely: the GDD and any side files (proposals, design notes, reviews).
-2. Save a copy of the old GDD **outside** the docs folder for the checker, e.g. `git show HEAD:docs/GDD.md > <scratch>/old-GDD.md`, or a plain copy made before you start.
-3. Build a **mapping table**: every old section or side file → its new home (GDD or `features/<slug>/design|implementation|testing`). Split mixed sections: rules to `design.md`, tech notes to `implementation.md`, acceptance criteria to `testing.md`. A feature gets `implementation.md` or `testing.md` only if the old docs had that content or the code exists. Show the mapping and get one yes before moving anything; this is where mistakes are cheap.
-4. Move text **close to verbatim**. Fix only what the new location forces: headings, links, and "see §6.10" references, which become links. Keep numbers, tables and tick marks exactly as they were.
-5. Keep the history: the old change log stays in the GDD. Merge dated side docs into their feature, move the originals to `archive/` in the docs folder and link them from the feature's History. The checker ignores `archive/` when comparing.
-6. Run `python3 scripts/check_docs.py <docs> --old <scratch>/old-GDD.md --max-issues 0` (repeat `--old` for each side file). For every line and number it reports, either the content landed in reworded form (fine) or it was lost (put it back).
-7. Add a change-log line: "Docs split into GDD + features/".
+1. Baca dokumen lama sampai habis: GDD dan semua file sampingan (proposal, catatan desain, review).
+2. Simpan salinan GDD lama **di luar** folder docs untuk checker, misalnya `git show HEAD:docs/GDD.md > <scratch>/old-GDD.md`, atau salinan biasa yang dibuat sebelum mulai.
+3. Bikin **tabel pemetaan**: tiap section atau file sampingan lama → rumah barunya (GDD atau `features/<slug>/design|implementation|testing`). Pecah section campuran: aturan ke `design.md`, catatan teknis ke `implementation.md`, acceptance criteria ke `testing.md`. Sebuah fitur dapat `implementation.md` atau `testing.md` cuma kalau dokumen lama punya konten itu atau kodenya ada. Tunjukkan pemetaannya dan dapatkan satu "ya" sebelum memindahkan apa pun; di titik ini kesalahan masih murah.
+4. Pindahkan teks **nyaris kata per kata**. Perbaiki cuma yang dipaksa lokasi baru: heading, link, dan rujukan "see §6.10", yang jadi link. Angka, tabel, dan centang dipertahankan persis.
+5. Simpan riwayatnya: change log lama tetap di GDD. Gabungkan dokumen sampingan bertanggal ke fiturnya, pindahkan aslinya ke `archive/` di folder docs, dan link dari History fitur itu. Checker mengabaikan `archive/` saat membandingkan.
+6. Jalankan `python3 scripts/check_docs.py <docs> --old <scratch>/old-GDD.md --max-issues 0` (ulangi `--old` untuk tiap file sampingan). Untuk tiap baris dan angka yang dilaporkan, entah kontennya udah mendarat dalam susunan kata lain (aman) atau hilang (kembalikan).
+7. Tambahkan baris change log: "Docs split into GDD + features/".
 
-## Mode F: Record a decision
+## Mode F: Catat keputusan
 
-Log a decision when it will matter later: it picks between real alternatives, reverses an earlier choice, or someone will ask "why is it like this?". Skip trivia.
+Catat keputusan kalau nanti bakal penting: memilih di antara alternatif nyata, membalik pilihan sebelumnya, atau bakal ada yang nanya "kenapa begini?". Lewati hal remeh.
 
-- **GDD in this layout:** add a row to GDD §Decisions (decision row in `references/doc-rules.md`). Feature notes mention the ID in their History line; they don't copy the reasoning.
-- **GDD in another form:** add it to the GDD's own decisions or change-log section; if it has neither, append a short "Decisions" table at the end and say so in the handoff.
-- **No GDD:** add it where the project keeps decisions or notes (`docs/adr/`, `decisions.md`, `NOTES.md`). If there is no such place, create `docs/decisions.md` holding only the decision table and this row. Don't start a GDD; offer one in a line. The checker needs a GDD, so skip it here and reread the row instead.
+- **GDD dengan layout ini:** tambahkan baris ke GDD §Decisions (baris keputusan di `references/doc-rules.md`). Catatan fitur menyebut ID-nya di baris History; jangan salin alasannya.
+- **GDD dalam bentuk lain:** tambahkan ke section keputusan atau change log milik GDD itu; kalau nggak punya dua-duanya, tambahkan tabel "Decisions" pendek di akhir dan sebutkan di serah terima.
+- **Nggak ada GDD:** tambahkan di tempat proyek menyimpan keputusan atau catatan (`docs/adr/`, `decisions.md`, `NOTES.md`). Kalau nggak ada tempat begitu, buat `docs/decisions.md` yang isinya cuma tabel keputusan dan baris ini. Jangan mulai GDD; tawarkan satu dalam satu baris. Checker butuh GDD, jadi lewati di sini dan baca ulang barisnya sebagai gantinya.

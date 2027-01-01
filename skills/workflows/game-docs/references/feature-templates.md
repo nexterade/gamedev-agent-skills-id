@@ -1,14 +1,14 @@
-# Feature templates
+# Template fitur
 
-One folder per feature, `features/<slug>/` in the docs folder. `design.md` comes first and is often all a feature has. `implementation.md` and `testing.md` are added when the feature first gets code (or when the user asks). Text in *italics* is guidance; don't copy it. Leave out any section that doesn't apply.
+Satu folder per fitur, `features/<slug>/` di folder docs. `design.md` datang duluan dan sering jadi satu-satunya yang dimiliki fitur. `implementation.md` dan `testing.md` ditambahkan saat fitur pertama kali punya kode (atau saat user minta). Teks *miring* itu panduan; jangan disalin. Buang section yang nggak relevan.
 
-- `references/design.md`(#designmd-the-feature-note)
-- `references/implementation.md`(#implementationmd-once-code-exists)
-- `references/testing.md`(#testingmd-once-code-exists)
+- `references/design.md`(#designmd-catatan-fitur)
+- `references/implementation.md`(#implementationmd-begitu-kode-ada)
+- `references/testing.md`(#testingmd-begitu-kode-ada)
 
-## design.md: the feature note
+## design.md: catatan fitur
 
-*Describes the **current** design; edit it in place and keep the past in History. It owns the feature's numbers; other docs name or test them, never copy them. Keep `**Status:** <status>` in the header exactly in this form: the checker reads it and compares it with the GDD index. A small feature's note is 15 to 30 lines.*
+*Menggambarkan desain **saat ini**; edit di tempat dan simpan masa lalu di History. File ini pemilik angka fitur; dokumen lain menyebut namanya atau mengetesnya, nggak pernah menyalinnya. Pertahankan `**Status:** <status>` di header persis dalam bentuk ini: checker membacanya dan membandingkannya dengan index GDD. Catatan fitur kecil itu 15 sampai 30 baris.*
 
 ~~~markdown
 # <Feature name>
@@ -35,11 +35,11 @@ One folder per feature, `features/<slug>/` in the docs folder. `design.md` comes
 - <YYYY-MM-DD>: designed.
 ~~~
 
-Add these sections only when the feature needs them: **Interactions** (a table of the other features it touches, linked), **Feel and UI** (feedback per event, HUD, onboarding), **Non-goals** (what it deliberately doesn't do). When `implementation.md` and `testing.md` exist, add `· [Implementation](implementation.md) · [Testing](testing.md)` to the header.
+Tambahkan section ini cuma kalau fiturnya butuh: **Interactions** (tabel fitur lain yang disentuh, dengan link), **Feel and UI** (feedback per event, HUD, onboarding), **Non-goals** (yang sengaja nggak dilakukan). Kalau `implementation.md` dan `testing.md` udah ada, tambahkan `· [Implementation](implementation.md) · [Testing](testing.md)` ke header.
 
-## implementation.md: once code exists
+## implementation.md: begitu kode ada
 
-*Describes **the code as it is**: read it, and use real paths, names and constants. Shared structure lives in ARCHITECTURE.md; link to it instead of re-describing it. If the user wants a plan before code, start Approach with "**Plan, no code yet.**" and rewrite it when the code lands.*
+*Menggambarkan **kode apa adanya**: baca, lalu pakai path, nama, dan konstanta asli. Struktur bersama ada di ARCHITECTURE.md; link ke situ, jangan dijelaskan ulang. Kalau user mau rencana sebelum kode, awali Approach dengan "**Plan, no code yet.**" dan tulis ulang saat kodenya mendarat.*
 
 ~~~markdown
 # <Feature name>: implementation
@@ -65,11 +65,11 @@ Add these sections only when the feature needs them: **Interactions** (a table o
 - <YYYY-MM-DD>: implemented in <commit>.
 ~~~
 
-Add when it matters: **Flow** (events emitted and consumed, update order, a state diagram), **Performance** (per-frame cost, pooling, asset size), **Risks and TODO**.
+Tambahkan kalau penting: **Flow** (event yang dipancarkan dan dikonsumsi, urutan update, diagram state), **Performance** (biaya per frame, pooling, ukuran aset), **Risks and TODO**.
 
-## testing.md: once code exists
+## testing.md: begitu kode ada
 
-*Each criterion maps to a rule or number in design.md and ends with its proof, or the reason it has none (proof annotations in `references/doc-rules.md`). Unticked means not proven yet, which is useful information.*
+*Tiap kriteria dipetakan ke aturan atau angka di design.md dan diakhiri buktinya, atau alasan kenapa belum ada (proof annotations di `references/doc-rules.md`). Yang belum dicentang artinya belum terbukti, dan itu informasi berguna.*
 
 ~~~markdown
 # <Feature name>: testing
@@ -90,4 +90,4 @@ Covered in [<other feature>](../<slug>/testing.md): <a rule whose criterion live
 - <YYYY-MM-DD>: criteria written.
 ~~~
 
-Add when it matters: **Metrics to watch** (what to measure in playtests to tune the numbers, e.g. "average multiplier at 800 m, target ×1.5–2") and **Regression risks** (features this could break, and the tests that guard them).
+Tambahkan kalau penting: **Metrics to watch** (yang diukur saat playtest untuk nyetel angka, misalnya "rata-rata multiplier di 800 m, target ×1.5–2") dan **Regression risks** (fitur yang bisa rusak gara-gara ini, dan tes yang menjaganya).

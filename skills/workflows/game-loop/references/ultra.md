@@ -1,67 +1,65 @@
-# Ultra — long creative runs
+# Ultra — run kreatif panjang
 
-Use only when the user chose Ultra or explicitly requested open-ended, sustained work.
-Run inside the active host. A two-day **ceiling** gives you up to two days. Finish earlier
-if the work is complete. Keep the original start and deadline across pauses. At each
-checkpoint check the real time, user changes and available usage. Leave room for packaging
-and a final cold start. If the user started a host long-run mode such as `/goal` or
-Persistent mode, work inside it. Don't set up your own scheduler, paid job or outside model
-to extend a run.
+Pakai cuma kalau user memilih Ultra atau secara eksplisit minta kerja berkelanjutan tanpa batas yang
+ditentukan. Jalankan di dalam host yang aktif. **Plafon** dua hari artinya kamu dapat maksimal dua hari.
+Selesai lebih cepat kalau pekerjaannya tuntas. Pertahankan waktu mulai dan deadline asli melewati jeda. Di
+tiap checkpoint, cek waktu nyata, perubahan dari user, dan usage yang tersedia. Sisakan ruang buat packaging
+dan cold start terakhir. Kalau user memulai mode long-run milik host seperti `/goal` atau Persistent mode,
+kerja di dalamnya. Jangan bikin scheduler, job berbayar, atau model luar sendiri buat memperpanjang run.
 
-## Choose a direction worth pursuing
+## Pilih arah yang layak dikejar
 
-With creative control, try a few distinct concepts in working notes. For each, imagine a
-ten-second playable moment, a decision that can turn a losing run around and a memorable
-image. Pick one whose hardest interaction and visual promise you can realize on the target.
-Combine ideas only when they deepen the same action. Keep the player's first goal obvious.
+Dengan kendali kreatif, coba beberapa konsep yang berbeda di catatan kerja. Untuk masing-masing, bayangkan
+momen sepuluh detik yang bisa dimainkan, keputusan yang bisa membalik run yang hampir kalah, dan gambar yang
+membekas. Pilih yang interaksi tersulit dan janji visualnya bisa kamu wujudkan di target. Gabungkan ide cuma
+kalau itu memperdalam aksi yang sama. Jaga tujuan pertama pemain tetap jelas.
 
-Example: the brief is "tiny garden, enormous weather." Candidates include catching dew
-before sunrise, folding leaves into shelters and steering seeds on gusts. Pick steering if
-the satisfying moment is reading the wind and curving a seed onto a moving flower. A shop
-can wait. A visible gust and a near miss the player understands matter now.
+Contoh: brief-nya "taman mungil, cuaca raksasa." Kandidatnya menangkap embun sebelum matahari terbit, melipat
+daun jadi tempat berteduh, dan mengarahkan benih di hembusan angin. Pilih mengarahkan kalau momen yang
+memuaskan itu membaca angin dan melengkungkan benih ke bunga yang bergerak. Toko bisa menunggu. Yang penting
+sekarang: hembusan yang kelihatan dan nyaris-kena yang dipahami pemain.
 
-## Work in playable milestones
+## Kerja dalam milestone yang bisa dimainkan
 
-Use the row that matches the largest remaining risk. Preserve a start-to-finish build at
-every milestone. Revisit earlier rows when a later change breaks them.
+Pakai baris yang cocok dengan risiko terbesar yang tersisa. Pertahankan build dari mulai sampai tamat di tiap
+milestone. Balik ke baris sebelumnya kalau perubahan belakangan merusaknya.
 
-| Focus | Try | Decision |
+| Fokus | Coba | Keputusan |
 |---|---|---|
-| Signature interaction | Compare two controls or two timing curves on the same short course. | Keep the one that lets the player correct a mistake and still rewards mastery. |
-| Visual direction | Compare two real gameplay captures with the same camera. Try a different value range, lighting setup, silhouette or composition. | Choose the stronger image **in motion** that still makes the next action legible. Carry its palette and shapes throughout. |
-| Depth | Give an existing action a second use. Design an introduction, a twist and a payoff. | If the same input wins every situation, change the decision before adding levels. |
-| Difficulty | Exercise an ordinary route, a deliberate mistake and a skilled shortcut. Keep a seed or stage for a blind check. | Remove unavoidable failures. Keep fair tension and a fast return to play. |
-| Sensory detail | Compare motion and sound at the moment an action takes effect. Inspect a busy scene and a quiet one. | Keep feedback that carries information. Preserve reduced motion, mute and readability. |
-| Endurance | Run consecutive sessions, pause and resume, change focus, resize, try long sessions and measure frame costs on the available device. | Investigate growing counts or hitches before spending more on effects. Record device limits. |
-| Delivery | Launch the distributable without the editor, developer save or temporary server state. | Fix packaging gaps before calling it done. |
+| Interaksi khas | Bandingkan dua kontrol atau dua kurva timing di course pendek yang sama. | Pertahankan yang membiarkan pemain memperbaiki kesalahan dan tetap menghargai kemahiran. |
+| Arah visual | Bandingkan dua capture gameplay asli dengan kamera yang sama. Coba rentang value, setup cahaya, siluet, atau komposisi berbeda. | Pilih gambar yang lebih kuat **saat bergerak** dan tetap bikin aksi berikutnya terbaca. Bawa palet dan bentuknya ke seluruh game. |
+| Kedalaman | Kasih kegunaan kedua ke aksi yang udah ada. Desain pengenalan, twist, dan payoff. | Kalau input yang sama menang di semua situasi, ubah keputusannya sebelum menambah level. |
+| Kesulitan | Coba rute biasa, kesalahan sengaja, dan shortcut jago. Simpan satu seed atau stage untuk cek buta. | Buang kegagalan yang nggak bisa dihindari. Pertahankan tegangan yang adil dan balik main dengan cepat. |
+| Detail sensorik | Bandingkan gerakan dan suara di momen sebuah aksi berefek. Periksa scene ramai dan sepi. | Pertahankan feedback yang membawa informasi. Jaga reduced motion, mute, dan keterbacaan. |
+| Ketahanan | Jalankan sesi berturut-turut, pause dan resume, ganti fokus, resize, coba sesi panjang, dan ukur biaya frame di device yang ada. | Selidiki jumlah yang terus naik atau hitch sebelum menambah efek. Catat batas device. |
+| Pengiriman | Jalankan distributable tanpa editor, save developer, atau state server sementara. | Tutup celah packaging sebelum menyebutnya selesai. |
 
-## Review with fresh eyes
+## Review dengan mata segar
 
-At a milestone, set aside your intended solution. Look only at the brief, playable result,
-input trace, captures and errors. Write the strongest criticism you can support, including
-where in play it occurs. Try to reproduce it. If the last change merely moved the problem,
-restore the better version and change approach. Avoid a made-up quality score. If your
-host can start a subagent, give it only the brief and the build, and ask it to play and
-write the strongest criticism.
+Di sebuah milestone, kesampingkan solusi yang kamu maksud. Lihat cuma brief, hasil yang bisa dimainkan, trace
+input, capture, dan error. Tulis kritik terkuat yang bisa kamu dukung, termasuk di bagian permainan mana itu
+terjadi. Coba reproduksi. Kalau perubahan terakhir cuma memindahkan masalahnya, pulihkan versi yang lebih
+baik dan ganti pendekatan. Hindari skor kualitas karangan. Kalau host-mu bisa memulai subagent, kasih cuma
+brief dan build-nya, lalu minta ia main dan menulis kritik terkuat.
 
-On a host with video and audio understanding, watch short comparable runs at normal speed,
-then examine the hard-to-read moment frame by frame. For example, measure from the first
-visible warning to the last moment a player can avoid an obstacle. Compare that window
-with the actual movement time. A longer wind-up can help more than a brighter effect.
+Di host yang bisa memahami video dan audio, tonton run pendek yang sebanding di kecepatan normal, lalu
+periksa momen yang susah dibaca frame per frame. Misalnya, ukur dari peringatan pertama yang kelihatan sampai
+momen terakhir pemain masih bisa menghindari rintangan. Bandingkan jendela itu dengan waktu gerak sebenarnya.
+Wind-up yang lebih panjang bisa lebih membantu daripada efek yang lebih terang.
 
-## Stop and resume
+## Berhenti dan lanjutkan
 
-At each milestone remember the best build location, promised features, proven routes,
-rejected ideas and remaining risks. Preserve a working copy in a safe place. Keep the
-checkpoint helper's journal so a resumed session knows the passes used and the deadline.
-For a single-file game it can also save snapshots.
-On a returning session replay a proven route and check the deadline **before** trying more.
+Di tiap milestone, ingat lokasi build terbaik, fitur yang dijanjikan, rute yang terbukti, ide yang ditolak,
+dan risiko tersisa. Simpan salinan yang jalan di tempat aman. Pertahankan jurnal milik checkpoint helper
+supaya sesi yang dilanjutkan tahu pass yang terpakai dan deadline. Untuk game satu file, ia juga bisa
+menyimpan snapshot. Di sesi lanjutan, mainkan ulang rute yang terbukti dan cek deadline **sebelum** mencoba
+lebih banyak.
 
-Stop once the requested scope works, the final checks pass and a fresh review finds only
-cosmetic changes left. Also stop on an explicit limit, cancellation, or a blocker after
-useful independent work is exhausted. If two passes fail, change the approach. If a
-different approach also fails, protect the best build and move to a different observed
-weakness. Avoid cycling among equally good versions.
+Berhenti begitu scope yang diminta jalan, cek akhir lolos, dan review segar cuma menemukan perubahan kosmetik
+tersisa. Berhenti juga kalau ada batas eksplisit, pembatalan, atau blocker setelah semua pekerjaan mandiri
+yang berguna habis. Kalau dua pass gagal, ganti pendekatan. Kalau pendekatan berbeda juga gagal, lindungi
+build terbaik dan pindah ke kelemahan teramati yang lain. Hindari bolak-balik di antara versi yang sama
+bagusnya.
 
-A skill cannot keep a terminated app alive or grant extra usage. If interrupted, make it
-possible to continue with "Resume Game Loop from [journal path]" without repeating intake.
+Skill nggak bisa menjaga app yang udah dimatikan tetap hidup atau memberi usage tambahan. Kalau terputus,
+bikin supaya bisa dilanjutkan dengan "Resume Game Loop from [journal path]" tanpa mengulang intake.

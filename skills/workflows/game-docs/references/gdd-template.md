@@ -1,8 +1,8 @@
-# GDD template
+# Template GDD
 
-Copy this into `GDD.md` in the docs folder. The GDD is the game as a whole on about one page: why it exists, what it feels like, and a map of its features. A feature's rules and numbers belong in its `design.md`; the GDD gives a one-line summary and a link.
+Salin ini ke `GDD.md` di folder docs. GDD adalah game secara utuh dalam sekitar satu halaman: kenapa ada, rasanya seperti apa, dan peta fiturnya. Aturan dan angka sebuah fitur tempatnya di `design.md` fitur itu; GDD ngasih ringkasan satu baris dan link.
 
-Keep the headings `Feature index`, `Decisions` and `Change log` as written: the header links point at them. Add `· [Architecture](ARCHITECTURE.md)` to the header only once that file exists. Leave out a summary row or optional section that doesn't apply yet, with no note. Text in *italics* is guidance; don't copy it.
+Pertahankan heading `Feature index`, `Decisions`, dan `Change log` persis seperti tertulis: link header menunjuk ke situ. Tambahkan `· [Architecture](ARCHITECTURE.md)` ke header cuma setelah file itu ada. Buang baris ringkasan atau section opsional yang belum relevan, tanpa catatan. Teks *miring* itu panduan; jangan disalin.
 
 ~~~markdown
 # <Title> — Game Design Document
@@ -62,12 +62,12 @@ Keep the headings `Feature index`, `Decisions` and `Change log` as written: the 
 **0.1 (<date>):** first draft.
 ~~~
 
-## Optional sections
+## Section opsional
 
-Add these to the GDD, after Milestones, when the game needs them:
+Tambahkan ini ke GDD, setelah Milestones, kalau game-nya butuh:
 
-- **Screens and flow:** `Boot → Title → Game ⇄ Pause → Results → Title`, with one line per screen linked to the feature that owns it.
-- **Direction:** the rules every feature follows, one short paragraph each, only for what is decided: tone and narrative, art (style, palette, readability of danger and safety), audio, game feel (what a hit, a reward and a failure feel like), accessibility and localization.
-- **Game-level acceptance:** only criteria that span features ("a first-time player finishes a run in under 60 s without reading text"; "60 fps on <device>").
+- **Layar dan alur:** `Boot → Title → Game ⇄ Pause → Results → Title`, dengan satu baris per layar yang di-link ke fitur pemiliknya.
+- **Arahan:** aturan yang diikuti semua fitur, masing-masing satu paragraf pendek, cuma untuk yang udah diputuskan: tone dan narasi, art (gaya, palet, keterbacaan bahaya dan aman), audio, game feel (rasanya kena hit, dapat hadiah, dan gagal), aksesibilitas dan lokalisasi.
+- **Acceptance level game:** cuma kriteria yang melintasi fitur ("pemain baru menyelesaikan satu run di bawah 60 s tanpa baca teks"; "60 fps di <device>").
 
-Change-log lines stay one line per version, with the detail in the linked docs: `**0.2 (<date>):** combo designed ([combo](features/combo/design.md)); D-003 logged.`
+Baris change log tetap satu baris per versi, detailnya di dokumen yang di-link: `**0.2 (<date>):** combo designed ([combo](features/combo/design.md)); D-003 logged.`

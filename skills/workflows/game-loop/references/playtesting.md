@@ -1,71 +1,70 @@
-# Play the game you made
+# Mainkan game yang kamu buat
 
-Select the route that fits the available tools. Use the actual project's commands, assets,
-controls and version. Never point tests at production saves, live purchases or real accounts.
+Pilih rute yang cocok dengan tool yang tersedia. Pakai command, aset, kontrol, dan versi proyek yang asli.
+Jangan pernah arahkan tes ke save production, pembelian sungguhan, atau akun asli.
 
-## Build a repeatable route
+## Bangun rute yang bisa diulang
 
-Capture a short trace with a seed or save fixture, device and input timing. Test both the
-real input path and deterministic game rules when possible. A simulation that directly
-calls `collect()` can test scoring but cannot show that the pickup is reachable.
+Rekam trace pendek dengan seed atau fixture save, device, dan timing input. Tes jalur input asli dan aturan
+game deterministik kalau memungkinkan. Simulasi yang langsung memanggil `collect()` bisa mengetes skor tapi
+nggak bisa menunjukkan pickup-nya bisa dijangkau.
 
-| Player experience | Probe | What to compare |
+| Pengalaman pemain | Probe | Yang dibandingkan |
 |---|---|---|
-| Platforming | Jump early, at the edge, a beat late and while landing. Hold through landing. | Position on the first accepted frame, accidental repeats, readable landing zone |
-| Puzzle or tactics | Solve a known board, make a wrong move, undo, then try another seed. | Legal choices, reversibility, reachable objective, no forced dead end without a reset |
-| Exploration or 3D | Approach from both sides, enter a corner, turn, pause and resume. | Camera occlusion, control handoff, signs readable before the fork |
-| Builder or simulator | Play a first purchase, spend down to zero and reload a local save. | Time without a choice, recovery without a purchase, no duplicate rewards |
-| Endless or arcade | Try passive play, a risky route and an ordinary run. Restart from a loss. | Whether the same tactic always wins, warning time, score reset and recovery |
-| Rhythm or action | Compare a recording of input, response frame and sound. Test muted. | Does feedback land on the event? Can a player act without hearing it? |
+| Platforming | Lompat kecepetan, di tepi, telat satu beat, dan saat mendarat. Tahan sampai mendarat. | Posisi di frame pertama yang diterima, pengulangan nggak sengaja, zona pendaratan yang terbaca |
+| Puzzle atau taktik | Selesaikan papan yang dikenal, ambil langkah salah, undo, lalu coba seed lain. | Pilihan legal, bisa dibalik, tujuan terjangkau, nggak ada jalan buntu paksa tanpa reset |
+| Eksplorasi atau 3D | Dekati dari dua sisi, masuk pojok, berbelok, pause dan resume. | Oklusi kamera, serah terima kontrol, petunjuk terbaca sebelum percabangan |
+| Builder atau simulator | Lakukan pembelian pertama, habiskan sampai nol, dan reload save lokal. | Waktu tanpa pilihan, pemulihan tanpa pembelian, nggak ada hadiah dobel |
+| Endless atau arcade | Coba main pasif, rute berisiko, dan run biasa. Restart setelah kalah. | Apakah taktik yang sama selalu menang, waktu peringatan, reset skor dan pemulihan |
+| Rhythm atau action | Bandingkan rekaman input, frame respons, dan suara. Tes dalam keadaan mute. | Apakah feedback jatuh pas di event-nya? Bisakah pemain bertindak tanpa mendengarnya? |
 
-For difficulty, isolate a spike. Repeat the same seeded section with early, ordinary and
-late input. Count actual attempts and the first failure location. Compare one change to that
-section, then test a route you withheld. A bot's success rate is evidence about that bot.
-Do not present it as a human playtest or a measured player preference.
+Untuk kesulitan, isolasi lonjakannya. Ulangi section dengan seed yang sama menggunakan input awal, normal,
+dan telat. Hitung percobaan sebenarnya dan lokasi kegagalan pertama. Bandingkan satu perubahan di section
+itu, lalu tes rute yang tadi kamu tahan. Tingkat sukses bot adalah bukti soal bot itu. Jangan sajikan
+sebagai playtest manusia atau preferensi pemain yang terukur.
 
-If there's an instruction, actually follow it at the moment it appears. Does the suggested
-move work when the next two targets are on the same side? Watch what happens when a player
-follows the first hint literally or tries to replay as soon as the button appears.
+Kalau ada instruksi, benar-benar ikuti saat instruksinya muncul. Apakah langkah yang disarankan berhasil
+kalau dua target berikutnya ada di sisi yang sama? Amati apa yang terjadi kalau pemain mengikuti petunjuk
+pertama secara harfiah atau mencoba replay begitu tombolnya muncul.
 
-### Try the awkward second round
+### Coba ronde kedua yang canggung
 
-Take the input that ended the previous round and try it too soon, a little late or held
-down. Can it skip the celebration, spend two moves or act on the next screen? Check where
-keyboard focus lands. Try to restart with the controls you were already using.
+Ambil input yang mengakhiri ronde sebelumnya dan coba terlalu cepat, agak telat, atau ditahan. Bisakah itu
+melewati selebrasi, menghabiskan dua langkah, atau bertindak di layar berikutnya? Cek di mana fokus keyboard
+mendarat. Coba restart dengan kontrol yang udah kamu pakai.
 
-For an update, keep a disposable copy of an older save. Open the new build against it,
-earn a worse result, close the game and reopen. Check the actual stored progress. An
-offline HTML game may get fresh storage at a new file path, even in the same browser.
-Test an upgrade at the same test path. Explain how to preserve the original save before
-replacing a file. Never experiment on the player's only copy.
+Untuk update, simpan salinan sekali pakai dari save lama. Buka build baru terhadapnya, dapatkan hasil yang
+lebih buruk, tutup game-nya, dan buka lagi. Cek progres yang benar-benar tersimpan. Game HTML offline bisa
+dapat storage baru di path file baru, bahkan di browser yang sama. Tes upgrade di path tes yang sama.
+Jelaskan cara menjaga save asli sebelum mengganti file. Jangan pernah bereksperimen di satu-satunya salinan
+milik pemain.
 
-## Choose a way to run
+## Pilih cara menjalankan
 
-| Project | Useful first check | Evidence beyond boot |
+| Proyek | Cek pertama yang berguna | Bukti lebih dari sekadar boot |
 |---|---|---|
-| Browser, Phaser, PixiJS, three.js | Browser driver against the local project server, or the `web-game-playtest` runner with `--file` for standalone HTML. | Drive keys, taps or a continuous drag. Match a score or state change to a screenshot. Try `--video` for a silent replay of a tricky transition. |
-| Godot | `godot --headless --path . --import` and the project's test runner. | Read stderr even on exit 0. Drive actions through physics ticks. Capture the real renderer for visuals. |
-| Unity | Run the project's PlayMode tests or use its connected editor. | Check frame count advances before sampling movement. Inspect fresh test XML and console errors. |
-| Unreal | Run the project's automation test filter with the matching Editor. | Verify a nonzero test count. Use a rendered Play In Editor or packaged run for camera and materials. |
-| Roblox | Use Studio Test or an existing Studio connection. | Exercise the client UI and inspect server state. Use Server & Clients for shared results. |
-| Ebitengine | `go test ./...` where graphics are available. The bundled starter supports `go run . -demo -shot run.png`. | Inspect the capture and test actual controls after scripted playback. |
-| Bevy | `cargo test` for deterministic schedules, then the project's run target. | Step app updates through state transitions, then inspect the rendered world. |
-| pygame, LÖVE, Defold | Project Python entry, `love .` or a matching Bob build and bundle. | Feed real inputs and require an end-of-run result. Dummy displays and headless bundles cannot prove visual quality. |
+| Browser, Phaser, PixiJS, three.js | Browser driver ke server proyek lokal, atau runner `web-game-playtest` dengan `--file` untuk HTML standalone. | Kirim tombol, tap, atau drag kontinu. Cocokkan perubahan skor atau state dengan screenshot. Coba `--video` buat replay tanpa suara dari transisi yang rumit. |
+| Godot | `godot --headless --path . --import` dan test runner proyek. | Baca stderr walaupun exit 0. Jalankan aksi lewat tick fisika. Capture renderer asli untuk visual. |
+| Unity | Jalankan tes PlayMode proyek atau pakai editor yang terhubung. | Cek jumlah frame maju sebelum mengambil sampel gerakan. Periksa XML tes yang baru dan error console. |
+| Unreal | Jalankan filter tes otomatis proyek dengan Editor yang cocok. | Pastikan jumlah tes bukan nol. Pakai Play In Editor yang ter-render atau run hasil package untuk kamera dan material. |
+| Roblox | Pakai Studio Test atau koneksi Studio yang udah ada. | Coba UI client dan periksa state server. Pakai Server & Clients untuk hasil bersama. |
+| Ebitengine | `go test ./...` kalau grafis tersedia. Starter bawaan mendukung `go run . -demo -shot run.png`. | Periksa capture dan tes kontrol asli setelah playback terscript. |
+| Bevy | `cargo test` untuk schedule deterministik, lalu run target proyek. | Jalankan update app melewati transisi state, lalu periksa world yang ter-render. |
+| pygame, LÖVE, Defold | Entry Python proyek, `love .`, atau build dan bundle Bob yang cocok. | Masukkan input asli dan wajibkan hasil akhir run. Display dummy dan bundle headless nggak bisa membuktikan kualitas visual. |
 
-Prefer existing scripts. When tools are missing, inspect project-local dependencies, use
-another permitted runtime or exercise isolated rules first. Keep test hooks local to test
-builds. A missing editor is a reason to qualify evidence, never to silently switch engines.
+Utamakan script yang udah ada. Kalau tool-nya nggak ada, periksa dependency lokal proyek, pakai runtime lain
+yang diizinkan, atau coba aturan secara terisolasi dulu. Jaga test hook tetap lokal di build tes. Editor yang
+nggak ada itu alasan buat memberi catatan pada bukti, jangan pernah buat diam-diam ganti engine.
 
-## Find the strongest next change
+## Cari perubahan berikutnya yang paling kuat
 
-Review the opening, a busy moment and the outcome. Hide the debug HUD. Watch for contrast,
-camera framing, competing sounds, visual feedback that arrives late and a missing route back
-to play. Inspect a short laptop screen and a phone turned sideways when relevant. A scaled
-canvas can fit perfectly while its labels become unreadable. Check the first move without
-scrolling or zooming. Probe a lost focus, held key, interrupted
-drag or second controller. Pick the most consequential observed issue for the next pass.
+Tinjau pembukaan, momen ramai, dan hasil akhir. Sembunyikan debug HUD. Amati kontras, framing kamera, suara
+yang saling berebut, feedback visual yang telat, dan jalur balik ke permainan yang hilang. Periksa layar
+laptop pendek dan HP yang dimiringkan kalau relevan. Canvas yang di-scale bisa pas sempurna tapi labelnya
+jadi nggak terbaca. Cek langkah pertama tanpa scroll atau zoom. Uji kehilangan fokus, tombol ditahan, drag
+yang terputus, atau controller kedua. Pilih masalah teramati yang paling berdampak untuk pass berikutnya.
 
-When audio or video tools exist, compare the same short event on adjacent builds. At 60 fps
-a three-frame delay is about 50 ms. Use the recording's timestamps for variable-rate video.
-Screen recordings include capture latency, so use game timestamps for precise measurements.
-Review game output only and avoid capturing unrelated apps, notifications or microphones.
+Kalau ada tool audio atau video, bandingkan event pendek yang sama di build yang berdekatan. Di 60 fps,
+delay tiga frame itu sekitar 50 ms. Pakai timestamp rekaman untuk video variable-rate. Rekaman layar memuat
+latensi capture, jadi pakai timestamp game untuk pengukuran presisi. Tinjau output game saja dan hindari
+merekam aplikasi lain, notifikasi, atau mikrofon.

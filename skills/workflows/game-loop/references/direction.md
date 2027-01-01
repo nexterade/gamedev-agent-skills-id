@@ -1,84 +1,82 @@
-# Choosing tools and art
+# Memilih tool dan art
 
-Start with the experience the user wants to have. These are options when the direction is
-open. Existing projects, named engines, target hardware and delivery requirements come first.
+Mulai dari pengalaman yang mau user rasakan. Ini opsi saat arahnya masih terbuka. Proyek yang udah ada,
+engine yang disebut, hardware target, dan syarat pengiriman didahulukan.
 
-## From a blank folder
+## Dari folder kosong
 
-| What matters | A reasonable starting point | First risk to test |
+| Yang penting | Titik awal yang masuk akal | Risiko pertama yang dites |
 |---|---|---|
-| Double-click one file, share a tiny game | Inline HTML, SVG or Canvas and Web Audio | Open offline, play without a server, unlock sound on first interaction |
-| Play on phones and laptops | Responsive web game. Phaser for a scene or physics-heavy 2D game, PixiJS for custom 2D rendering | Hit areas, touch vs scrolling, orientation and frame time on the smallest target |
-| A 3D link anyone can open | three.js with the project's bundler or local assets | Camera, controls, loading budget and support on target devices |
-| An editable 2D or 3D game project | An available engine such as Godot or Unity | Can you run the editor or headless tests, import assets and produce the requested build? |
-| A detailed cinematic 3D environment on PC | Unreal when the editor, hardware and delivery target fit. Consider an existing Unity or Godot pipeline too | Get a player through one lit, fully dressed area and measure it before expanding |
-| A game inside a specific platform, language or engine | The platform's own workflow, e.g. Roblox Studio or Ebitengine for Go | Prove the actual play and delivery path early |
+| Dobel-klik satu file, bagikan game mungil | HTML inline, SVG atau Canvas, dan Web Audio | Buka offline, main tanpa server, unlock suara di interaksi pertama |
+| Main di HP dan laptop | Web game responsif. Phaser untuk game 2D yang berat di scene atau fisika, PixiJS untuk rendering 2D custom | Area tap, sentuh vs scroll, orientasi, dan frame time di target terkecil |
+| Link 3D yang bisa dibuka siapa pun | three.js dengan bundler proyek atau aset lokal | Kamera, kontrol, jatah loading, dan dukungan di device target |
+| Proyek game 2D atau 3D yang bisa diedit | Engine yang tersedia seperti Godot atau Unity | Bisa jalankan editor atau tes headless, impor aset, dan hasilkan build yang diminta? |
+| Environment 3D sinematik yang detail di PC | Unreal kalau editor, hardware, dan target pengiriman cocok. Pertimbangkan juga pipeline Unity atau Godot yang udah ada | Bawa pemain melewati satu area yang udah terang dan lengkap, lalu ukur sebelum memperluas |
+| Game di dalam platform, bahasa, atau engine tertentu | Alur kerja milik platform itu, misalnya Roblox Studio atau Ebitengine untuk Go | Buktikan jalur main dan pengiriman yang nyata sejak awal |
 
-Pick the smallest set of tools that can realize the strongest idea. If the user asks for
-Unreal and the editor is missing, keep the Unreal project, test what is available and name
-the unverified editor steps. For a general request with no fixed engine, choose the option
-that gets the player to a working build. Avoid large downloads, new accounts and paid tools
-unless authorized.
+Pilih set tool sekecil mungkin yang bisa mewujudkan ide terkuat. Kalau user minta Unreal dan editornya
+nggak ada, tetap pertahankan proyek Unreal, tes yang tersedia, dan sebutkan langkah editor yang belum
+diverifikasi. Untuk permintaan umum tanpa engine tertentu, pilih opsi yang bikin pemain sampai ke build
+yang jalan. Hindari download besar, akun baru, dan tool berbayar kecuali diizinkan.
 
-If installed, `router` can disambiguate an existing project. Once you have a direction, use
-the matching engine skill for a specific problem or a discipline such as `game-feel`,
-`level-design` or `create-game-assets` for the current pass. Skip any that add no value.
-An engine-native editor bridge can often run and inspect play directly.
+Kalau terpasang, `router` bisa memperjelas proyek yang udah ada. Setelah punya arah, pakai skill engine
+yang cocok untuk masalah spesifik atau discipline seperti `game-feel`, `level-design`, atau
+`create-game-assets` untuk pass sekarang. Lewati yang nggak nambah nilai. Bridge editor bawaan engine
+sering bisa menjalankan dan memeriksa permainan langsung.
 
-## Plan a larger game
+## Merencanakan game yang lebih besar
 
-Test the part most likely to change your choice of engine, controls or art pipeline.
-For a downhill racer, try one hairpin at speed. Compare a clean line, a controlled
-slide and holding the throttle against the barrier. Record entry speed, exit speed
-and time to the next gate. If scraping the wall wins, check the collision response
-before dressing the track. A late recovery should still feel possible. Retest on a
-different corner, then check that the ghost and saved best time survive a restart.
+Tes bagian yang paling mungkin mengubah pilihan engine, kontrol, atau pipeline art-mu. Untuk game balap
+downhill, coba satu tikungan hairpin dalam kecepatan. Bandingkan racing line yang bersih, slide terkontrol,
+dan gas ditahan sambil nempel pembatas. Catat kecepatan masuk, kecepatan keluar, dan waktu ke gate
+berikutnya. Kalau menggesek tembok yang menang, cek respons collision-nya sebelum mendandani lintasan.
+Pemulihan yang telat harus tetap terasa mungkin. Tes ulang di tikungan lain, lalu cek ghost dan best time
+tersimpan selamat setelah restart.
 
-- **Find the right scale.** A phone game shared by link may need a short download,
-  simple materials and thumb controls. A desktop racer might justify a larger map,
-  controller support and tire sounds that track the loss of grip.
-  Preserve the user's chosen platform. Spend the available budget on what matters in play.
-- **Make the next area cheaper to build.** Where it helps, separate authored routes,
-  tuning and assets from the code that runs them. Try a second area with different
-  timing and sight lines. Let a real difference justify the abstraction.
-- **Keep the world coherent.** Reuse scale, material response, camera rules and sound
-  cues. Check the busiest view, a scene transition, a retry and a save loaded after
-  restart. Carry remaining content, asset sources and known performance risks into
-  the next milestone.
+- **Cari skala yang pas.** Game HP yang dibagikan lewat link mungkin butuh download kecil, material
+  sederhana, dan kontrol jempol. Game balap desktop bisa jadi layak punya map lebih besar, dukungan
+  controller, dan suara ban yang mengikuti hilangnya grip. Pertahankan platform pilihan user. Habiskan
+  budget yang ada untuk hal yang penting saat dimainkan.
+- **Bikin area berikutnya lebih murah dibangun.** Kalau membantu, pisahkan rute buatan tangan, tuning, dan
+  aset dari kode yang menjalankannya. Coba area kedua dengan timing dan garis pandang berbeda. Biarkan
+  perbedaan nyata yang membenarkan abstraksinya.
+- **Jaga dunianya koheren.** Pakai ulang skala, respons material, aturan kamera, dan isyarat suara. Cek
+  tampilan paling ramai, transisi scene, retry, dan save yang dimuat setelah restart. Bawa sisa konten,
+  sumber aset, dan risiko performa yang diketahui ke milestone berikutnya.
 
-## Understand what they mean
+## Pahami maksud mereka
 
-Listen for the change the player wants to feel or see. Use the game to resolve ambiguity,
-make a reversible choice and check it. Keep the technical translation in the work unless
-the user wants an explanation.
+Dengarkan perubahan apa yang mau pemain rasakan atau lihat. Pakai game-nya buat menuntaskan ambiguitas,
+ambil pilihan yang bisa dibalik, dan cek. Simpan terjemahan teknisnya di pekerjaan, kecuali user mau
+penjelasan.
 
-| Their words | A useful experiment |
+| Kata mereka | Eksperimen yang berguna |
 |---|---|
-| “The room should pick up the red of that carpet” | Try indirect light or baked color bounce. Global illumination describes that light transport. Compare a neutral wall in shadow at fixed exposure. |
-| “Ray-traced look” | Look for what matters in the reference, such as wet reflections, soft contact shadows or bounced light. Choose an affordable method. For an explicit hardware ray tracing requirement, verify active support or state the gap. |
-| “The coins need to sparkle” | Test a glint while idle and a burst on collection separately. If the issue is *unwanted* sparkle during a pan, investigate aliasing instead. |
-| “It feels floaty” | Watch takeoff, time at the apex, falling and landing. Compare a faster descent against a clearer landing sound and pose. |
-| “My taps feel late” | Check input, state change and displayed response separately. Look for a delayed animation, missing input buffer or a frame stall. |
-| “It feels empty” | Follow the first route. Try a moving landmark, an audible change or a decision where the player currently waits. |
-| “Make it relaxing” | Try less time pressure, reversible mistakes and sounds that fade gently. Check whether a new player can explore without a costly failure. |
+| “Ruangannya harus ketularan merah karpet itu” | Coba cahaya tidak langsung atau color bounce yang di-bake. Global illumination menggambarkan perpindahan cahaya itu. Bandingkan dinding netral di area bayangan pada exposure tetap. |
+| “Tampilan ray-traced” | Cari apa yang penting di referensinya, misalnya pantulan basah, bayangan kontak lembut, atau cahaya pantul. Pilih metode yang terjangkau. Untuk syarat hardware ray tracing yang eksplisit, verifikasi dukungan aktifnya atau sebutkan kekurangannya. |
+| “Koinnya perlu berkilau” | Tes kilatan saat diam dan ledakan saat diambil secara terpisah. Kalau masalahnya justru kilau yang *nggak diinginkan* saat kamera bergeser, periksa aliasing. |
+| “Rasanya melayang” | Amati lepas landas, waktu di puncak, jatuh, dan mendarat. Bandingkan jatuh yang lebih cepat dengan suara dan pose pendaratan yang lebih jelas. |
+| “Tap-ku kerasa telat” | Cek input, perubahan state, dan respons yang tampil secara terpisah. Cari animasi yang tertunda, input buffer yang nggak ada, atau frame yang macet. |
+| “Rasanya kosong” | Ikuti rute pertama. Coba landmark bergerak, perubahan yang terdengar, atau keputusan di titik pemain sekarang cuma menunggu. |
+| “Bikin santai” | Coba kurangi tekanan waktu, kesalahan yang bisa dibatalkan, dan suara yang memudar lembut. Cek apakah pemain baru bisa menjelajah tanpa gagal yang mahal. |
 
-## Translate a look into a game
+## Terjemahkan sebuah tampilan jadi game
 
-- **“Ultra-realistic.”** Pick a moment the camera gets close to. Establish believable scale,
-  lighting, materials, movement and contact with the ground. Check a shadow or reflection in
-  motion. Test detail against input latency at the requested resolution. If the target is
-  4K, check actual output dimensions and the internal render scale.
-- **“Indie” or “cozy.”** Look for a distinctive shape, motion or sound that belongs to this
-  particular world. Make the important state changes clear with the sound off, too.
-- **“Surprise me.”** Try a few very different ideas in your head. Pick one with an unusual
-  player decision or payoff you can actually deliver. A single compelling interaction is
-  a good reason to cut two ordinary features.
+- **“Ultra-realistis.”** Pilih momen saat kamera mendekat. Bangun skala, pencahayaan, material, gerakan, dan
+  kontak dengan tanah yang meyakinkan. Cek bayangan atau pantulan saat bergerak. Uji detail terhadap latensi
+  input di resolusi yang diminta. Kalau targetnya 4K, cek dimensi output sebenarnya dan internal render
+  scale.
+- **“Indie” atau “cozy.”** Cari bentuk, gerakan, atau suara khas milik dunia ini. Bikin perubahan state
+  penting tetap jelas walau suara dimatikan.
+- **“Kejutkan aku.”** Coba beberapa ide yang sangat berbeda di kepala. Pilih satu dengan keputusan pemain
+  atau payoff yang nggak biasa dan benar-benar bisa kamu wujudkan. Satu interaksi yang memikat itu alasan
+  bagus buat memotong dua fitur biasa.
 
-Use the project's art first. Choose a suitable medium, from hand-authored shapes and
-procedural animation to original generated imagery, licensed packs or DCC-made models.
-Compare a representative piece in a real gameplay frame before expanding the set. Preserve
-sources, licenses and credits for incorporated assets. A tiny self-contained game can
-document original code-drawn art and synthesized sound in source comments.
+Pakai art proyek dulu. Pilih medium yang cocok, dari bentuk buatan tangan dan animasi prosedural sampai
+imagery hasil generate yang orisinal, pack berlisensi, atau model buatan DCC. Bandingkan satu sampel yang
+representatif di frame gameplay asli sebelum memperbanyak. Simpan sumber, lisensi, dan kredit untuk aset
+yang dipakai. Game mungil self-contained bisa mendokumentasikan art yang digambar lewat kode dan suara
+sintesis di komentar source.
 
-Judge at normal play size. Can the player spot the next opportunity while everything is
-moving? If a dramatic effect hides the next action, solve that before adding more detail.
+Nilai di ukuran main normal. Bisakah pemain melihat peluang berikutnya saat semuanya bergerak? Kalau efek
+dramatis menutupi aksi berikutnya, selesaikan itu sebelum menambah detail.

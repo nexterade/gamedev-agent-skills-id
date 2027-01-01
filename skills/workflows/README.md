@@ -1,10 +1,10 @@
 # Workflow skills
 
-Cross-engine Agent Skills for [Game Loop](game-loop/SKILL.md), game jams, fast prototyping, Steam releases,
-itch.io releases, and game design documentation. Art and asset production lives in the discipline
+Agent Skills lintas engine untuk [Game Loop](game-loop/SKILL.md), game jam, prototyping cepat, rilis Steam,
+rilis itch.io, dan dokumentasi game design. Produksi art dan aset ada di discipline
 [`create-game-assets`](../disciplines/create-game-assets/SKILL.md).
 
-Each subdirectory is one skill: a folder containing a `SKILL.md` (and optional
-`references/`). Folder name must equal the skill's `name` frontmatter field.
+Tiap subdirektori adalah satu skill: folder berisi `SKILL.md` (dan `references/` kalau perlu). Nama folder
+harus sama dengan field `name` di frontmatter skill.
 
-See [`docs/SKILL-FORMAT.md`](../../docs/SKILL-FORMAT.md) for the authoring standard.
+Lihat [`docs/SKILL-FORMAT.md`](../../docs/SKILL-FORMAT.md) untuk standar penulisannya.

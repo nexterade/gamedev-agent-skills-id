@@ -65,7 +65,7 @@ lahir dari premis itu. Masukin momen itu ke permainan sejak awal.
 Buat game yang ambisius, bikin satu potongan yang mewakili kualitas yang dituju. Sertakan kamera,
 lingkungan, suara, dan kontrol yang bikin momennya hidup. Cek di hardware target kalau ada. Bawa
 pelajarannya ke bagian game yang lain, sambil tetap ngelacak seluruh brief lintas milestone. Lihat
-[milih tool dan art](references/direction.md#plan-a-larger-game).
+[milih tool dan art](references/direction.md#merencanakan-game-yang-lebih-besar).
 
 - **Main kayak pemula.** Coba kontrol aslinya. Cari momen ragu pertama, petunjuk yang nyesatin, atau
   trik gampang yang selalu menang. Bandingin strategi yang dipikirin sama yang bisa dilakuin sambil

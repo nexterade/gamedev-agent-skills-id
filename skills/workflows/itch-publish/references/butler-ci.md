@@ -1,39 +1,39 @@
-# butler: CI/CD, full flag reference, and the update-check API
+# butler: CI/CD, referensi flag lengkap, dan API cek update
 
-Depth for `itch-publish`. Read this for automated uploads, the complete `butler push` flag
-set, and notifying players of updates. Verify against the primary docs:
+Pendalaman untuk `itch-publish`. Baca ini untuk upload otomatis, set flag `butler push` yang lengkap, dan
+memberi tahu pemain soal update. Verifikasi dengan dokumentasi utama:
 [the butler manual](https://itch.io/docs/butler) (installing, login, pushing).
-Last verified 2026-11-11 against butler v15.32.0 (the latest release).
+Terakhir diverifikasi 2026-11-11 terhadap butler v15.32.0 (rilis terbaru).
 
 Contents:
-1. Authentication for CI (`BUTLER_API_KEY`)
-2. Installing a reviewed butler release in CI
-3. GitHub Actions example
-4. `butler push` flag reference
-5. Notify players of updates
+1. Autentikasi untuk CI (`BUTLER_API_KEY`)
+2. Memasang rilis butler yang udah direview di CI
+3. Contoh GitHub Actions
+4. Referensi flag `butler push`
+5. Beri tahu pemain soal update
 
-## 1. Authentication for CI (`BUTLER_API_KEY`)
+## 1. Autentikasi untuk CI (`BUTLER_API_KEY`)
 
-Interactive `butler login` opens a browser — useless in CI. Instead, set the
-**`BUTLER_API_KEY`** environment variable and butler uses it automatically.
+`butler login` interaktif membuka browser — nggak berguna di CI. Sebagai gantinya, set environment variable
+**`BUTLER_API_KEY`** dan butler memakainya otomatis.
 
-Where to get the key:
-- Run `butler login` once locally, then read it from the creds file:
+Cara dapat key-nya:
+- Jalankan `butler login` sekali di lokal, lalu baca dari file creds:
   - Linux: `~/.config/itch/butler_creds`
   - macOS: `~/Library/Application Support/itch/butler_creds`
   - Windows: `%USERPROFILE%\.config\itch\butler_creds`
-- Or generate one on your itch.io **API keys** page (`itch.io/user/settings/api-keys`) — the
-  relevant key has its source set to `wharf`.
+- Atau generate di halaman **API keys** itch.io-mu (`itch.io/user/settings/api-keys`) — key yang relevan
+  punya source `wharf`.
 
-Store it as a CI secret. **Never** print it; a key leaked into a public build log is
-compromised — revoke it immediately on the API keys page.
+Simpan sebagai secret CI. **Jangan pernah** mencetaknya; key yang bocor ke log build publik sudah
+terkompromi — revoke segera di halaman API keys.
 
-## 2. Installing a reviewed butler release in CI
+## 2. Memasang rilis butler yang udah direview di CI
 
-Pin the official release and its expected SHA-256 together. This Linux amd64 example
-uses the asset from [butler v15.32.0](https://github.com/itchio/butler/releases/tag/v15.32.0).
-Review both constants when updating it; do not fetch a replacement checksum from a
-mutable endpoint in the same install step and treat that as independent verification.
+Pin rilis resmi bareng SHA-256 yang diharapkan. Contoh Linux amd64 ini pakai asset dari
+[butler v15.32.0](https://github.com/itchio/butler/releases/tag/v15.32.0). Review kedua konstanta saat
+meng-update; jangan ambil checksum pengganti dari endpoint yang bisa berubah di langkah install yang sama
+lalu menganggapnya verifikasi independen.
 
 ```bash
 set -euo pipefail
@@ -46,12 +46,12 @@ chmod +x butler
 ./butler -V        # prints version; confirms it runs
 ```
 
-For another OS/architecture, select its asset and digest from the same official release.
-Broth's permanent channel URLs are useful for discovery, but `LATEST` changes over time
-and is not a reproducible CI pin. Keep installation and build steps free of publishing
-credentials; the uploader itself still needs to be trusted even when the key is step-scoped.
+Untuk OS/arsitektur lain, pilih asset dan digest-nya dari rilis resmi yang sama. URL channel permanen Broth
+berguna buat discovery, tapi `LATEST` berubah dari waktu ke waktu dan bukan pin CI yang reproducible. Jaga
+langkah install dan build tetap bebas dari kredensial publishing; uploader-nya sendiri tetap harus bisa
+dipercaya sekalipun key-nya dibatasi per step.
 
-## 3. GitHub Actions example
+## 3. Contoh GitHub Actions
 
 ```yaml
 name: Publish to itch.io
@@ -82,51 +82,51 @@ jobs:
           ./butler push ./build/linux   leafy/my-game:linux   --userversion "$VERSION"
 ```
 
-For GitLab CI, scope a protected, masked `BUTLER_API_KEY` to the publishing job and keep
-ordinary build jobs without it. Use the same pinned install and verification sequence.
+Untuk GitLab CI, batasi `BUTLER_API_KEY` yang protected dan masked ke job publishing dan jangan kasih ke job
+build biasa. Pakai urutan install ter-pin dan verifikasi yang sama.
 
-## 4. `butler push` flag reference (checked against butler v15.32.0)
+## 4. Referensi flag `butler push` (dicek terhadap butler v15.32.0)
 
-| Flag | Purpose |
+| Flag | Fungsi |
 |---|---|
-| `--userversion <v>` | Set an explicit version string instead of itch's auto-incrementing integer. |
-| `--userversion-file <f>` | Read the version string from a file (single line, UTF-8, no BOM). |
-| `--if-changed` | Skip the push if it would be an empty patch (contents identical to the latest build). |
-| `--hidden` | Mark the upload hidden — **only** when the push creates a *new* channel; errors on an existing one. |
-| `--ignore '<glob>'` | Exclude matching files; repeatable (`--ignore '*.pdb' --ignore '*.dSYM'`). Two dashes. |
-| `--dry-run` | List every file that would be pushed (+ a summary); uploads nothing and needs no login. |
-| `--no-auto-unzip` | Push a folder holding a single `.zip` as that one opaque file. By default (`--auto-unzip`) butler pushes the zip's contents instead. |
-| `--dereference` | Follow symlinks and upload copies of their targets (larger builds; use with care). |
-| `--fix-permissions` | On by default: detects Mac and Linux executables and sets their executable bit. `--no-fix-permissions` turns it off. |
-| `--auto-wrap` | On by default: when the source path is a macOS `.app` bundle, keeps the bundle as the top-level folder of the build. |
-| `-i, --identity <file>` | Read/save credentials from another file, to use several itch.io accounts on one machine. |
+| `--userversion <v>` | Set string versi eksplisit, bukan integer auto-increment bawaan itch. |
+| `--userversion-file <f>` | Baca string versi dari file (satu baris, UTF-8, tanpa BOM). |
+| `--if-changed` | Lewati push kalau hasilnya patch kosong (isi identik dengan build terakhir). |
+| `--hidden` | Tandai upload hidden — **cuma** saat push membuat channel *baru*; error di channel yang udah ada. |
+| `--ignore '<glob>'` | Kecualikan file yang cocok; bisa diulang (`--ignore '*.pdb' --ignore '*.dSYM'`). Dua tanda hubung. |
+| `--dry-run` | Daftar semua file yang bakal di-push (+ ringkasan); nggak upload apa pun dan nggak butuh login. |
+| `--no-auto-unzip` | Push folder berisi satu `.zip` sebagai satu file utuh. Secara default (`--auto-unzip`) butler mem-push isi zip-nya. |
+| `--dereference` | Ikuti symlink dan upload salinan targetnya (build lebih besar; hati-hati). |
+| `--fix-permissions` | Aktif secara default: mendeteksi executable Mac dan Linux dan men-set bit executable-nya. `--no-fix-permissions` mematikannya. |
+| `--auto-wrap` | Aktif secara default: kalau source path-nya bundle `.app` macOS, bundle dipertahankan sebagai folder teratas build. |
+| `-i, --identity <file>` | Baca/simpan kredensial dari file lain, buat pakai beberapa akun itch.io di satu mesin. |
 
-The target may also be given as a numeric game ID or a game page URL
+Target juga bisa dikasih sebagai game ID numerik atau URL halaman game
 (`butler push ./build https://leafy.itch.io/my-game:windows`).
 
-Related commands:
+Command terkait:
 
-| Command | Purpose |
+| Command | Fungsi |
 |---|---|
-| `butler login` / `butler logout` | Authorize / clear local credentials (browser flow). |
-| `butler version` | Print butler's version (confirms install + PATH). |
-| `butler which` | Print the full path to the running butler binary. |
-| `butler status <user>/<game>` | List channels and their latest builds/versions. |
-| `butler push-preview <dir> <user>/<game>:<ch>` | Show `NEW/MODIFIED/DELETED/SAME` vs the last build; add `--changes-only` to hide unchanged. Needs login; uploads nothing. |
-| `butler validate <dir>` | Check a build folder and its `.itch.toml` manifest, if any. Offline. |
-| `butler upgrade` | Update butler itself to the latest version. |
+| `butler login` / `butler logout` | Otorisasi / hapus kredensial lokal (alur browser). |
+| `butler version` | Cetak versi butler (memastikan install + PATH). |
+| `butler which` | Cetak path lengkap binary butler yang jalan. |
+| `butler status <user>/<game>` | Daftar channel dan build/versi terakhirnya. |
+| `butler push-preview <dir> <user>/<game>:<ch>` | Tampilkan `NEW/MODIFIED/DELETED/SAME` vs build terakhir; tambah `--changes-only` buat sembunyikan yang nggak berubah. Butuh login; nggak upload apa pun. |
+| `butler validate <dir>` | Cek folder build dan manifest `.itch.toml`-nya, kalau ada. Offline. |
+| `butler upgrade` | Update butler ke versi terbaru. |
 
-Notes:
-- Processing: after a push the build is immediately live via a fast "default" patch; itch.io
-  then regenerates an optimized (smaller) patch in the background — around 30 minutes for a
-  large game, with its status in the channel's build list. Players are never blocked on it.
-- Working from a remote/SSH host: `butler login` prints a URL; open it locally, copy the
-  redirected (non-loading) page's address, and paste it back into the terminal.
+Catatan:
+- Pemrosesan: setelah push, build langsung live lewat patch "default" yang cepat; itch.io lalu membuat ulang
+  patch yang dioptimasi (lebih kecil) di background — sekitar 30 menit untuk game besar, statusnya ada di
+  daftar build channel. Pemain nggak pernah terblokir karenanya.
+- Kerja dari host remote/SSH: `butler login` mencetak URL; buka di lokal, salin alamat halaman hasil redirect
+  (yang nggak ke-load), lalu tempel balik ke terminal.
 
-## 5. Notify players of updates (no auth required)
+## 5. Beri tahu pemain soal update (tanpa auth)
 
-Players who download directly (not via the itch app) don't auto-update. Query the latest
-user-version for a channel and prompt them in-game:
+Pemain yang download langsung (bukan lewat app itch) nggak auto-update. Query user-version terbaru untuk
+sebuah channel dan beri tahu mereka di dalam game:
 
 ```text
 GET https://api.itch.io/wharf/latest?target=<user>/<game>&channel_name=<channel>
@@ -136,6 +136,5 @@ GET https://api.itch.io/wharf/latest?game_id=<id>&channel_name=<channel>
 Response: { "latest": "1.2.0" }   // omitted if the latest build has no user-version
 ```
 
-Compare `latest` to your build's version (push with `--userversion`) and surface an
-"update available" message. Private games return an "invalid game" error to avoid leaking
-unreleased titles.
+Bandingkan `latest` dengan versi build-mu (push dengan `--userversion`) dan tampilkan pesan "update
+available". Game privat mengembalikan error "invalid game" supaya judul yang belum rilis nggak bocor.
