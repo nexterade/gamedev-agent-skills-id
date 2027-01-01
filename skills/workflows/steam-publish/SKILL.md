@@ -7,90 +7,89 @@ description: >
   Steam". Not for itch.io (`itch-publish`) or Steamworks SDK calls in game code.
 ---
 
-# Steam Publish (Steamworks + SteamPipe)
+# Publish ke Steam (Steamworks + SteamPipe)
 
-Take a finished build to a live Steam store page. Two tracks run in parallel and both must be
-approved before release: the **store page** (presence) and the **build** (SteamPipe upload plus
-the Game Build checklist). The agent writes and checks the build scripts and drives steamcmd;
-the partner-site steps are the user's, so ask for them and for the IDs they produce. Deep
-build-script, CI and troubleshooting detail lives in `references/steampipe-build-scripts.md`.
-Fees, waiting periods and review times are in Version notes at the end.
+Bawa build yang udah jadi sampai ke halaman store Steam yang live. Ada dua jalur paralel dan
+dua-duanya harus di-approve sebelum rilis: **halaman store** (presence) dan **build** (upload SteamPipe
+plus checklist Game Build). Agent nulis dan ngecek build script serta jalanin steamcmd; langkah di
+situs partner itu bagian user, jadi minta dia ngerjain dan ngasih ID yang dihasilkan. Detail build
+script, CI, dan troubleshooting ada di `references/steampipe-build-scripts.md`. Biaya, masa tunggu,
+dan lama review ada di Version notes paling bawah.
 
-## When to use
+## Kapan dipakai
 
-- Setting up a Steam app, configuring depots and packages, writing `app_build_*.vdf` /
-  `depot_build_*.vdf`, uploading with steamcmd, managing beta branches, getting through store
-  and build review, and releasing or updating a Steam title.
-- Project signals: `steam_appid.txt`, a Steamworks SDK `tools/ContentBuilder/` folder,
-  `*.vdf` build scripts, steamcmd in CI.
+- Nyiapin app Steam, ngatur depot dan package, nulis `app_build_*.vdf` / `depot_build_*.vdf`, upload
+  pakai steamcmd, ngelola beta branch, lolos review store dan build, serta rilis atau update game.
+- Sinyal di proyek: `steam_appid.txt`, folder `tools/ContentBuilder/` dari Steamworks SDK, build script
+  `*.vdf`, steamcmd di CI.
 
-**Not for:** itch.io (use `itch-publish`); pricing strategy, tax or legal advice (point the
-user at the Steamworks docs and their own advisers).
+**Bukan buat:** itch.io (pakai `itch-publish`); strategi harga, pajak, atau nasihat hukum (arahin user
+ke docs Steamworks dan penasihatnya sendiri).
 
-**Steamworks SDK integration is out of scope.** For `SteamAPI_Init`, achievements, stats,
-Steam Input, overlay, Cloud, lobbies or networking in game code, read Valve's
-[Steamworks API overview](https://partner.steamgames.com/doc/sdk/api) and use the engine's
-binding: [GodotSteam](https://godotsteam.com/) for Godot,
-[Steamworks.NET](https://steamworks.github.io/) or Facepunch.Steamworks for Unity and C#, or
-Unreal's Online Subsystem Steam plugin. This skill only uses the SDK's `tools/ContentBuilder`.
+**Integrasi Steamworks SDK di luar cakupan.** Buat `SteamAPI_Init`, achievement, stats, Steam Input,
+overlay, Cloud, lobby, atau networking di kode game, baca
+[Steamworks API overview](https://partner.steamgames.com/doc/sdk/api) dari Valve dan pakai binding
+engine-nya: [GodotSteam](https://godotsteam.com/) buat Godot,
+[Steamworks.NET](https://steamworks.github.io/) atau Facepunch.Steamworks buat Unity dan C#, atau
+plugin Online Subsystem Steam di Unreal. Skill ini cuma pakai `tools/ContentBuilder` dari SDK.
 
-## One-time setup (the user does these)
+## Setup sekali aja (dikerjain user)
 
-1. **Partner account and Steam Direct fee.** Ask the user to finish onboarding (legal identity,
-   bank, tax) and pay the per-app fee, then report the **App ID**. Tax verification and, for a
-   first few titles, a waiting period between paying and releasing both run in calendar time,
-   so the fee should be paid well before the launch date (numbers in Version notes).
-2. **A dedicated build account.** Ask the user to create a separate Steam account in the
-   partner group with only **Edit App Metadata** and **Publish App Changes To Steam**. Posting
-   Coming Soon and releasing also need **Manage pricing and discounts**, which the build account
-   can do without. After release, setting a build live on `default` sends a confirmation to the
-   account's Steam Mobile Authenticator or phone, so the account that does it needs one.
-3. **Steamworks SDK** on the upload machine. Only `tools/ContentBuilder/` is used: `builder*/`
-   holds steamcmd per OS, `content/` the files players get, `scripts/` the `.vdf` files,
-   `output/` logs and the chunk cache.
+1. **Akun partner dan biaya Steam Direct.** Minta user selesaiin onboarding (identitas legal, bank,
+   pajak) dan bayar biaya per app, lalu kasih **App ID**. Verifikasi pajak dan, buat beberapa game
+   pertama, masa tunggu antara bayar dan rilis jalan dalam hari kalender, jadi bayarnya jauh sebelum
+   tanggal launch (angkanya di Version notes).
+2. **Akun khusus build.** Minta user bikin akun Steam terpisah di grup partner dengan izin **Edit App
+   Metadata** dan **Publish App Changes To Steam** aja. Pasang Coming Soon dan rilis juga butuh
+   **Manage pricing and discounts**, yang nggak diperlukan akun build. Setelah rilis, nge-set build
+   live di `default` ngirim konfirmasi ke Steam Mobile Authenticator atau HP akun itu, jadi akun yang
+   ngelakuin harus punya.
+3. **Steamworks SDK** di mesin upload. Yang dipakai cuma `tools/ContentBuilder/`: `builder*/` isinya
+   steamcmd per OS, `content/` file yang didapat player, `scripts/` file `.vdf`, `output/` log dan
+   cache chunk.
 
-Never commit the account password or steamcmd's `config.vdf` login token. The reference has
-the supported CI token workflow.
+Jangan pernah commit password akun atau token login `config.vdf` steamcmd. Referensi punya alur token
+CI yang didukung.
 
-## Workflow
+## Alur kerja
 
-1. **Configure the app in App Admin.** Ask the user to do this and report the depot IDs:
-   - *Installation*: one launch option per OS. A sub-folder exe goes in the Executable field
-     with no leading slash or dot. On macOS point at `Game.app`, not the binary inside it
-     (see Gotchas).
-   - *Depots*: one depot per bucket of files ("Base Content", "Windows Content"). Leave *[All
-     languages]* / *[All OSes]* unless the depot really is OS- or language-specific.
-   - *Associated Packages & DLC*: add every depot to the **Developer Comp** package and to the
-     store package, or nobody (including the developer) owns the content.
-   - **Publish** the configuration. Unpublished config is the most common upload failure.
-2. **Store page track.** Ask the user to fill assets, description, tags, trailer and system
-   requirements, then complete the **Content Survey** (general content, mature content,
-   generative AI) before submitting. Then **Mark as ready for review**. Approval does not
-   publish the page: someone must click **Post as Coming Soon**, and the minimum Coming Soon
-   period only runs while the page is public.
-3. **Write the build scripts.** One depot: the minimal `app_build` below. Several depots or
-   platforms: one `depot_build_<DepotID>.vdf` per depot (reference, section 1).
-4. **Check the scripts** with `scripts/check_steam_build.py` and fix every ERROR. Then do a
-   first run with `"Preview" "1"`, which writes logs and a manifest and uploads nothing.
-5. **Upload.** Remove `Preview`, run steamcmd with the build account (Pattern 3). It chunks
-   files at about 1 MB, uploads only new chunks and registers a global **BuildID**.
-6. **Set the build live on a beta branch first.** Either `"SetLive" "<beta>"` in the script or,
-   on `https://partner.steamgames.com/apps/builds/<AppID>`, **Preview Change** then **Set Build
-   Live Now**. Ask the user to install that branch and report that it launches on every OS the
-   store page lists. Then promote it to `default` by hand: `default` cannot be set from a script.
-7. **Build review.** Store presence must be submitted first. Valve reviews the build that is
-   live on `default`: near-final, launching on every listed OS, with every feature the store
-   page claims. Ask the user to complete the Game Build checklist and **Mark as ready for
-   review**. One item needs someone to launch the game with Steam's **Play** button and play
-   for at least five minutes, within the past 7 days or since the last build if that is older.
-   Review happens once; later updates are not re-reviewed.
-8. **Release.** Titles never release themselves. When both tracks are approved and Coming Soon
-   has run its time, the user clicks **Release App**, **Publish Now**, then **Release Now**.
-9. **Updates later:** upload, set live on a beta, test, promote to `default`.
+1. **Konfigurasi app di App Admin.** Minta user ngerjain dan laporin ID depot:
+   - *Installation*: satu launch option per OS. Exe di subfolder ditulis di field Executable tanpa
+     slash atau titik di depan. Di macOS, arahin ke `Game.app`, bukan binary di dalamnya (lihat
+     Gotchas).
+   - *Depots*: satu depot per kelompok file ("Base Content", "Windows Content"). Biarin *[All
+     languages]* / *[All OSes]* kecuali depot-nya memang khusus OS atau bahasa.
+   - *Associated Packages & DLC*: masukin semua depot ke package **Developer Comp** dan package store,
+     kalau nggak, nggak ada yang punya kontennya (termasuk developer).
+   - **Publish** konfigurasinya. Konfigurasi yang belum di-publish itu penyebab upload gagal paling
+     umum.
+2. **Jalur halaman store.** Minta user isi aset, deskripsi, tag, trailer, dan system requirements,
+   lalu lengkapi **Content Survey** (konten umum, konten dewasa, AI generatif) sebelum submit. Terus
+   **Mark as ready for review**. Approval nggak otomatis nerbitin halaman: harus ada yang klik **Post
+   as Coming Soon**, dan masa minimum Coming Soon cuma jalan selama halamannya publik.
+3. **Tulis build script.** Satu depot: `app_build` minimal di bawah. Banyak depot atau platform: satu
+   `depot_build_<DepotID>.vdf` per depot (referensi, bagian 1).
+4. **Cek script** pakai `scripts/check_steam_build.py` dan benerin semua ERROR. Habis itu run pertama
+   pakai `"Preview" "1"`, yang cuma nulis log dan manifest tanpa upload.
+5. **Upload.** Hapus `Preview`, jalanin steamcmd pakai akun build (Pattern 3). File dipotong sekitar
+   1 MB, cuma chunk baru yang di-upload, dan dapat **BuildID** global.
+6. **Set build live di beta branch dulu.** Bisa lewat `"SetLive" "<beta>"` di script, atau di
+   `https://partner.steamgames.com/apps/builds/<AppID>`, **Preview Change** lalu **Set Build Live
+   Now**. Minta user install branch itu dan laporin game-nya jalan di semua OS yang ditulis di halaman
+   store. Baru promosiin ke `default` secara manual: `default` nggak bisa di-set dari script.
+7. **Review build.** Store presence harus di-submit duluan. Valve nge-review build yang live di
+   `default`: hampir final, jalan di semua OS yang terdaftar, dengan semua fitur yang diklaim di
+   halaman store. Minta user lengkapi checklist Game Build dan **Mark as ready for review**. Ada satu
+   item yang butuh seseorang jalanin game lewat tombol **Play** Steam dan main minimal lima menit,
+   dalam 7 hari terakhir atau sejak build terakhir kalau itu lebih lama. Review cuma sekali; update
+   berikutnya nggak di-review ulang.
+8. **Rilis.** Game nggak pernah rilis sendiri. Kalau dua jalur udah di-approve dan masa Coming Soon
+   udah lewat, user klik **Release App**, **Publish Now**, lalu **Release Now**.
+9. **Update berikutnya:** upload, set live di beta, tes, promosiin ke `default`.
 
 ## Patterns
 
-### 1. Minimal app build script: `app_build_1000.vdf` in ContentBuilder's scripts folder
+### 1. App build script minimal: `app_build_1000.vdf` di folder scripts ContentBuilder
 
 ```text
 // AppID 1000 with one depot (1001): upload everything under ../content recursively.
@@ -118,10 +117,10 @@ the supported CI token workflow.
 }
 ```
 
-Two optional top-level keys: `"Preview" "1"` (dry run: logs and manifest only) and
-`"SetLive" "beta-qa"` (set live on that beta branch after a successful build; never `default`).
+Dua key opsional di level atas: `"Preview" "1"` (dry run: log dan manifest aja) dan
+`"SetLive" "beta-qa"` (set live di beta branch itu setelah build sukses; jangan pernah `default`).
 
-### 2. Check the build scripts (read-only, no login)
+### 2. Cek build script (read-only, tanpa login)
 
 ```bash
 # Paths are relative to this skill directory. Python 3.10+, standard library only.
@@ -137,17 +136,16 @@ Depots:
 Summary: 1 errors, 0 warnings in 3 files checked
 ```
 
-Exit 0 = no errors, 1 = errors (or warnings with `--strict`), 2 = file missing or not an
-AppBuild script. It resolves `ContentRoot` and `LocalPath` the way SteamPipe documents and
-reports, per depot, the files and bytes that would upload. Errors: unparseable VDF, bad or
-missing AppID/DepotID, no or duplicate depots, missing depot script, ContentRoot or
-InstallScript, a LocalPath that matches nothing or names a bare folder, a depot with zero
-files. Warnings: `SetLive` without `Preview` (louder for `default`), missing `Desc`, `Local`
-builds, BuildOutput inside ContentRoot, misspelled keys. Read the per-depot count and size: a
-depot far smaller than the build folder usually means a wrong mapping. It never logs in or
-uploads; `--help` lists every check.
+Exit 0 = nggak ada error, 1 = ada error (atau warning pakai `--strict`), 2 = file nggak ada atau bukan
+script AppBuild. Checker ini nerjemahin `ContentRoot` dan `LocalPath` sesuai dokumentasi SteamPipe dan
+laporin, per depot, file dan byte yang bakal di-upload. Error: VDF nggak bisa di-parse, AppID/DepotID
+salah atau hilang, depot nggak ada atau dobel, script depot, ContentRoot, atau InstallScript hilang,
+LocalPath yang nggak cocok apa pun atau nunjuk folder polos, depot tanpa file. Warning: `SetLive` tanpa
+`Preview` (lebih keras buat `default`), `Desc` hilang, build `Local`, BuildOutput di dalam ContentRoot,
+key salah eja. Baca jumlah dan ukuran per depot: depot yang jauh lebih kecil dari folder build biasanya
+berarti mapping-nya salah. Dia nggak pernah login atau upload; `--help` nampilin semua cek.
 
-### 3. Upload the build
+### 3. Upload build
 
 ```bat
 REM Windows, from the SDK root. Use the build account, not an admin login.
@@ -157,96 +155,92 @@ tools\ContentBuilder\builder\steamcmd.exe ^
   +quit
 ```
 
-On Linux and macOS use `builder_linux/steamcmd.sh` or `builder_osx/steamcmd.sh` (reference,
-section 2). The first login is interactive: the user types the password and Steam Guard code
-at steamcmd's prompts. Keep passwords out of command-line arguments, where shell history,
-process lists and CI logs expose them. Later and CI runs reuse the saved login token
-(reference, section 4).
+Di Linux dan macOS pakai `builder_linux/steamcmd.sh` atau `builder_osx/steamcmd.sh` (referensi, bagian
+2). Login pertama itu interaktif: user ngetik password dan kode Steam Guard di prompt steamcmd. Jangan
+taruh password di argumen command line, karena bisa kelihatan di shell history, daftar proses, dan log
+CI. Run berikutnya dan di CI pakai ulang token login yang tersimpan (referensi, bagian 4).
 
 ## Verify
 
-Run these yourself and report the result:
+Jalanin ini sendiri dan laporin hasilnya:
 
-1. `python scripts/check_steam_build.py <app_build.vdf> --strict` exits 0, and each depot's file
-   count and size match the build folder.
-2. The `Preview` run's console ends with `Successfully finished AppID <id> build preview`, and
-   the manifest in `BuildOutput` lists the expected files. On the real upload, the same line
-   must report a BuildID instead of `preview`; if it still says `preview`, `Preview` is still
-   `1` and nothing was uploaded.
-3. On failure, read the `*.log` files in `BuildOutput`, not just the console, and match the
-   error to the troubleshooting table in the reference.
-4. Ask the user to confirm the BuildID appears on the Builds page, is live on the intended
-   branch, and launches from that branch on every listed OS.
+1. `python scripts/check_steam_build.py <app_build.vdf> --strict` exit 0, dan jumlah file serta ukuran
+   tiap depot cocok sama folder build.
+2. Console run `Preview` ditutup `Successfully finished AppID <id> build preview`, dan manifest di
+   `BuildOutput` berisi file yang diharapkan. Di upload asli, baris yang sama harus nyebut BuildID,
+   bukan `preview`; kalau masih `preview`, berarti `Preview` masih `1` dan belum ada yang ke-upload.
+3. Kalau gagal, baca file `*.log` di `BuildOutput`, jangan cuma console, dan cocokin error-nya ke tabel
+   troubleshooting di referensi.
+4. Minta user konfirmasi BuildID muncul di halaman Builds, live di branch yang dimaksud, dan jalan dari
+   branch itu di semua OS yang terdaftar.
 
 ## Gotchas
 
-- **`default` cannot be set live from a script.** `SetLive` works only for beta branches; the
-  customer build is promoted by hand on the Builds page.
-- **Store page before build.** The build cannot be submitted for review until store presence
-  is submitted, and both must pass.
-- **Coming Soon clock never started.** An approved page stays hidden until someone clicks
-  **Post as Coming Soon**; the minimum period counts only public days.
-- **Approved titles never auto-release.** A person clicks **Release App** at the chosen time.
-- **Generative AI left out of the Content Survey.** Content made with AI that ships to players
-  (art, audio, text, localization) is *pre-generated*; content made while the game runs is
-  *live-generated* and also needs a description of the guardrails against illegal output. AI
-  tools used only to work faster need no entry. Some answers cannot be edited after approval
-  without Steam Support.
-- **Build rejected for missing features.** Every feature ticked on the store's Basic Info tab
-  and every listed OS must work in the reviewed build; untick features that are not done.
-- **Mac or Linux installs no files.** The OS depots are not in the package. Add every depot on
-  *Associated Packages & DLC*.
-- **"Failed to get application info".** Wrong App ID, the account does not own the app, or the
-  App Admin config was never **Published**.
-- **`status = 6` on build.** The build account lacks permission for the App ID, or
-  `ContentRoot`/`LocalPath` points at an empty or wrong folder.
-- **macOS game launches as Intel on Apple Silicon.** A launch option pointing at
-  `Game.app/Contents/MacOS/Game` runs with the Steam client's architecture; pointing at
-  `Game.app` lets macOS pick the best architecture in the bundle.
-- **Security change right before launch.** Changing the build account's email or phone blocks
-  it from setting builds live on a released app for a few days (Version notes).
-- **Private beta leaked.** Set the branch password before setting a build live on it; a branch
-  without one is visible to every owner under *Game Versions & Betas*.
-- **"Unknown" on Steam Deck or Steam Machine.** Hardware compatibility is a separate review that
-  needs a finished build review and never blocks release. Checklist in the reference.
-- **Committed login token.** `config.vdf` and the account password are secrets. A leaked token
-  means re-securing the account.
+- **`default` nggak bisa di-set live dari script.** `SetLive` cuma buat beta branch; build buat pembeli
+  dipromosiin manual di halaman Builds.
+- **Halaman store dulu, baru build.** Build nggak bisa di-submit sebelum store presence di-submit, dan
+  dua-duanya harus lolos.
+- **Hitungan Coming Soon belum jalan.** Halaman yang udah di-approve tetap tersembunyi sampai ada yang
+  klik **Post as Coming Soon**; masa minimum cuma ngitung hari publik.
+- **Game yang di-approve nggak rilis otomatis.** Harus ada orang yang klik **Release App** di waktu
+  yang dipilih.
+- **AI generatif nggak ditulis di Content Survey.** Konten buatan AI yang ikut sampai ke player (art,
+  audio, teks, lokalisasi) itu *pre-generated*; konten yang dibuat pas game jalan itu *live-generated*
+  dan butuh penjelasan guardrail terhadap output ilegal. Tool AI yang cuma buat kerja lebih cepat
+  nggak perlu ditulis. Sebagian jawaban nggak bisa diedit setelah approval tanpa Steam Support.
+- **Build ditolak karena fitur kurang.** Semua fitur yang dicentang di tab Basic Info store dan semua
+  OS yang terdaftar harus jalan di build yang di-review; hapus centang fitur yang belum jadi.
+- **Di Mac atau Linux nggak ada file ke-install.** Depot OS-nya nggak masuk package. Tambahin semua
+  depot di *Associated Packages & DLC*.
+- **"Failed to get application info".** App ID salah, akunnya nggak punya app itu, atau konfigurasi
+  App Admin belum pernah di-**Publish**.
+- **`status = 6` pas build.** Akun build nggak punya izin buat App ID itu, atau
+  `ContentRoot`/`LocalPath` nunjuk folder kosong atau salah.
+- **Game macOS jalan sebagai Intel di Apple Silicon.** Launch option yang nunjuk
+  `Game.app/Contents/MacOS/Game` jalan pakai arsitektur Steam client; nunjuk `Game.app` bikin macOS
+  milih arsitektur terbaik di bundle.
+- **Ganti setelan keamanan mepet launch.** Ganti email atau nomor HP akun build bikin dia nggak bisa
+  set build live di app yang udah rilis selama beberapa hari (Version notes).
+- **Beta privat bocor.** Pasang password branch sebelum set build live di situ; branch tanpa password
+  kelihatan sama semua pemilik di *Game Versions & Betas*.
+- **"Unknown" di Steam Deck atau Steam Machine.** Kompatibilitas hardware itu review terpisah yang
+  butuh review build selesai, dan nggak pernah ngeblok rilis. Checklist-nya di referensi.
+- **Token login ke-commit.** `config.vdf` dan password akun itu rahasia. Token bocor berarti akunnya
+  harus diamanin ulang.
 
 ## References
 
-- Read `references/steampipe-build-scripts.md` when the app has several depots or platforms,
-  needs `FileExclusion`/`FileProperties`, uses beta branches, uploads from CI, targets Steam
-  Deck Verified, or a build fails.
-- `scripts/check_steam_build.py`: run before every upload (Pattern 2); `--help` for all checks.
+- Baca `references/steampipe-build-scripts.md` kalau app punya banyak depot atau platform, butuh
+  `FileExclusion`/`FileProperties`, pakai beta branch, upload dari CI, ngincer Steam Deck Verified,
+  atau build-nya gagal.
+- `scripts/check_steam_build.py`: jalanin sebelum tiap upload (Pattern 2); `--help` buat semua cek.
 
 ## Related skills
 
-- `itch-publish`: the same game on itch.io with butler, often shipped alongside Steam.
-- `game-jam` / `prototype-fast`: earlier stages of the same project.
+- `itch-publish`: game yang sama di itch.io pakai butler, sering dirilis barengan Steam.
+- `game-jam` / `prototype-fast`: tahap lebih awal dari proyek yang sama.
 
 ## Version notes
 
-Last verified: 2026-11-30. Steam changes these; recheck the linked pages before quoting them.
+Last verified: 2026-11-30. Steam suka ngubah ini; cek ulang halaman sumbernya sebelum ngutip.
 
-- **Steam Direct fee:** USD 100 (or local equivalent) per app, not refundable, recouped after
-  the product reaches USD 1,000 Adjusted Gross Revenue, payable by any Steam payment method
-  except Steam Wallet funds.
-- **Tax verification:** Valve's pages give 2 to 7 business days (Onboarding FAQ) and up to 30
-  days (Onboarding), with possible requests for more documents; tax details are locked while it
-  runs.
-- **First few titles:** 21 days between paying the app fee and releasing that game.
-- **Coming Soon:** a new product must be public as Coming Soon for at least 2 weeks before
-  release.
-- **Reviews:** the store presence review typically takes 3 to 5 business days (Release
-  Process; Onboarding says 1 to 5 days for store page and build review); Valve asks for at
-  least 7 business days before the date you need.
-- **Build account security change:** 3-day wait before it can set a build live on a released
-  app. Setting live on a released app is confirmed by Steam Mobile Authenticator or SMS.
-- **Steam Deck / Steam Machine review:** results publish automatically after about a week
-  unless a fixing build is uploaded first.
-- **macOS launch:** the Steam client process is x86_64, so direct binary launches run as
-  x86_64 on Apple Silicon.
-- Sources: [Steam Direct Fee](https://partner.steamgames.com/doc/gettingstarted/appfee),
+- **Biaya Steam Direct:** USD 100 (atau setara mata uang lokal) per app, nggak bisa refund, balik
+  setelah produknya nyampe USD 1,000 Adjusted Gross Revenue, bisa dibayar pakai metode pembayaran
+  Steam apa aja kecuali saldo Steam Wallet.
+- **Verifikasi pajak:** halaman Valve nyebut 2 sampai 7 hari kerja (Onboarding FAQ) dan sampai 30 hari
+  (Onboarding), bisa ada permintaan dokumen tambahan; data pajak dikunci selama proses.
+- **Beberapa game pertama:** 21 hari antara bayar biaya app dan rilis game itu.
+- **Coming Soon:** produk baru harus publik sebagai Coming Soon minimal 2 minggu sebelum rilis.
+- **Review:** review store presence biasanya 3 sampai 5 hari kerja (Release Process; Onboarding nyebut
+  1 sampai 5 hari buat review halaman store dan build); Valve minta minimal 7 hari kerja sebelum
+  tanggal yang kamu butuhin.
+- **Ganti keamanan akun build:** nunggu 3 hari sebelum bisa set build live di app yang udah rilis. Set
+  live di app rilis dikonfirmasi lewat Steam Mobile Authenticator atau SMS.
+- **Review Steam Deck / Steam Machine:** hasilnya terbit otomatis setelah sekitar seminggu, kecuali
+  build perbaikan di-upload duluan.
+- **Launch macOS:** proses Steam client itu x86_64, jadi launch binary langsung jalan sebagai x86_64 di
+  Apple Silicon.
+- Sumber: [Steam Direct Fee](https://partner.steamgames.com/doc/gettingstarted/appfee),
   [Onboarding](https://partner.steamgames.com/doc/gettingstarted/onboarding),
   [Onboarding FAQ](https://partner.steamgames.com/doc/gettingstarted/faq),
   [Coming Soon](https://partner.steamgames.com/doc/store/coming_soon),

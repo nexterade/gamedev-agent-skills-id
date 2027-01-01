@@ -7,51 +7,50 @@ description: >
   for Steam (`steam-publish`) or jam scope (`game-jam`).
 ---
 
-# itch.io Publish (butler)
+# Publish ke itch.io (butler)
 
-Get a build onto an itch.io page and keep it updated. The page is created in the browser by
-the user; every upload goes through **butler**, itch.io's CLI, with one command: `butler push`.
-butler diffs against the channel's previous build and uploads only what changed. CI and the
-full flag list live in `references/butler-ci.md`; limits and dated rules are in Version notes.
+Bawa build ke halaman itch.io dan jaga tetap ter-update. Halamannya dibuat user di browser; semua
+upload lewat **butler**, CLI-nya itch.io, dengan satu perintah: `butler push`. butler bandingin
+sama build sebelumnya di channel itu dan cuma upload yang berubah. Urusan CI dan daftar flag lengkap
+ada di `references/butler-ci.md`; limit dan aturan bertanggal ada di Version notes.
 
-## When to use
+## Kapan dipakai
 
-- Creating or updating an itch.io page, installing or logging in to butler, pushing a build,
-  choosing channel names, versioning uploads, shipping a jam, demo or release build.
-- Project signals: `butler` in scripts or CI, `BUTLER_API_KEY`, a `.itch.toml` manifest.
+- Bikin atau update halaman itch.io, install atau login butler, push build, milih nama channel,
+  ngasih versi upload, ngirim build jam, demo, atau rilis.
+- Sinyal di proyek: `butler` di script atau CI, `BUTLER_API_KEY`, manifest `.itch.toml`.
 
-**Not for:** Steam (use `steam-publish`); jam scope and schedule (use `game-jam`; this skill is
-only the upload); building or exporting the game (engine skills).
+**Bukan buat:** Steam (pakai `steam-publish`); scope dan jadwal jam (pakai `game-jam`; skill ini cuma
+urusan upload); build atau export game (skill engine).
 
-## Workflow
+## Alur kerja
 
-1. **The page must exist first.** butler pushes only to an existing page. Ask the user to
-   create it at `itch.io/game/new` and report the page URL. Settings to ask for: *Kind of
-   project* stays **Downloadable** for native builds or becomes **HTML** for a browser game;
-   visibility stays **Draft** (or Restricted, with a password, for testers) until the page is
-   finished, because the first public publish puts it on Most Recent once and never again.
-2. **Work out the target.** `<user>/<game>` is the lowercase page address:
-   `finji.itch.io/overland` is `finji/overland`. Pick channel names now (Pattern 2) and reuse
-   them forever.
-3. **Install butler.** Locally from `itchio.itch.io/butler` or the itch app; in CI use the
-   pinned, checksum-verified install in the reference. Check with `butler version`.
-4. **Prepare a portable build folder:** exactly the files a player runs. Push a folder (or one
-   `.zip` of that folder), never an installer or a pre-compressed pack (Gotchas).
-5. **Dry-run the push** and read the file list (Verify, step 1). This needs no login.
-6. **Log in.** `butler login` opens a browser, so ask the user to run it and approve. In CI,
-   set `BUTLER_API_KEY` from a secret instead.
-7. **Push:** `butler push <dir> <user>/<game>:<channel> --userversion <version>`. The first
-   push uploads everything; later pushes to the same channel upload the diff.
-8. **Finish the page.** Ask the user, on *Edit game*, to fix platform tags (tick only platforms
-   the build was run on), tick *This file will be played in the browser* for an HTML channel,
-   answer the **AI generation disclosure**, set adult content under *Metadata →
-   Classification*, and Save.
-9. **Update later** by pushing to the same channel. `butler push-preview` shows what will
-   change first.
+1. **Halamannya harus ada dulu.** butler cuma bisa push ke halaman yang udah ada. Minta user bikin di
+   `itch.io/game/new` dan kasih URL halamannya. Setelan yang perlu diminta: *Kind of project* tetap
+   **Downloadable** buat build native atau jadi **HTML** buat game browser; visibility tetap **Draft**
+   (atau Restricted berpassword buat tester) sampai halamannya beres, karena publish publik pertama
+   naruh game di Most Recent sekali doang.
+2. **Tentuin target.** `<user>/<game>` itu alamat halaman dalam huruf kecil:
+   `finji.itch.io/overland` berarti `finji/overland`. Pilih nama channel sekarang (Pattern 2) dan
+   pakai terus.
+3. **Install butler.** Di lokal dari `itchio.itch.io/butler` atau aplikasi itch; di CI pakai instalasi
+   yang versinya dikunci dan checksum-nya diverifikasi (ada di referensi). Cek pakai `butler version`.
+4. **Siapin folder build portable:** persis file yang dijalanin player. Push folder (atau satu `.zip`
+   dari folder itu), jangan installer atau paket yang udah dikompres (lihat Gotchas).
+5. **Dry-run dulu** dan baca daftar filenya (Verify, langkah 1). Nggak perlu login.
+6. **Login.** `butler login` buka browser, jadi minta user yang jalanin dan approve. Di CI, set
+   `BUTLER_API_KEY` dari secret.
+7. **Push:** `butler push <dir> <user>/<game>:<channel> --userversion <version>`. Push pertama upload
+   semuanya; push berikutnya ke channel yang sama cuma upload selisihnya.
+8. **Beresin halaman.** Minta user, di *Edit game*: benerin tag platform (centang cuma platform yang
+   build-nya udah dicoba), centang *This file will be played in the browser* buat channel HTML, jawab
+   **AI generation disclosure**, atur konten dewasa di *Metadata → Classification*, lalu Save.
+9. **Update berikutnya** push ke channel yang sama. `butler push-preview` nunjukin dulu apa yang bakal
+   berubah.
 
 ## Patterns
 
-### 1. Push one channel per platform
+### 1. Satu channel per platform
 
 ```bash
 # butler push <directory-or-zip> <user>/<game>:<channel>
@@ -61,11 +60,10 @@ butler push ./build/linux   leafy/my-game:linux   --userversion 1.2.0
 butler push ./web           leafy/my-game:html    --userversion 1.2.0  # page Kind = HTML
 ```
 
-`--userversion-file build.txt` reads the version from a file instead. Without either flag,
-itch numbers builds with an auto-incrementing integer, and the update API (reference) has no
-version to report.
+`--userversion-file build.txt` baca versi dari file. Tanpa dua flag itu, itch ngasih nomor build
+otomatis yang naik terus, dan update API (lihat referensi) nggak punya versi buat dilaporin.
 
-### 2. Channel names set the initial platform tag
+### 2. Nama channel nentuin tag platform awal
 
 ```text
 Substring in channel name -> tag:  win / windows -> Windows   mac / osx -> macOS
@@ -76,7 +74,7 @@ No CPU-architecture tag: name the channel (windows-arm64) if you ship several.
 Tags are only the first guess; fix them on Edit game.
 ```
 
-### 3. Filtered, hidden and conditional pushes
+### 3. Push dengan filter, tersembunyi, dan kondisional
 
 ```bash
 butler push ./build leafy/my-game:windows --ignore '*.pdb' --ignore '*.dSYM'   # repeatable
@@ -87,82 +85,76 @@ butler status leafy/my-game                                # channels, builds, v
 
 ## Verify
 
-Run these yourself and report the result:
+Jalanin ini sendiri dan laporin hasilnya:
 
-1. `butler push <dir> <user>/<game>:<channel> --dry-run` (plus the same `--ignore` flags) lists
-   every file and ends with `Would push <size> (<n> files, ...)`. It needs no credentials.
-   Check that the executable (or `index.html` at the root for HTML) is there and that
-   symbols, editor files and installers are not. For HTML, also check the file count and sizes
-   against the limits in Version notes.
-2. `butler validate <dir>` (offline) exits 0. Without a `.itch.toml` it lists the file the itch
-   app would launch; with one, it fails on a parse error or an action whose path is missing.
-3. After a real push, `butler status <user>/<game>` shows the channel with the new build and
-   user-version. Processing finishes in the background; the build is already downloadable.
-4. Ask the user to open the page logged out (or in a private window), download or play the
-   build, and report that it starts.
+1. `butler push <dir> <user>/<game>:<channel> --dry-run` (plus flag `--ignore` yang sama) nampilin
+   semua file dan ditutup `Would push <size> (<n> files, ...)`. Nggak butuh kredensial. Pastiin
+   executable (atau `index.html` di root buat HTML) ada, dan symbol, file editor, serta installer
+   nggak ikut. Buat HTML, cek juga jumlah dan ukuran file terhadap limit di Version notes.
+2. `butler validate <dir>` (offline) exit 0. Tanpa `.itch.toml`, dia nampilin file yang bakal
+   dijalanin aplikasi itch; kalau ada, dia gagal pas parse error atau path action-nya hilang.
+3. Setelah push beneran, `butler status <user>/<game>` nampilin channel dengan build dan user-version
+   baru. Processing selesai di background; build-nya udah bisa di-download.
+4. Minta user buka halamannya dalam keadaan logout (atau private window), download atau mainin, dan
+   laporin apakah jalan.
 
 ## Gotchas
 
-- **Pushing an installer.** itch patches portable builds; an `.exe`/`.msi` installer defeats
-  patching and the itch app's auto-update, and may need admin rights players lack.
-- **Pre-compressed builds.** A compressed archive, or an archive of archives, makes every patch
-  huge because a tiny change rewrites the whole blob. Push plain files; butler compresses.
-- **A folder holding only one `.zip`.** butler unzips it and pushes the contents to avoid a zip
-  in a zip. `--no-auto-unzip` uploads the zip as one opaque file.
-- **HTML5 game shows as a download.** Two settings, neither set by the channel name: page
-  **Kind** = HTML, and the channel ticked as played in the browser on *Edit game*.
-- **HTML5 blank page or 403.** `index.html` must be at the upload root. The CDN is
-  case-sensitive, serves the game from a subfolder (root-absolute `/` paths break; use
-  relative paths), returns 403 for folder URLs, and allows only HTTPS requests to other
-  domains. Keep the build inside the HTML5 limits in Version notes.
-- **Selling a web game.** HTML pages take payment only as donations; make the page
-  Downloadable to sell it.
-- **`invalid target (bad user)` / `(bad game)`.** The target must match the page address
-  exactly, lowercase, and the page must already exist.
-- **macOS `.app` loses its structure.** Push the `.app` folder itself (or its parent); butler
-  keeps the bundle as the top-level folder and sets the executable bit on Mac and Linux
-  binaries by default.
-- **`--hidden` on an existing channel errors.** It applies only when the push creates the
-  channel. Unhide on *Edit game*.
-- **Channel typos create duplicate downloads.** `windows` and `win-final` are separate files on
-  the page.
-- **Paid page delisted or payouts frozen.** Payment processors refuse some themes, and adult
-  content must be classified. Ask the user to check itch.io's creator FAQ before pricing.
-- **API key in a CI log.** A printed `BUTLER_API_KEY` is compromised; revoke it on the API keys
-  page at once.
+- **Nge-push installer.** itch nge-patch build portable; installer `.exe`/`.msi` ngerusak patching dan
+  auto-update aplikasi itch, dan bisa butuh hak admin yang player nggak punya.
+- **Build udah dikompres.** Arsip terkompres, atau arsip berisi arsip, bikin tiap patch raksasa karena
+  perubahan kecil nulis ulang semuanya. Push file biasa, butler yang kompres.
+- **Folder isinya cuma satu `.zip`.** butler ngekstrak dan nge-push isinya biar nggak zip dalam zip.
+  `--no-auto-unzip` upload zip itu sebagai satu file utuh.
+- **Game HTML5 malah ke-download.** Ada dua setelan, dan nama channel nggak ngatur keduanya: **Kind**
+  halaman = HTML, dan channel dicentang dimainin di browser di *Edit game*.
+- **HTML5 blank atau 403.** `index.html` harus di root upload. CDN-nya case-sensitive, nyajiin game
+  dari subfolder (path absolut `/` rusak, pakai path relatif), ngasih 403 buat URL folder, dan cuma
+  ngebolehin request HTTPS ke domain lain. Jaga build dalam limit HTML5 di Version notes.
+- **Jualan game web.** Halaman HTML cuma nerima pembayaran berupa donasi; jadiin Downloadable kalau
+  mau dijual.
+- **`invalid target (bad user)` / `(bad game)`.** Target harus persis sama dengan alamat halaman, huruf
+  kecil, dan halamannya udah ada.
+- **Struktur `.app` macOS hilang.** Push folder `.app`-nya langsung (atau induknya); butler nyimpen
+  bundle sebagai folder teratas dan secara default nyalain executable bit di binary Mac dan Linux.
+- **`--hidden` di channel yang udah ada bikin error.** Flag itu cuma berlaku pas push-nya bikin
+  channel. Buat unhide, lewat *Edit game*.
+- **Typo nama channel bikin download dobel.** `windows` dan `win-final` itu file terpisah di halaman.
+- **Halaman berbayar di-delist atau payout dibekukan.** Payment processor nolak sebagian tema, dan
+  konten dewasa wajib diklasifikasiin. Minta user cek FAQ creator itch.io sebelum pasang harga.
+- **API key nongol di log CI.** `BUTLER_API_KEY` yang kecetak udah bocor; langsung revoke di halaman
+  API keys.
 
 ## References
 
-- Read `references/butler-ci.md` when uploading from CI (GitHub Actions or GitLab), installing
-  a pinned butler, needing a flag not shown above, or adding an in-game update check.
-- Primary docs: [butler manual](https://itch.io/docs/butler/),
+- Baca `references/butler-ci.md` kalau upload dari CI (GitHub Actions atau GitLab), install butler
+  versi terkunci, butuh flag yang nggak ada di atas, atau nambah cek update di dalam game.
+- Docs utama: [butler manual](https://itch.io/docs/butler/),
   [HTML5 uploads](https://itch.io/docs/creators/html5),
-  [quality guidelines](https://itch.io/docs/creators/quality-guidelines) (tagging, AI
-  disclosure, delisting).
+  [quality guidelines](https://itch.io/docs/creators/quality-guidelines) (tagging, AI disclosure,
+  delisting).
 
 ## Related skills
 
-- `steam-publish`: the same game on Steam via SteamPipe.
-- `game-jam`: most jams run on itch.io; this skill handles the upload.
-- `prototype-fast`: share an early prototype on a Draft or Restricted page.
+- `steam-publish`: game yang sama di Steam lewat SteamPipe.
+- `game-jam`: kebanyakan jam jalan di itch.io; skill ini ngurus upload-nya.
+- `prototype-fast`: bagiin prototipe awal di halaman Draft atau Restricted.
 
 ## Version notes
 
 Last verified: 2026-11-30.
 
-- **butler:** latest release v15.32.0 (2026-10-06). Every flag on this page was checked against
-  its `--help`; `push --dry-run` was run without credentials.
-- **HTML5 upload limits:** at most 1,000 files, 500 MB extracted in total, 200 MB per file,
-  240 characters per path; file names are case-sensitive UTF-8. itch.io may raise limits on
-  request.
-- **Build size:** the backend rejects builds over 30 GB uncompressed.
-- **AI disclosure:** projects with generative-AI content must say so in the AI Disclosure
-  section; game asset, soundtrack, physical game, comic and book pages without it may be
-  delisted. Traditional game AI (pathfinding, procedural generation, dynamic difficulty) needs
-  no tag.
-- **Most Recent:** a page enters Most Recent only on its first public publish; Draft and
-  Restricted pages are not listed.
-- Sources: [butler releases](https://github.com/itchio/butler/releases/tag/v15.32.0),
+- **butler:** rilis terbaru v15.32.0 (2026-10-06). Semua flag di halaman ini udah dicek ke `--help`-nya;
+  `push --dry-run` dijalanin tanpa kredensial.
+- **Limit upload HTML5:** maksimal 1.000 file, total 500 MB setelah diekstrak, 200 MB per file, 240
+  karakter per path; nama file case-sensitive UTF-8. itch.io bisa naikin limit kalau diminta.
+- **Ukuran build:** backend nolak build di atas 30 GB tanpa kompresi.
+- **AI disclosure:** proyek berisi konten AI generatif wajib bilang di bagian AI Disclosure; halaman
+  game asset, soundtrack, game fisik, komik, dan buku tanpa itu bisa di-delist. AI game tradisional
+  (pathfinding, procedural generation, dynamic difficulty) nggak perlu tag.
+- **Most Recent:** halaman masuk Most Recent cuma pas publish publik pertama; halaman Draft dan
+  Restricted nggak didaftar.
+- Sumber: [butler releases](https://github.com/itchio/butler/releases/tag/v15.32.0),
   [Pushing builds](https://itch.io/docs/butler/pushing.html),
   [HTML5 uploads](https://itch.io/docs/creators/html5),
   [quality guidelines](https://itch.io/docs/creators/quality-guidelines),
