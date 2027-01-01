@@ -9,41 +9,41 @@ description: >
 
 # Godot Animation (4.x)
 
-Drive clips, blends and tweens the way Godot expects, then prove the names and states with a
-headless test. Targets **Godot 4.8**; check `config/features` in `project.godot` first.
+Jalankan clip, blend, dan tween sesuai yang diharapkan Godot, lalu buktikan nama dan state-nya
+dengan test headless. Targetnya **Godot 4.8**; cek `config/features` di `project.godot` dulu.
 
-## Workflow
+## Alur kerja
 
-1. **Pick one owner per property.** `AnimationPlayer` stores keyframed clips. An active
-   `AnimationTree` plays those clips and owns their tracks, so code talks to the tree.
-   `Tween` is for short code-driven moves (UI pops, fades, one-off motion).
-2. **Characters:** clips in an `AnimationPlayer`, then an `AnimationTree` with `anim_player`
-   pointing at it, `active = true`, and an `AnimationNodeStateMachine` or blend space as
-   `tree_root`. Sprite sheets: `AnimatedSprite2D` + `SpriteFrames`, or key `frame` in a clip.
-3. **Drive from gameplay state**, not input: pick the state from velocity and floor checks
-   each physics tick and call `travel()`; set blend positions through `parameters/` paths.
-4. **Events:** `animation_finished` for non-looping clips, Call Method tracks for frame-exact
-   hits and footsteps.
-5. **Verify before you finish** (paths are relative to this skill's folder):
-   - If `godot-nodes-scenes` is installed, run `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
-     after editing `.tscn` files; it catches broken resource paths and `parent=` node paths.
-     The headless test below covers `anim_player`.
-   - Run the scene headless and read the log, because Godot exits 0 after these errors:
-     `godot --headless --path <project> --quit-after 300 res://player.tscn > run.log 2>&1`, then
-     `grep -nE "SCRIPT ERROR|^ERROR:" run.log`. "Animation not found", "No such node" (bad
-     `travel()` target) and "started with no Tweeners" all land there.
-   - Copy `assets/test_animation_states.gd` to `res://tests/`, list the clip and state names
-     the code uses, and run it with `godot --headless --path <project> --script res://tests/test_animation_states.gd`.
-     Set `STATES` to an ordered route in a flat root machine. The check starts at the first
-     state, looks for enabled paths and advances half a second per state. Adjust for your
-     timings. It skips the tree checks when the node is absent. Test automatic conditions
-     separately using real inputs. See `godot-gdscript-headless-testing` for CI.
-   - Inspect motion in play or a recording for pops, sliding and mistimed transitions.
-     A headless state check alone cannot verify how it looks.
+1. **Pilih satu pemilik per properti.** `AnimationPlayer` menyimpan clip ber-keyframe.
+   `AnimationTree` yang aktif memainkan clip itu dan memegang track-nya, jadi kode ngomong ke tree.
+   `Tween` buat gerakan pendek yang digerakkan kode (pop UI, fade, gerakan sekali jalan).
+2. **Karakter:** clip di `AnimationPlayer`, lalu `AnimationTree` dengan `anim_player` mengarah ke
+   situ, `active = true`, dan `AnimationNodeStateMachine` atau blend space sebagai `tree_root`.
+   Sprite sheet: `AnimatedSprite2D` + `SpriteFrames`, atau key `frame` di sebuah clip.
+3. **Gerakkan dari state gameplay**, bukan input: pilih state dari velocity dan cek lantai tiap
+   physics tick lalu panggil `travel()`; set posisi blend lewat path `parameters/`.
+4. **Event:** `animation_finished` buat clip yang nggak loop, track Call Method buat hit dan
+   langkah kaki yang pas di frame.
+5. **Verifikasi sebelum selesai** (path relatif terhadap folder skill ini):
+   - Kalau `godot-nodes-scenes` terpasang, jalankan `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
+     setelah ngedit file `.tscn`; dia nangkep path resource dan path node `parent=` yang rusak. Test
+     headless di bawah mencakup `anim_player`.
+   - Jalankan scene headless dan baca log-nya, karena Godot keluar dengan 0 setelah error-error ini:
+     `godot --headless --path <project> --quit-after 300 res://player.tscn > run.log 2>&1`, lalu
+     `grep -nE "SCRIPT ERROR|^ERROR:" run.log`. "Animation not found", "No such node" (target
+     `travel()` salah), dan "started with no Tweeners" semuanya muncul di situ.
+   - Copy `assets/test_animation_states.gd` ke `res://tests/`, daftarkan nama clip dan state yang
+     dipakai kode, lalu jalankan dengan `godot --headless --path <project> --script res://tests/test_animation_states.gd`.
+     Set `STATES` jadi rute berurutan di root machine yang flat. Cek-nya mulai di state pertama,
+     nyari path yang aktif, dan maju setengah detik per state. Sesuaikan dengan timing kamu. Cek
+     tree dilewati kalau node-nya nggak ada. Tes kondisi otomatis secara terpisah pakai input asli.
+     Lihat `godot-gdscript-headless-testing` buat CI.
+   - Periksa gerakan saat dimainkan atau di rekaman buat nyari pop, sliding, dan transisi yang
+     timing-nya meleset. Cek state headless doang nggak bisa memverifikasi tampilannya.
 
 ## Patterns
 
-### 1. Play a clip and continue when it ends
+### 1. Mainkan clip dan lanjut setelah selesai
 
 ```gdscript
 @onready var anim: AnimationPlayer = $AnimationPlayer
@@ -54,7 +54,7 @@ func attack() -> void:
     anim.play("idle")
 ```
 
-### 2. State machine: travel between states
+### 2. State machine: travel antar state
 
 ```gdscript
 @onready var tree: AnimationTree = $AnimationTree
@@ -65,10 +65,11 @@ func _physics_process(_delta: float) -> void:
     playback.travel(&"run" if moving else &"idle")   # follows the graph's transitions
 ```
 
-`travel()` follows enabled transitions, but teleports when no route exists. Reaching the
-target alone can hide a disconnected graph. `start(&"state")` jumps there directly. Calling `travel()` every tick with the state it is already in does not restart it.
+`travel()` mengikuti transisi yang aktif, tapi teleport kalau nggak ada rute. Sampai di target saja
+bisa nyembunyiin graph yang terputus. `start(&"state")` lompat langsung ke sana. Manggil `travel()`
+tiap tick dengan state yang sedang aktif nggak me-restart-nya.
 
-### 3. Blend space: blend run direction by a 2D parameter
+### 3. Blend space: blend arah lari dengan parameter 2D
 
 ```gdscript
 # tree.tree_root is an AnimationNodeBlendSpace2D with idle/run points placed in it.
@@ -78,7 +79,7 @@ func update_locomotion(input_dir: Vector2) -> void:
 # its parameter is "parameters/Move/blend_position".
 ```
 
-### 4. Tween: pop a UI element in
+### 4. Tween: munculin elemen UI dengan efek pop
 
 ```gdscript
 func pop_in(node: Control) -> void:
@@ -93,67 +94,67 @@ func pop_in(node: Control) -> void:
 
 ## Gotchas
 
-- **Nothing animates and `travel()` does nothing** → `AnimationTree.active` is false or
-  `anim_player` is empty or points at the wrong node.
-- **`await anim.animation_finished` never returns** → the clip loops; looping clips do not
-  emit it. Await a non-looping clip, or use a Call Method key at the end of the loop.
-- **`Animation not found` for a clip the model has** → the 3D importer cuts a `_loop`, `-loop`,
-  `_cycle` or `-cycle` ending (any case) and makes the clip loop: `Idle_Loop` becomes `Idle`.
-- **`play("run")` does not restart the clip** → playing the clip that is already playing
-  continues from the current position. Call `stop()` first or `seek(0.0, true)` to restart.
-- **The tree and code fight** → while an `AnimationTree` is active, `AnimationPlayer.play()`
-  on the same clips is overridden. Change states through the tree.
-- **Wrong parameter path** → root parameters start at `parameters/`
-  (`parameters/playback`, `parameters/blend_position`); a named child adds its name
-  (`parameters/Move/blend_position`). The tree's Inspector lists them under Parameters.
-- **`Tween (bound to ...): started with no Tweeners`** → `create_tween()` was called and
-  nothing was added that frame, often in a branch that returns early. Create the tween right
-  before adding steps.
-- **`Infinite loop detected` and the tween dies** → `set_loops()` (0 = forever) on a tween
-  whose steps take no time, such as only `tween_callback()`. Add a `tween_interval()`.
-- **A tween stalls** → `node.create_tween()` pauses while that node is outside the tree and
-  dies when it is freed; `get_tree().create_tween()` is unbound. Tweens are one-shot: create
-  a new one for each animation and `kill()` the old one so two do not fight.
-- **Scale or rotation tween on a `Container` child snaps back** → containers reset child
-  transforms. In 4.7+ set `offset_transform_enabled = true` and tween
-  `offset_transform_scale`/`_rotation`/`_position`, which are visual only.
-- **Tweening `modulate` overwrites the other channels** → tween `"modulate:a"` instead.
-- **3.x code** → there is no `Tween` node and no `yield`; use `create_tween()` and
+- **Nggak ada yang bergerak dan `travel()` nggak ngapa-ngapain** → `AnimationTree.active` false atau
+  `anim_player` kosong atau mengarah ke node yang salah.
+- **`await anim.animation_finished` nggak pernah balik** → clip-nya loop; clip yang loop nggak emit
+  signal itu. Await clip yang nggak loop, atau pakai key Call Method di akhir loop.
+- **`Animation not found` buat clip yang dipunyai model** → importer 3D memotong akhiran `_loop`,
+  `-loop`, `_cycle`, atau `-cycle` (huruf apa pun) dan bikin clip-nya loop: `Idle_Loop` jadi `Idle`.
+- **`play("run")` nggak me-restart clip** → memainkan clip yang sedang main lanjut dari posisi
+  sekarang. Panggil `stop()` dulu atau `seek(0.0, true)` buat restart.
+- **Tree dan kode berantem** → selama `AnimationTree` aktif, `AnimationPlayer.play()` pada clip yang
+  sama ditimpa. Ganti state lewat tree.
+- **Path parameter salah** → parameter root diawali `parameters/` (`parameters/playback`,
+  `parameters/blend_position`); child bernama menambahkan namanya (`parameters/Move/blend_position`).
+  Inspector tree menampilkannya di bawah Parameters.
+- **`Tween (bound to ...): started with no Tweeners`** → `create_tween()` dipanggil dan nggak ada
+  yang ditambahkan di frame itu, sering di cabang yang return lebih awal. Bikin tween tepat sebelum
+  nambah step.
+- **`Infinite loop detected` dan tween-nya mati** → `set_loops()` (0 = selamanya) di tween yang
+  step-nya nggak makan waktu, misalnya cuma `tween_callback()`. Tambahkan `tween_interval()`.
+- **Tween macet** → `node.create_tween()` pause selama node itu di luar tree dan mati saat node
+  di-free; `get_tree().create_tween()` nggak terikat. Tween itu sekali pakai: bikin baru buat tiap
+  animasi dan `kill()` yang lama biar dua tween nggak berantem.
+- **Tween scale atau rotasi di child `Container` balik lagi** → container me-reset transform child.
+  Di 4.7+ set `offset_transform_enabled = true` dan tween
+  `offset_transform_scale`/`_rotation`/`_position`, yang cuma berpengaruh visual.
+- **Tween `modulate` menimpa channel lain** → tween `"modulate:a"` aja.
+- **Kode 3.x** → nggak ada node `Tween` dan nggak ada `yield`; pakai `create_tween()` dan
   `await anim.animation_finished`.
 
 ## References
 
-- Read `references/animation-tree-and-tween.md` for transitions and advance conditions, root
-  motion, one-shot and blend-tree nodes, Call Method tracks, `SpriteFrames`, and the full
-  Tween API including the 4.7 `tween_await()`.
-- `assets/test_animation_states.gd` is the headless test used in step 5.
+- Baca `references/animation-tree-and-tween.md` buat transisi dan advance condition, root motion,
+  node one-shot dan blend-tree, track Call Method, `SpriteFrames`, dan API Tween lengkap termasuk
+  `tween_await()` di 4.7.
+- `assets/test_animation_states.gd` adalah test headless yang dipakai di langkah 5.
 
 ## Related skills
 
-- `godot-2d-movement`: the velocity and floor state that choose animations.
-- `game-feel`: which easing, squash and timing to use.
-- `godot-ui-control`: the UI that tweens animate.
-- `godot-3d-essentials`: 3D character scenes driven by AnimationTree.
-- `godot-gdscript-headless-testing`: running the animation test in CI.
+- `godot-2d-movement`: velocity dan status lantai yang menentukan animasi.
+- `game-feel`: easing, squash, dan timing mana yang dipakai.
+- `godot-ui-control`: UI yang dianimasikan tween.
+- `godot-3d-essentials`: scene karakter 3D yang digerakkan AnimationTree.
+- `godot-gdscript-headless-testing`: menjalankan test animasi di CI.
 
 ## Version notes
 
-[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+[Migrasi Godot 4.8](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-`AnimationNodeBlendSpace2D.triangles` was removed. Check triangle access
-through the methods on `AnimationNodeBlendSpace2D` when upgrading a custom editor.
+`AnimationNodeBlendSpace2D.triangles` sudah dihapus. Cek akses triangle lewat method di
+`AnimationNodeBlendSpace2D` saat upgrade editor custom.
 
-Last verified: 2026-12-16 on Godot 4.8-stable: the blend-space pattern and
-`assets/test_animation_states.gd` pass the repo's headless tests, its GDScript snippets
-were compile-checked on a 4.8 headless binary, with errors only for names your project supplies (API cheat sheets were
-checked name by name against the 4.8 class reference), and the notes below match the 4.8 class
-reference.
+Terakhir diverifikasi: 2026-12-16 di Godot 4.8-stable: pola blend-space dan
+`assets/test_animation_states.gd` lolos test headless repo, snippet GDScript-nya sudah dicek
+kompilasi di binary headless 4.8, dengan error cuma untuk nama yang disediakan proyek kamu (cheat
+sheet API dicek nama per nama terhadap class reference 4.8), dan catatan di bawah cocok dengan class
+reference 4.8.
 
-- New in 4.7: `Tween.tween_await()` with `AwaitTweener.set_timeout()`, and the Control
-  `offset_transform_*` properties.
-- `Control.pivot_offset_ratio` (Pattern 4) exists since 4.6; before that, set
-  `pivot_offset = size / 2` after layout.
-- Sources: [Godot releases](https://github.com/godotengine/godot/releases),
+- Baru di 4.7: `Tween.tween_await()` dengan `AwaitTweener.set_timeout()`, dan properti Control
+  `offset_transform_*`.
+- `Control.pivot_offset_ratio` (Pattern 4) ada sejak 4.6; sebelum itu, set
+  `pivot_offset = size / 2` setelah layout.
+- Sumber: [Godot releases](https://github.com/godotengine/godot/releases),
   [Godot 4.7 release page](https://godotengine.org/releases/4.7),
   [AnimationTree](https://docs.godotengine.org/en/stable/classes/class_animationtree.html),
   [Tween](https://docs.godotengine.org/en/stable/classes/class_tween.html).

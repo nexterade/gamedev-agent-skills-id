@@ -1,40 +1,39 @@
-# AnimationTree & Tween reference (Godot 4.x)
+# Referensi AnimationTree & Tween (Godot 4.x)
 
-Depth companion to `godot-animation`.
+Pendamping mendalam buat `godot-animation`.
 
-Contents: AnimationPlayer essentials; AnimationTree nodes; Root motion; AnimatedSprite2D
-(sprite sheets); Tween (create_tween) details.
+Contents: dasar AnimationPlayer; node AnimationTree; Root motion; AnimatedSprite2D (sprite sheet);
+detail Tween (create_tween).
 
-## AnimationPlayer essentials
+## Dasar AnimationPlayer
 
-- Author clips in the editor's Animation panel; each clip keys node properties over time.
-- Track types: **Property** (most common), **3D Position/Rotation/Scale**, **Blend Shape**,
-  **Call Method** (call a function at a keyframe), **Bezier Curve** (curved value),
-  **Audio Playback**, **Animation Playback** (play another AnimationPlayer's clip).
+- Bikin clip di panel Animation editor; tiap clip nge-key properti node sepanjang waktu.
+- Tipe track: **Property** (paling umum), **3D Position/Rotation/Scale**, **Blend Shape**,
+  **Call Method** (panggil fungsi di sebuah keyframe), **Bezier Curve** (nilai melengkung),
+  **Audio Playback**, **Animation Playback** (mainkan clip AnimationPlayer lain).
 - Playback: `play("name")`, `play_backwards("name")`, `stop()`, `pause()`,
   `seek(time, true)`, `speed_scale`, `queue("next")`.
-- Signals: `animation_finished(name)`, `animation_started(name)`,
+- Signal: `animation_finished(name)`, `animation_started(name)`,
   `current_animation_changed(name)`.
-- Set a clip's loop mode in the panel (None / Linear / Ping-Pong).
+- Set loop mode clip di panel (None / Linear / Ping-Pong).
 
-A **Call Method track** calls a function on the keyed node — great for spawning a hitbox at
-the exact attack frame. There is no signal track: to emit a signal at a frame, key a method
-that emits it. Method keys do not run when you preview the animation in the editor (a safety
-rule), so test them in the running game.
+**Track Call Method** memanggil fungsi di node yang di-key — mantap buat spawn hitbox tepat di frame
+serangan. Nggak ada track signal: buat emit signal di sebuah frame, key method yang meng-emit-nya.
+Method key nggak jalan saat kamu preview animasi di editor (aturan keamanan), jadi tes di game yang
+berjalan.
 
-## AnimationTree nodes
+## Node AnimationTree
 
-Set `AnimationTree.tree_root` to one of:
+Set `AnimationTree.tree_root` ke salah satu:
 
-- `AnimationNodeStateMachine` — named states with transitions, driven through the playback
-  object (first example below). Transitions can be set to **Immediate**, **Sync**, or
-  **At End**, and gated by **advance conditions** (booleans you set) or an advance
-  expression.
-- `AnimationNodeBlendSpace1D` / `BlendSpace2D` — place clips at points; set
-  `"parameters/blend_position"` when the blend space is the root, or
-  `"parameters/<name>/blend_position"` for a named child (e.g. directional locomotion).
-- `AnimationNodeBlendTree` — a graph of blend/add/one-shot nodes with named outputs.
-- `AnimationNodeOneShot` — fire a one-off (e.g. a hit reaction) over a base animation.
+- `AnimationNodeStateMachine` — state bernama dengan transisi, dikendalikan lewat objek playback
+  (contoh pertama di bawah). Transisi bisa diset **Immediate**, **Sync**, atau **At End**, dan
+  digerbang dengan **advance condition** (boolean yang kamu set) atau advance expression.
+- `AnimationNodeBlendSpace1D` / `BlendSpace2D` — taruh clip di titik-titik; set
+  `"parameters/blend_position"` kalau blend space-nya root, atau
+  `"parameters/<name>/blend_position"` buat child bernama (mis. locomotion berarah).
+- `AnimationNodeBlendTree` — graph berisi node blend/add/one-shot dengan output bernama.
+- `AnimationNodeOneShot` — tembak animasi sekali (mis. reaksi kena pukul) di atas animasi dasar.
 
 ```gdscript
 func drive_tree(tree: AnimationTree) -> void:
@@ -47,18 +46,17 @@ func drive_tree(tree: AnimationTree) -> void:
     tree.set("parameters/Shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 ```
 
-Parameter paths start at `"parameters/"`, then add each named child along the path and
-the property. The root itself adds no name: root blend position is
-`"parameters/blend_position"`; root state-machine playback is `"parameters/playback"`.
+Path parameter diawali `"parameters/"`, lalu tambahkan tiap child bernama sepanjang path dan
+propertinya. Root sendiri nggak nambah nama: posisi blend root itu `"parameters/blend_position"`;
+playback state machine root itu `"parameters/playback"`.
 
 ## Root motion
 
-For animations that move the character via the skeleton: set
-`AnimationTree.root_motion_track` to the motion track, then each physics frame apply
-`tree.get_root_motion_position()` (and rotation) to the body. Useful for cinematic,
-animation-driven locomotion.
+Buat animasi yang menggerakkan karakter lewat skeleton: set `AnimationTree.root_motion_track` ke
+track gerakan, lalu tiap physics frame terapkan `tree.get_root_motion_position()` (dan rotasi) ke
+body. Berguna buat locomotion sinematik yang digerakkan animasi.
 
-## AnimatedSprite2D (sprite sheets)
+## AnimatedSprite2D (sprite sheet)
 
 ```gdscript
 @onready var spr: AnimatedSprite2D = $AnimatedSprite2D   # uses a SpriteFrames resource
@@ -69,10 +67,10 @@ func face(dir: float) -> void:
     # spr.frame, spr.speed_scale, signal animation_finished, frame_changed
 ```
 
-`SpriteFrames` holds named animations, each a list of texture frames with an FPS and loop
-flag. Alternatively, keyframe `frame` / `region_rect` in an `AnimationPlayer`.
+`SpriteFrames` menyimpan animasi bernama, masing-masing berupa daftar frame texture dengan FPS dan
+flag loop. Alternatifnya, keyframe `frame` / `region_rect` di `AnimationPlayer`.
 
-## Tween (create_tween) details
+## Detail Tween (create_tween)
 
 ```gdscript
 var tw := create_tween()
@@ -91,14 +89,14 @@ await tw.finished            # signal when complete
 tw.kill()                    # cancel early
 ```
 
-Transitions: `TRANS_LINEAR/SINE/QUINT/QUART/QUAD/EXPO/ELASTIC/CUBIC/CIRC/BOUNCE/BACK/SPRING`.
-Eases: `EASE_IN/OUT/IN_OUT/OUT_IN`. Chain methods on the returned `PropertyTweener`:
+Transisi: `TRANS_LINEAR/SINE/QUINT/QUART/QUAD/EXPO/ELASTIC/CUBIC/CIRC/BOUNCE/BACK/SPRING`.
+Ease: `EASE_IN/OUT/IN_OUT/OUT_IN`. Rangkai method di `PropertyTweener` yang dikembalikan:
 `.set_delay(0.1)`, `.from(start)`, `.from_current()`, `.as_relative()`.
 
-`Node.create_tween()` binds the tween to that node: it pauses while the node is outside the
-tree and is killed when the node is freed. `get_tree().create_tween()` makes an unbound tween
-that keeps running regardless of any node.
+`Node.create_tween()` mengikat tween ke node itu: dia pause selama node di luar tree dan di-kill saat
+node di-free. `get_tree().create_tween()` bikin tween bebas yang terus jalan terlepas dari node mana
+pun.
 
-`tween_await(signal)` (4.7+) holds the sequence until the signal is emitted — useful for
-cutscenes and dialogue. `set_timeout(seconds)` on the returned `AwaitTweener` lets the tween
-carry on if the signal never comes.
+`tween_await(signal)` (4.7+) menahan urutan sampai signal-nya di-emit — berguna buat cutscene dan
+dialog. `set_timeout(seconds)` di `AwaitTweener` yang dikembalikan bikin tween lanjut kalau
+signal-nya nggak pernah datang.

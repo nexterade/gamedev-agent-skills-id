@@ -1,55 +1,53 @@
-# TileSet & terrains reference (Godot 4.x)
+# Referensi TileSet & terrain (Godot 4.x)
 
-Depth companion to `godot-tilemap`.
+Pendamping mendalam buat `godot-tilemap`.
 
-## TileSet sources
+## Source TileSet
 
-A `TileSet` holds one or more **sources**, each with an integer `source_id`:
+Sebuah `TileSet` berisi satu atau lebih **source**, masing-masing punya `source_id` integer:
 
-- **Atlas source** (`TileSetAtlasSource`) — a single texture sliced into a grid of tiles.
-  Most common. Tiles are addressed by `atlas_coords: Vector2i` (column, row).
-- **Scene collection source** (`TileSetScenesCollectionSource`) — places whole scenes as
-  tiles (e.g. a tile that is a particle emitter). `atlas_coords` is always `Vector2i(0,0)`
-  and the `alternative_tile` selects the scene.
+- **Atlas source** (`TileSetAtlasSource`) — satu texture yang diiris jadi grid tile. Paling umum.
+  Tile dialamatkan dengan `atlas_coords: Vector2i` (kolom, baris).
+- **Scene collection source** (`TileSetScenesCollectionSource`) — menaruh scene utuh sebagai tile
+  (mis. tile yang merupakan particle emitter). `atlas_coords` selalu `Vector2i(0,0)` dan
+  `alternative_tile` yang memilih scene-nya.
 
-In code, `set_cell(coords, source_id, atlas_coords, alternative_tile)` fully identifies a
-tile. `alternative_tile` selects flips/rotations or alternative tiles you defined.
+Di kode, `set_cell(coords, source_id, atlas_coords, alternative_tile)` mengidentifikasi tile secara
+penuh. `alternative_tile` memilih flip/rotasi atau alternative tile yang kamu definisikan.
 
-## Per-tile data layers
+## Data layer per tile
 
-Configured in the TileSet editor; each layer applies to every tile you paint data onto:
+Dikonfigurasi di editor TileSet; tiap layer berlaku buat semua tile yang kamu isi datanya:
 
-- **Physics layers** — collision polygons per tile. The TileSet defines layer index +
-  collision layer/mask; `TileMapLayer.collision_enabled` toggles them at the node level.
-- **Navigation layers** — navigation polygons for pathfinding. Note the docs caution that
-  built-in tile navigation has limits; consider baking a `NavigationRegion2D` for large
-  maps.
-- **Occlusion layers** — light occluder polygons per tile.
-- **Custom data layers** — named, typed values (`String`, `int`, `bool`, `Vector2`, ...).
-  Read with `tile_data.get_custom_data("name")`. Ideal for gameplay metadata
-  (`is_ladder`, `friction`, `damage`, `is_spawn`).
+- **Physics layer** — polygon collision per tile. TileSet mendefinisikan indeks layer + collision
+  layer/mask; `TileMapLayer.collision_enabled` men-toggle-nya di level node.
+- **Navigation layer** — polygon navigasi buat pathfinding. Perlu diingat, docs memperingatkan kalau
+  navigasi tile bawaan punya keterbatasan; pertimbangkan bake `NavigationRegion2D` buat map besar.
+- **Occlusion layer** — polygon light occluder per tile.
+- **Custom data layer** — nilai bernama dan bertipe (`String`, `int`, `bool`, `Vector2`, ...). Baca
+  dengan `tile_data.get_custom_data("name")`. Ideal buat metadata gameplay (`is_ladder`,
+  `friction`, `damage`, `is_spawn`).
 
-## Terrains (autotiling)
+## Terrain (autotiling)
 
-1. In the TileSet, create a **terrain set** (choose a matching mode: Match Corners and
-   Sides, Match Corners, or Match Sides).
-2. Add one or more **terrains** to that set.
-3. Paint terrain **peering bits** onto each tile's edges/corners so Godot knows how tiles
-   connect.
-4. In the TileMap panel's **Terrains** tab, paint with **Connect** (auto-connect to
-   neighbors on the layer) or **Path** (connect only along the current stroke).
+1. Di TileSet, bikin **terrain set** (pilih mode pencocokan: Match Corners and Sides, Match Corners,
+   atau Match Sides).
+2. Tambahkan satu atau lebih **terrain** ke set itu.
+3. Cat **peering bit** terrain ke tepi/sudut tiap tile biar Godot tahu cara tile tersambung.
+4. Di tab **Terrains** panel TileMap, gambar dengan **Connect** (otomatis nyambung ke tetangga di
+   layer) atau **Path** (nyambung cuma sepanjang goresan saat ini).
 
-From code:
+Dari kode:
 
 ```gdscript
 set_cells_terrain_connect(cells, terrain_set, terrain, ignore_empty_terrains)
 set_cells_terrain_path(path_cells, terrain_set, terrain, ignore_empty_terrains)
 ```
 
-Both require the TileSet to have all needed bit combinations defined; missing
-combinations yield placeholder/odd tiles.
+Dua-duanya butuh semua kombinasi bit yang diperlukan sudah didefinisikan di TileSet; kombinasi yang
+hilang menghasilkan tile placeholder/aneh.
 
-## Coordinate conversions
+## Konversi koordinat
 
 ```gdscript
 local_to_map(local_pos: Vector2) -> Vector2i   # pixel (local) -> cell
@@ -58,19 +56,18 @@ get_neighbor_cell(cell, TileSet.CELL_NEIGHBOR_RIGHT_SIDE)
 get_surrounding_cells(cell)                     # all edge neighbors
 ```
 
-For global coordinates wrap with `to_local()` / `to_global()` (Node2D methods).
+Buat koordinat global, bungkus dengan `to_local()` / `to_global()` (method Node2D).
 
-## Y-sorting (top-down depth)
+## Y-sorting (kedalaman top-down)
 
-Enable `CanvasItem.y_sort_enabled` on the `TileMapLayer` and set per-tile
-`y_sort_origin` (and the layer's `y_sort_origin`) so taller tiles and characters overlap
-correctly. The rendering quadrant optimization is bypassed for Y-sorted layers (tiles are
-grouped by Y instead).
+Nyalakan `CanvasItem.y_sort_enabled` di `TileMapLayer` dan set `y_sort_origin` per tile (dan
+`y_sort_origin` milik layer) biar tile tinggi dan karakter saling menutupi dengan benar. Optimasi
+rendering quadrant dilewati buat layer yang di-Y-sort (tile-nya dikelompokkan berdasarkan Y).
 
-## Runtime tile-data overrides
+## Override data tile saat runtime
 
-To vary a tile's data at runtime without editing the shared TileSet, override on a
-`TileMapLayer` subclass:
+Buat memvariasikan data tile saat runtime tanpa ngedit TileSet bersama, override di subclass
+`TileMapLayer`:
 
 ```gdscript
 extends TileMapLayer
@@ -83,14 +80,12 @@ func _tile_data_runtime_update(coords: Vector2i, tile_data: TileData) -> void:
     tile_data.modulate = Color(1, 0.6, 0.6)
 ```
 
-Call `notify_runtime_tile_data_update()` when the result of `_use_tile_data_runtime_update`
-should change. These updates are computationally expensive — restrict them to the few
-tiles that need them.
+Panggil `notify_runtime_tile_data_update()` kalau hasil `_use_tile_data_runtime_update` harus
+berubah. Update ini mahal secara komputasi — batasi ke sedikit tile yang memang butuh.
 
-## Migrating from the TileMap node
+## Migrasi dari node TileMap
 
-A deprecated `TileMap` node with N layers becomes N `TileMapLayer` nodes. Select the node,
-open the TileMap bottom panel, click the toolbox icon in its top-right corner and choose
-"Extract TileMap layers as individual TileMapLayer nodes". After extraction, update
-scripts: drop the leading `layer` argument from cell calls and target the specific
-`TileMapLayer` node instead.
+Node `TileMap` deprecated dengan N layer jadi N node `TileMapLayer`. Pilih node-nya, buka panel
+bawah TileMap, klik ikon toolbox di pojok kanan atas dan pilih "Extract TileMap layers as individual
+TileMapLayer nodes". Setelah diekstrak, update script: buang argumen `layer` di depan pada
+pemanggilan cell dan targetkan node `TileMapLayer` yang spesifik.

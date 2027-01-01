@@ -1,33 +1,33 @@
-# 2D controller recipes (Godot 4.x)
+# Resep controller 2D (Godot 4.x)
 
-Depth companion to `godot-2d-movement`. Coyote time, jump buffering and variable jump height
-live in the `platformer` skill.
+Pendamping mendalam buat `godot-2d-movement`. Coyote time, jump buffering, dan tinggi lompat
+variabel ada di skill `platformer`.
 
-## One-way platforms
+## Platform satu arah
 
-Tick **One Way Collision** on the platform's `CollisionShape2D` / `CollisionPolygon2D` (or set
-`one_way_collision = true`). With the default `one_way_collision_direction` of `Vector2(0, 1)`
-a body lands on top and passes through from below. The direction property is new in 4.7;
-earlier versions always use the shape's local down, so you had to rotate the node to get
-one-way walls. Raise `one_way_collision_margin` (default 1) if fast bodies drop through.
+Centang **One Way Collision** di `CollisionShape2D` / `CollisionPolygon2D` milik platform (atau set
+`one_way_collision = true`). Dengan `one_way_collision_direction` default `Vector2(0, 1)`, body
+mendarat di atas dan tembus dari bawah. Properti arah ini baru di 4.7; versi sebelumnya selalu pakai
+arah bawah lokal shape, jadi kamu harus memutar node-nya buat dapet dinding satu arah. Naikin
+`one_way_collision_margin` (default 1) kalau body yang cepat jebol ke bawah.
 
-To drop through on purpose, clear the platform's layer from the body's mask for a few physics
-frames with `set_collision_mask_value(layer, false)`, then restore it.
+Buat turun tembus dengan sengaja, hapus layer platform dari mask body selama beberapa physics frame
+dengan `set_collision_mask_value(layer, false)`, lalu kembalikan.
 
-## Moving platforms
+## Platform bergerak
 
-Make the platform an `AnimatableBody2D` and move it with an `AnimationPlayer`, a `Tween` or
-code. Keep `sync_to_physics` on (default) so it moves in step with physics. A
-`CharacterBody2D` standing on it is carried by `move_and_slide()`:
+Jadikan platform `AnimatableBody2D` dan gerakkan dengan `AnimationPlayer`, `Tween`, atau kode.
+Biarkan `sync_to_physics` nyala (default) biar geraknya seirama dengan physics. `CharacterBody2D`
+yang berdiri di atasnya ikut terbawa oleh `move_and_slide()`:
 
-- `platform_floor_layers` (default: all layers) picks which floors can carry the body.
-- `platform_on_leave` decides what happens to the platform's velocity when the body leaves:
-  `PLATFORM_ON_LEAVE_ADD_VELOCITY` (default, the body keeps the momentum),
-  `ADD_UPWARD_VELOCITY` or `DO_NOTHING`.
+- `platform_floor_layers` (default: semua layer) menentukan lantai mana yang bisa membawa body.
+- `platform_on_leave` menentukan nasib velocity platform saat body pergi:
+  `PLATFORM_ON_LEAVE_ADD_VELOCITY` (default, body mempertahankan momentumnya),
+  `ADD_UPWARD_VELOCITY` atau `DO_NOTHING`.
 
-## move_and_collide(): manual collision response
+## move_and_collide(): respons tabrakan manual
 
-Use it when you want your own response, such as a bounce, instead of sliding:
+Pakai ini kalau kamu mau respons sendiri, misalnya pantulan, ketimbang slide:
 
 ```gdscript
 func _physics_process(delta: float) -> void:
@@ -36,10 +36,10 @@ func _physics_process(delta: float) -> void:
         velocity = velocity.bounce(collision.get_normal())
 ```
 
-`KinematicCollision2D` exposes `get_normal()`, `get_collider()`, `get_position()`,
-`get_remainder()` and `get_travel()`. `move_and_collide(motion, true)` only tests the move.
+`KinematicCollision2D` menyediakan `get_normal()`, `get_collider()`, `get_position()`,
+`get_remainder()`, dan `get_travel()`. `move_and_collide(motion, true)` cuma ngetes gerakannya.
 
-## Acceleration and friction
+## Akselerasi dan friksi
 
 ```gdscript
 @export var accel := 1500.0
@@ -53,18 +53,18 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 ```
 
-With low friction the bundled test's "stops within 1 s" check can fail on purpose; raise its
-frame count rather than the friction if the slide is intended.
+Dengan friksi rendah, cek "stops within 1 s" di test bawaan bisa sengaja gagal; naikin jumlah
+frame-nya, bukan friksinya, kalau luncuran itu memang disengaja.
 
-## CharacterBody2D properties worth knowing (4.7 defaults)
+## Properti CharacterBody2D yang perlu diketahui (default 4.7)
 
-| Property | Default | Why it matters |
+| Properti | Default | Kenapa penting |
 |---|---|---|
-| `up_direction` | `Vector2.UP` | Defines floor, wall and ceiling. |
-| `floor_max_angle` | 45° (0.785 rad) | Steeper slopes count as walls. |
-| `floor_snap_length` | 1 px | Raise to stay glued when walking downhill. |
-| `floor_stop_on_slope` | true | Stops idle sliding on slopes. |
-| `floor_constant_speed` | false | True keeps speed equal uphill and downhill. |
-| `max_slides` | 4 | Collision iterations per `move_and_slide()`. |
-| `safe_margin` | 0.08 | Higher detects floors and walls more reliably, with less precision. |
-| `slide_on_ceiling` | true | False stops upward motion on ceiling hits. |
+| `up_direction` | `Vector2.UP` | Menentukan lantai, dinding, dan plafon. |
+| `floor_max_angle` | 45° (0.785 rad) | Lereng lebih curam dihitung dinding. |
+| `floor_snap_length` | 1 px | Naikin biar tetap nempel saat jalan turun. |
+| `floor_stop_on_slope` | true | Mencegah merosot diam di lereng. |
+| `floor_constant_speed` | false | True bikin kecepatan naik dan turun sama. |
+| `max_slides` | 4 | Iterasi collision per `move_and_slide()`. |
+| `safe_margin` | 0.08 | Makin tinggi, deteksi lantai dan dinding makin andal, presisi berkurang. |
+| `slide_on_ceiling` | true | False menghentikan gerak ke atas saat kena plafon. |

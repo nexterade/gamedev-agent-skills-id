@@ -1,18 +1,18 @@
-# Physics bodies & space queries reference (Godot 4.x)
+# Referensi physics body & space query (Godot 4.x)
 
-Depth companion to `godot-physics`. Use the `2D`/`3D` suffix to match your world.
+Pendamping mendalam buat `godot-physics`. Pakai sufiks `2D`/`3D` sesuai world kamu.
 
-## Body type cheat sheet
+## Cheat sheet tipe body
 
-| Node | Moves? | Simulated? | Move it by | Use for |
+| Node | Gerak? | Disimulasikan? | Digerakkan lewat | Dipakai buat |
 |------|--------|-----------|-----------|---------|
-| `StaticBody2D/3D` | No | No | (don't) | Level geometry, walls, floors |
-| `AnimatableBody2D/3D` | Yes (scripted/anim) | No | animation / `position` | Moving platforms, doors |
-| `RigidBody2D/3D` | Yes | Yes | forces / impulses / `linear_velocity` | Props, debris, balls |
-| `CharacterBody2D/3D` | Yes (scripted) | No | `velocity` + `move_and_slide()` | Players, enemies |
-| `Area2D/3D` | Yes | No (detection only) | `position` | Triggers, hurt/hitboxes, water |
+| `StaticBody2D/3D` | Nggak | Nggak | (jangan) | Geometri level, dinding, lantai |
+| `AnimatableBody2D/3D` | Ya (script/anim) | Nggak | animasi / `position` | Platform bergerak, pintu |
+| `RigidBody2D/3D` | Ya | Ya | gaya / impuls / `linear_velocity` | Properti, puing, bola |
+| `CharacterBody2D/3D` | Ya (script) | Nggak | `velocity` + `move_and_slide()` | Player, musuh |
+| `Area2D/3D` | Ya | Nggak (cuma deteksi) | `position` | Trigger, hurt/hitbox, air |
 
-## Collision layer/mask helpers
+## Helper collision layer/mask
 
 ```gdscript
 set_collision_layer_value(bit, enabled)   # 1-based bit (matches editor checkboxes)
@@ -21,10 +21,10 @@ get_collision_layer_value(bit) -> bool
 collision_layer = 0b0101                   # raw bitmask (advanced)
 ```
 
-Name layers in Project Settings > Layer Names > 2D/3D Physics so the editor checkboxes
-read like `Player`, `Walls`, `Enemies`.
+Kasih nama layer di Project Settings > Layer Names > 2D/3D Physics biar checkbox di editor kebaca
+seperti `Player`, `Walls`, `Enemies`.
 
-## RigidBody control
+## Kontrol RigidBody
 
 ```gdscript
 apply_central_impulse(v)     # instant velocity change at center of mass
@@ -36,7 +36,7 @@ freeze = true                # stop simulation; freeze_mode = FREEZE_MODE_KINEMA
 gravity_scale = 0.0          # disable gravity for this body
 ```
 
-Full control via `_integrate_forces`:
+Kontrol penuh lewat `_integrate_forces`:
 
 ```gdscript
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -44,10 +44,10 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
     # To teleport safely: state.transform = new_transform; state.linear_velocity = Vector3.ZERO
 ```
 
-Enable `contact_monitor` and set `max_contacts_reported > 0` to receive
-`body_entered`/`body_exited` on a RigidBody.
+Nyalakan `contact_monitor` dan set `max_contacts_reported > 0` buat nerima
+`body_entered`/`body_exited` di RigidBody.
 
-## Space-state queries (code-driven, no node)
+## Space-state query (lewat kode, tanpa node)
 
 ```gdscript
 var space := get_world_3d().direct_space_state
@@ -66,33 +66,34 @@ sq.transform = Transform3D(Basis(), global_position)
 var hits := space.intersect_shape(sq, 32)  # array of {collider, rid, shape}
 ```
 
-`intersect_point` (point picks) and `cast_motion`/`collide_shape` (swept and contact tests)
-exist on both the 2D and 3D space states. Space-state queries must run during physics (`_physics_process`) for valid data.
+`intersect_point` (pilih titik) dan `cast_motion`/`collide_shape` (test sweep dan kontak) ada di
+space state 2D maupun 3D. Space-state query harus jalan saat physics (`_physics_process`) biar
+datanya valid.
 
-## RayCast node tips
+## Tips node RayCast
 
-- Set `target_position` (relative to the node) and `enabled = true`.
+- Set `target_position` (relatif terhadap node) dan `enabled = true`.
 - `is_colliding()`, `get_collider()`, `get_collision_point()`, `get_collision_normal()`.
-- `collide_with_areas` / `collide_with_bodies` toggle what it detects.
-- After moving the ray within a frame, call `force_raycast_update()` before reading.
-- `add_exception(node)` / `add_exception_rid(rid)` to skip specific colliders.
+- `collide_with_areas` / `collide_with_bodies` mengatur apa yang dideteksi.
+- Setelah mindahin ray dalam satu frame, panggil `force_raycast_update()` sebelum baca.
+- `add_exception(node)` / `add_exception_rid(rid)` buat ngelewatin collider tertentu.
 
-## Joints
+## Joint
 
-`PinJoint`, `HingeJoint`, `SliderJoint`, `Generic6DOFJoint` (3D) and `PinJoint2D`,
-`GrooveJoint2D`, `DampedSpringJoint2D` (2D) connect two bodies. Assign `node_a`/`node_b`
-to the bodies' paths. Use for ragdolls, chains, vehicles, swinging platforms.
+`PinJoint`, `HingeJoint`, `SliderJoint`, `Generic6DOFJoint` (3D) dan `PinJoint2D`,
+`GrooveJoint2D`, `DampedSpringJoint2D` (2D) menghubungkan dua body. Assign `node_a`/`node_b` ke path
+body-nya. Pakai buat ragdoll, rantai, kendaraan, platform berayun.
 
 ## One-way collision
 
-On a `CollisionShape2D`/`CollisionPolygon2D`, enable **one_way_collision** so bodies pass
-from one side only (platforms). The shape blocks motion along
-`one_way_collision_direction` (Godot 4.7+, default `Vector2(0, 1)`: things land on top and
-pass through from below); before 4.7 that local-down direction is fixed.
+Di `CollisionShape2D`/`CollisionPolygon2D`, nyalakan **one_way_collision** biar body cuma bisa lewat
+dari satu sisi (platform). Shape memblokir gerakan sepanjang `one_way_collision_direction` (Godot
+4.7+, default `Vector2(0, 1)`: benda mendarat di atas dan tembus dari bawah); sebelum 4.7 arah bawah
+lokal itu tetap.
 
-## Areas with physics influence
+## Area yang memengaruhi physics
 
-An `Area` can override gravity/damping in its region (`gravity_space_override` +
-`gravity`, `linear_damp_space_override` + `linear_damp`; a value does nothing while its
-override mode is `SPACE_OVERRIDE_DISABLED`, the default) — useful for water, wind, or
-low-gravity zones affecting any RigidBody inside.
+`Area` bisa meng-override gravity/damping di wilayahnya (`gravity_space_override` + `gravity`,
+`linear_damp_space_override` + `linear_damp`; nilainya nggak ngefek selama override mode-nya
+`SPACE_OVERRIDE_DISABLED`, yaitu default) — berguna buat air, angin, atau zona gravitasi rendah yang
+memengaruhi RigidBody apa pun di dalamnya.

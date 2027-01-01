@@ -9,49 +9,48 @@ description: >
 
 # Godot TileMap (4.x TileMapLayer)
 
-Author tile levels with `TileMapLayer` + `TileSet`, attach per-tile collision and data,
-autotile with terrains, and edit cells at runtime. Targets **Godot 4.8**, where
-`TileMapLayer` replaces the deprecated `TileMap` node (see Version notes).
+Susun level tile dengan `TileMapLayer` + `TileSet`, pasang collision dan data per tile, autotile
+dengan terrain, dan edit cell saat runtime. Targetnya **Godot 4.8**, di mana `TileMapLayer`
+menggantikan node `TileMap` yang deprecated (lihat Version notes).
 
-## When to use
+## Kapan dipakai
 
-- 2D levels on a tile grid, configuring a `TileSet` (collision, navigation, custom data,
-  terrains), or reading/writing tiles from code.
-- Migrating a `TileMap` node (one node, many layers) to `TileMapLayer` nodes.
+- Level 2D di grid tile, konfigurasi `TileSet` (collision, navigation, custom data, terrain), atau
+  baca/tulis tile dari kode.
+- Migrasi node `TileMap` (satu node, banyak layer) ke node `TileMapLayer`.
 
-**When *not* to use:** moving the player across tiles → `godot-2d-movement`; general
-bodies and raycasts → `godot-physics`; generation algorithms → `procedural-gen`; level
-design practice → `level-design`; 3D grids → `godot-3d-essentials` (GridMap).
+**Kapan *nggak* dipakai:** menggerakkan player di atas tile → `godot-2d-movement`; body dan raycast
+umum → `godot-physics`; algoritma generasi → `procedural-gen`; praktik desain level →
+`level-design`; grid 3D → `godot-3d-essentials` (GridMap).
 
-## Core workflow
+## Alur kerja
 
-1. **One `TileMapLayer` per layer** (background, walls, foreground), grouped under a
-   `Node2D`. All layers share one `TileSet` saved as an external `.tres`.
-2. **Build the TileSet.** With a connected editor use the TileSet panel. Otherwise,
-   generate the `.tres` with a headless tool script (Pattern 1). Read back the source ID,
-   atlas coordinates and layer names to verify the saved resource.
-3. **Add data layers on the TileSet**: physics layers (collision polygons plus their
-   collision layer/mask bits), navigation layers, occlusion, and typed custom data layers
-   (`damage: int`, `is_ladder: bool`).
-4. **Place tiles from code** with `set_cell`, `set_cells_terrain_connect` or
-   `set_cells_terrain_path`. The cells in a `.tscn` are an encoded `tile_map_data`
-   byte array. Use a generator script or the editor's painting tools.
-5. **Per-layer collision/navigation** are on by default (`collision_enabled` /
-   `navigation_enabled` = `true` on each `TileMapLayer`); turn them off on decorative layers
-   that should not collide or carry navigation.
-6. **Check before you finish.**
-   - Run the `godot-nodes-scenes` skill's `scripts/check_godot_project.py <project-dir>`
-     to catch a TileSet `.tres` whose texture or script path is broken.
-   - Prove the tiles behave with a headless test (Pattern 4): on a fresh checkout run
-     `godot --headless --path . --import` first so the tile texture is imported, then
-     `godot --headless --path . --script res://tests/test_tiles.gd`, and read the exit
-     code. For a visual check use `godot --path . --debug-collisions` and inspect
-     seams and wall shapes. With no editor available, report which checks ran and which
-     tiles still need an engine test.
+1. **Satu `TileMapLayer` per layer** (background, dinding, foreground), dikelompokkan di bawah
+   `Node2D`. Semua layer berbagi satu `TileSet` yang disimpan sebagai `.tres` eksternal.
+2. **Bangun TileSet.** Kalau ada editor tersambung, pakai panel TileSet. Kalau nggak, generate
+   `.tres` dengan tool script headless (Pattern 1). Baca balik source ID, atlas coordinate, dan nama
+   layer buat memverifikasi resource yang tersimpan.
+3. **Tambahkan data layer di TileSet**: physics layer (polygon collision plus bit layer/mask-nya),
+   navigation layer, occlusion, dan custom data layer bertipe (`damage: int`, `is_ladder: bool`).
+4. **Taruh tile dari kode** dengan `set_cell`, `set_cells_terrain_connect`, atau
+   `set_cells_terrain_path`. Cell di `.tscn` itu byte array `tile_map_data` yang di-encode. Pakai
+   generator script atau alat gambar di editor.
+5. **Collision/navigation per layer** nyala secara default (`collision_enabled` /
+   `navigation_enabled` = `true` di tiap `TileMapLayer`); matikan di layer dekoratif yang nggak
+   perlu tabrakan atau membawa navigasi.
+6. **Cek sebelum selesai.**
+   - Jalankan `scripts/check_godot_project.py <project-dir>` dari skill `godot-nodes-scenes` buat
+     nangkep `.tres` TileSet yang path texture atau script-nya rusak.
+   - Buktikan tile-nya berperilaku benar dengan test headless (Pattern 4): di checkout baru jalankan
+     `godot --headless --path . --import` dulu biar texture tile ke-import, lalu
+     `godot --headless --path . --script res://tests/test_tiles.gd`, dan baca exit code-nya. Buat cek
+     visual pakai `godot --path . --debug-collisions` dan periksa sambungan serta bentuk dinding.
+     Kalau nggak ada editor, laporkan cek mana yang jalan dan tile mana yang masih butuh test di
+     engine.
 
 ## Patterns
 
-### 1. Generate a TileSet `.tres` in code
+### 1. Generate `.tres` TileSet lewat kode
 
 ```gdscript
 # res://tools/make_tileset.gd
@@ -83,10 +82,10 @@ func _initialize() -> void:
     quit(0 if err == OK else 1)
 ```
 
-Add the source to the TileSet before `create_tile`, so the tile's data knows the TileSet's
-physics and custom data layers. Polygon points are relative to the cell centre.
+Tambahkan source ke TileSet sebelum `create_tile`, biar data tile-nya tahu physics layer dan custom
+data layer milik TileSet. Titik polygon relatif terhadap pusat cell.
 
-### 2. Mouse position to a cell, then read custom data
+### 2. Posisi mouse ke cell, lalu baca custom data
 
 ```gdscript
 extends TileMapLayer
@@ -102,7 +101,7 @@ func _unhandled_input(event: InputEvent) -> void:
             print("Cell %s deals %d damage" % [cell, dmg])
 ```
 
-### 3. Place, erase and autotile at runtime
+### 3. Taruh, hapus, dan autotile saat runtime
 
 ```gdscript
 func place_wall(cell: Vector2i) -> void:
@@ -115,7 +114,7 @@ func fill_with_grass(cells: Array[Vector2i]) -> void:
     set_cells_terrain_connect(cells, 0, 0, true)   # terrain set 0, terrain 0
 ```
 
-### 4. Headless test: a placed wall has collision and data
+### 4. Test headless: dinding yang ditaruh punya collision dan data
 
 ```gdscript
 # res://tests/test_tiles.gd
@@ -140,51 +139,50 @@ func _initialize() -> void:
 
 ## Gotchas
 
-- **`TileMap` node is deprecated since 4.3.** Use one `TileMapLayer` per layer. Old calls
-  with a leading `layer` argument (`set_cell(layer, ...)`) do not apply to `TileMapLayer`.
-- **`local_to_map` needs layer-local coordinates.** Convert a world position with
-  `to_local(...)` first. A mouse event's `position` is in viewport pixels, so it breaks as
-  soon as a `Camera2D` scrolls or zooms; use `make_input_local(event)` or
-  `get_local_mouse_position()`.
-- **`get_cell_tile_data` returns `null`** for empty cells and non-atlas sources; check
-  before `get_custom_data`.
-- **Custom data is typed and named.** Reading a layer name that doesn't exist errors;
-  define the layer on the TileSet first.
-- **"Cannot create tile. The tile is outside the texture..."** → the atlas has no texture
-  yet, the coordinates fall outside it, or a tile already covers that space. Set
-  `texture` and `texture_region_size` before `create_tile`.
-- **Terrains need every combination defined.** `set_cells_terrain_connect` places odd or
-  placeholder tiles when the TileSet's peering bits are incomplete.
-- **Runtime edits are batched** to the end of the frame. Call `update_internals()` only if
-  you must read updated internals immediately (expensive in loops).
-- **Collision not working?** Check `collision_enabled` on the layer, that the tile has a
-  polygon on a physics layer, and that the physics layer's bits match your bodies' masks.
+- **Node `TileMap` deprecated sejak 4.3.** Pakai satu `TileMapLayer` per layer. Pemanggilan lama
+  dengan argumen `layer` di depan (`set_cell(layer, ...)`) nggak berlaku buat `TileMapLayer`.
+- **`local_to_map` butuh koordinat lokal layer.** Konversi posisi world dengan `to_local(...)` dulu.
+  `position` dari event mouse dalam piksel viewport, jadi langsung salah begitu `Camera2D` scroll
+  atau zoom; pakai `make_input_local(event)` atau `get_local_mouse_position()`.
+- **`get_cell_tile_data` mengembalikan `null`** buat cell kosong dan source non-atlas; cek dulu
+  sebelum `get_custom_data`.
+- **Custom data itu bertipe dan bernama.** Baca nama layer yang nggak ada bakal error; definisikan
+  layer-nya di TileSet dulu.
+- **"Cannot create tile. The tile is outside the texture..."** → atlas-nya belum punya texture,
+  koordinatnya di luar texture, atau udah ada tile yang nempatin ruang itu. Set `texture` dan
+  `texture_region_size` sebelum `create_tile`.
+- **Terrain butuh semua kombinasi didefinisikan.** `set_cells_terrain_connect` menaruh tile aneh
+  atau placeholder kalau peering bit di TileSet belum lengkap.
+- **Edit saat runtime di-batch** ke akhir frame. Panggil `update_internals()` cuma kalau harus
+  langsung baca internal yang udah di-update (mahal di dalam loop).
+- **Collision nggak jalan?** Cek `collision_enabled` di layer, tile punya polygon di physics layer,
+  dan bit physics layer cocok dengan mask body kamu.
 
 ## References
 
-- Read `references/tileset-and-terrains.md` when you need atlas vs scene-collection
-  sources, the per-tile data layer types, terrain set modes and painting, coordinate
-  helpers, Y-sorting, runtime tile-data overrides, or the TileMap-to-TileMapLayer
-  migration steps.
+- Baca `references/tileset-and-terrains.md` kalau butuh source atlas vs scene-collection, tipe data
+  layer per tile, mode dan painting terrain set, helper koordinat, Y-sorting, override data tile
+  saat runtime, atau langkah migrasi TileMap ke TileMapLayer.
 
 ## Related skills
 
-- `godot-2d-movement` for characters that walk on these tiles.
-- `godot-physics` for the collision layers/masks tile collisions take part in.
-- `procedural-gen` for generating the cell layout.
-- `create-game-assets` for drawing the tile sheet.
-- `level-design` / `roguelike` for design practice and grid-based genres.
+- `godot-2d-movement` buat karakter yang jalan di atas tile ini.
+- `godot-physics` buat collision layer/mask yang diikuti collision tile.
+- `procedural-gen` buat generate layout cell.
+- `create-game-assets` buat gambar tile sheet.
+- `level-design` / `roguelike` buat praktik desain dan genre berbasis grid.
 
 ## Version notes
 
-Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
-reference, and its GDScript snippets were compile-checked on a 4.8 headless binary,
-with errors only for names your project supplies (API cheat sheets were checked name by name against the 4.8 class reference).
+Terakhir diverifikasi: 2026-12-16 terhadap Godot 4.8-stable: catatan di bawah cocok dengan class
+reference 4.8, dan snippet GDScript-nya sudah dicek kompilasi di binary headless 4.8, dengan error
+cuma untuk nama yang disediakan proyek kamu (cheat sheet API dicek nama per nama terhadap class
+reference 4.8).
 
-- `TileMap` has been deprecated in favor of `TileMapLayer` since 4.3.
-- `TileMapLayer.tile_map_data` is stored as a `PackedByteArray` in scenes.
+- `TileMap` udah deprecated dan digantikan `TileMapLayer` sejak 4.3.
+- `TileMapLayer.tile_map_data` disimpan sebagai `PackedByteArray` di scene.
 
-Sources: [TileMapLayer @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileMapLayer.xml),
+Sumber: [TileMapLayer @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileMapLayer.xml),
 [TileSet @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileSet.xml),
 [TileSetAtlasSource @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileSetAtlasSource.xml),
 [tile_map_layer.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/tile_map_layer.cpp),

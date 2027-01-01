@@ -10,36 +10,38 @@ description: >
 
 # Godot 2D Movement (4.x)
 
-Write `CharacterBody2D` controllers that land, run, jump and slide the way the engine expects,
-then prove it with a headless test. Targets **Godot 4.8**; check `config/features` in
-`project.godot` and keep an older project on its own version.
+Tulis controller `CharacterBody2D` yang mendarat, lari, lompat, dan meluncur sesuai yang diharapkan
+engine, lalu buktikan dengan test headless. Targetnya **Godot 4.8**; cek `config/features` di
+`project.godot` dan biarkan proyek lama tetap di versinya sendiri.
 
-## Workflow
+## Alur kerja
 
-1. **Read the scene first.** Open the player `.tscn`: the root should be a `CharacterBody2D`
-   with a `CollisionShape2D`/`CollisionPolygon2D` child, and the action names the script uses
-   must exist under `[input]` in `project.godot`.
-2. **Pick the motion mode.** Platformers keep the default `MOTION_MODE_GROUNDED`; top-down
-   games set `MOTION_MODE_FLOATING`, which has no floor or ceiling: every collision counts as
-   a wall (`is_on_wall()`, `get_wall_normal()`), and slides keep a constant speed.
-3. **Set `velocity`, then call `move_and_slide()` once per `_physics_process()`.** It takes no
-   arguments, applies the physics delta itself, and writes back the velocity after collisions.
-4. **Read results after the call:** `is_on_floor()`, `is_on_wall()`, `get_wall_normal()`,
-   `get_slide_collision(i)`. They describe the last `move_and_slide()`, not the current frame.
-5. **Hand off feel.** Coyote time, jump buffering, variable jump height and apex tuning belong
-   to `platformer`; this skill supplies the Godot hooks they read (`is_on_floor()`, `velocity`).
-6. **Verify before you finish** (paths are relative to this skill's folder):
-   - If `godot-nodes-scenes` is installed, run `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
-     after adding or moving scenes and scripts; fix every `ERROR`.
-   - Copy `assets/test_character_controller.gd` to `res://tests/`, set the action names at
-     the top to the project's, and run
+1. **Baca scene-nya dulu.** Buka `.tscn` player: root-nya harus `CharacterBody2D` dengan child
+   `CollisionShape2D`/`CollisionPolygon2D`, dan nama action yang dipakai script harus ada di bawah
+   `[input]` di `project.godot`.
+2. **Pilih motion mode.** Platformer tetap pakai default `MOTION_MODE_GROUNDED`; game top-down set
+   `MOTION_MODE_FLOATING`, yang nggak punya lantai atau plafon: tiap tabrakan dihitung sebagai
+   dinding (`is_on_wall()`, `get_wall_normal()`), dan slide menjaga kecepatan konstan.
+3. **Set `velocity`, lalu panggil `move_and_slide()` sekali per `_physics_process()`.** Dia nggak
+   nerima argumen, menerapkan delta physics sendiri, dan menulis balik velocity setelah tabrakan.
+4. **Baca hasilnya setelah pemanggilan:** `is_on_floor()`, `is_on_wall()`, `get_wall_normal()`,
+   `get_slide_collision(i)`. Semuanya menggambarkan `move_and_slide()` terakhir, bukan frame saat
+   ini.
+5. **Oper urusan rasa.** Coyote time, jump buffering, tinggi lompat variabel, dan tuning puncak
+   lompatan itu bagian `platformer`; skill ini nyediain hook Godot yang mereka baca
+   (`is_on_floor()`, `velocity`).
+6. **Verifikasi sebelum selesai** (path relatif terhadap folder skill ini):
+   - Kalau `godot-nodes-scenes` terpasang, jalankan `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
+     setelah nambah atau mindahin scene dan script; benerin semua `ERROR`.
+   - Copy `assets/test_character_controller.gd` ke `res://tests/`, set nama action di bagian atas
+     sesuai proyek, lalu jalankan
      `godot --headless --path <project> --script res://tests/test_character_controller.gd -- res://player.tscn`.
-     Exit 0 means the body landed, jumped and ran (or, floating, moved on both axes without
-     drifting); each `FAIL` line names the behaviour that broke. On a fresh checkout run
-     `godot --headless --path <project> --import` first. To keep it in CI, use
+     Exit 0 artinya body-nya mendarat, lompat, dan lari (atau, kalau floating, bergerak di dua sumbu
+     tanpa drifting); tiap baris `FAIL` menyebut perilaku yang rusak. Di checkout baru jalankan
+     `godot --headless --path <project> --import` dulu. Biar tetap jalan di CI, pakai
      `godot-gdscript-headless-testing`.
-   - If the user wants feel signed off, ask them to play and report jump height and how fast
-     the character stops; the test only proves the mechanics.
+   - Kalau user mau rasa geraknya disetujui, minta mereka mainin dan laporin tinggi lompatan serta
+     seberapa cepat karakternya berhenti; test-nya cuma membuktikan mekaniknya.
 
 ## Patterns
 
@@ -67,9 +69,9 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 ```
 
-For a tunable fall speed that ignores the project setting, replace `get_gravity()` with an
-exported `Vector2(0, gravity)`. For weight, ramp with `move_toward(velocity.x, dir * speed,
-accel * delta)`; the reference has the full version.
+Buat kecepatan jatuh yang bisa di-tune dan mengabaikan setting proyek, ganti `get_gravity()` dengan
+`Vector2(0, gravity)` yang di-export. Biar ada bobotnya, naikin bertahap dengan
+`move_toward(velocity.x, dir * speed, accel * delta)`; versi lengkapnya ada di referensi.
 
 ### 2. Top-down 8-direction movement
 
@@ -87,7 +89,7 @@ func _physics_process(_delta: float) -> void:
     move_and_slide()
 ```
 
-### 3. React to what the body touched
+### 3. Bereaksi ke apa yang disentuh body
 
 ```gdscript
 func _physics_process(delta: float) -> void:
@@ -101,61 +103,61 @@ func _physics_process(delta: float) -> void:
 
 ## Gotchas
 
-- **The character crawls** → `velocity` was multiplied by `delta`. `move_and_slide()` already
-  scales by the physics step; only `move_and_collide()` takes a per-frame motion.
-- **`is_on_floor()` is always false** → the body is in `MOTION_MODE_FLOATING`, `up_direction`
-  is not `Vector2.UP`, there is no collision shape, the floor's layer is not in this body's
-  mask, or `move_and_slide()` has not run yet this tick (it reports the last call).
-- **It falls through the floor or teleports** → code moves it with `position +=` or
-  `global_position =`, which skips collision. Move through `velocity` only; teleport only for
-  respawns.
-- **Motion jitters or depends on frame rate** → movement runs in `_process()`. Use
-  `_physics_process()`; for smooth visuals at high refresh rates turn on
-  `physics/common/physics_interpolation` rather than moving the body in `_process()`.
-- **A moving platform slides out from under the character** → it is a `StaticBody2D`, which
-  reports no velocity when moved. Make it an `AnimatableBody2D`.
-- **Sliding down slopes while idle** → keep `floor_stop_on_slope` on (default) and raise
-  `floor_snap_length` (default 1 px) so the body sticks when walking downhill. Slopes steeper
-  than `floor_max_angle` (default 45°) count as walls.
-- **3.x code will not parse** → `move_and_slide(velocity, Vector2.UP)` is gone; set
-  `velocity` and `up_direction` as properties and call `move_and_slide()` with no arguments.
-- **`The InputMap action "jump" doesn't exist` in the log, and the character ignores input** →
-  the action is missing from `project.godot`. The bundled test adds blank actions it cannot
-  find and prints a `note:` line, so it can pass while the game fails; read the notes and fix
-  the Input Map.
+- **Karakternya merayap** → `velocity` dikalikan `delta`. `move_and_slide()` udah menskalakan dengan
+  physics step; cuma `move_and_collide()` yang nerima gerakan per frame.
+- **`is_on_floor()` selalu false** → body-nya di `MOTION_MODE_FLOATING`, `up_direction` bukan
+  `Vector2.UP`, nggak ada collision shape, layer lantai nggak ada di mask body ini, atau
+  `move_and_slide()` belum jalan di tick ini (dia melaporkan pemanggilan terakhir).
+- **Dia tembus lantai atau teleport** → kode menggerakkannya dengan `position +=` atau
+  `global_position =`, yang melewati collision. Gerakin cuma lewat `velocity`; teleport cuma buat
+  respawn.
+- **Gerakan jitter atau tergantung frame rate** → movement jalan di `_process()`. Pakai
+  `_physics_process()`; buat visual mulus di refresh rate tinggi, nyalakan
+  `physics/common/physics_interpolation` ketimbang menggerakkan body di `_process()`.
+- **Platform bergerak lolos dari bawah karakter** → itu `StaticBody2D`, yang nggak melaporkan
+  velocity saat digerakkan. Jadikan `AnimatableBody2D`.
+- **Merosot di tanjakan pas diam** → biarkan `floor_stop_on_slope` nyala (default) dan naikin
+  `floor_snap_length` (default 1 px) biar body tetap nempel saat jalan turun. Lereng yang lebih
+  curam dari `floor_max_angle` (default 45°) dihitung sebagai dinding.
+- **Kode 3.x nggak bisa di-parse** → `move_and_slide(velocity, Vector2.UP)` udah nggak ada; set
+  `velocity` dan `up_direction` sebagai properti dan panggil `move_and_slide()` tanpa argumen.
+- **`The InputMap action "jump" doesn't exist` di log, dan karakternya nyuekin input** → action-nya
+  nggak ada di `project.godot`. Test bawaan menambahkan action kosong yang nggak ketemu dan
+  nge-print baris `note:`, jadi bisa lolos padahal game-nya gagal; baca note-nya dan benerin Input
+  Map.
 
 ## References
 
-- Read `references/controller-recipes.md` for one-way platforms (including the 4.7
-  `one_way_collision_direction`), moving platforms, `move_and_collide()` bounces, acceleration
-  ramps and the main `CharacterBody2D` properties.
-- `assets/test_character_controller.gd` is the headless behaviour test used in step 6.
+- Baca `references/controller-recipes.md` buat platform satu arah (termasuk
+  `one_way_collision_direction` di 4.7), platform bergerak, pantulan `move_and_collide()`, ramp
+  akselerasi, dan properti utama `CharacterBody2D`.
+- `assets/test_character_controller.gd` adalah test perilaku headless yang dipakai di langkah 6.
 
 ## Related skills
 
-- `platformer`: coyote time, jump buffering, variable jump and jump feel on top of Pattern 1.
-- `godot-physics`: collision layers and masks, areas, raycasts, rigid bodies, 3D characters.
-- `physics-tuning`: engine-neutral tunnelling and jitter diagnosis.
-- `godot-animation`: driving sprites and state machines from `velocity` and floor state.
-- `camera-systems`: a follow camera for this character.
-- `godot-gdscript-headless-testing`: running the controller test in CI.
+- `platformer`: coyote time, jump buffering, lompat variabel, dan rasa lompat di atas Pattern 1.
+- `godot-physics`: collision layer dan mask, area, raycast, rigid body, karakter 3D.
+- `physics-tuning`: diagnosis tunnelling dan jitter yang netral engine.
+- `godot-animation`: menggerakkan sprite dan state machine dari `velocity` dan status lantai.
+- `camera-systems`: kamera yang ngikutin karakter ini.
+- `godot-gdscript-headless-testing`: menjalankan test controller di CI.
 
 ## Version notes
 
-[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+[Migrasi Godot 4.8](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-New projects ignore gamepad input when unfocused by default.
-Check `input_devices/joypads/ignore_joypad_on_unfocused_application` and retry with the
-game window focused before changing controller code.
+Proyek baru secara default mengabaikan input gamepad saat nggak fokus.
+Cek `input_devices/joypads/ignore_joypad_on_unfocused_application` dan coba lagi dengan window game
+dalam keadaan fokus sebelum ngubah kode controller.
 
-Last verified: 2026-12-16 on Godot 4.8-stable: the controller patterns and
-`assets/test_character_controller.gd` pass the repo's headless tests, its GDScript snippets
-were compile-checked on a 4.8 headless binary, with errors only for names your project supplies, and the notes below
-match the 4.8 class reference.
+Terakhir diverifikasi: 2026-12-16 di Godot 4.8-stable: pola controller dan
+`assets/test_character_controller.gd` lolos test headless repo, snippet GDScript-nya sudah dicek
+kompilasi di binary headless 4.8, dengan error cuma untuk nama yang disediakan proyek kamu, dan
+catatan di bawah cocok dengan class reference 4.8.
 
-- `CollisionShape2D`/`CollisionPolygon2D.one_way_collision_direction` is new in 4.7 (default
-  `Vector2(0, 1)`); earlier versions always block from the shape's local up side.
-- `get_gravity()` on physics bodies exists since 4.3.
-- Sources: [Godot releases](https://github.com/godotengine/godot/releases),
+- `CollisionShape2D`/`CollisionPolygon2D.one_way_collision_direction` baru di 4.7 (default
+  `Vector2(0, 1)`); versi sebelumnya selalu memblokir dari sisi atas lokal shape.
+- `get_gravity()` di physics body ada sejak 4.3.
+- Sumber: [Godot releases](https://github.com/godotengine/godot/releases),
   [CharacterBody2D](https://docs.godotengine.org/en/stable/classes/class_characterbody2d.html),
   [Using CharacterBody2D](https://docs.godotengine.org/en/stable/tutorials/physics/using_character_body_2d.html).
