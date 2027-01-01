@@ -9,33 +9,33 @@ description: >
 
 # Godot UI / Control nodes (4.x)
 
-Lay out responsive UI with `Control` anchors and `Container` nodes, style it with a
-`Theme`, make it navigable by keyboard and gamepad, and prove the layout holds at more
-than one screen size. Targets **Godot 4.8** (see Version notes). For design across screens,
-such as restoring focus after closing settings, see `game-ui-ux`.
+Tata UI responsif dengan anchor `Control` dan node `Container`, gayakan dengan `Theme`, bikin bisa
+dinavigasi pakai keyboard dan gamepad, dan buktikan layout-nya bertahan di lebih dari satu ukuran
+layar. Targetnya **Godot 4.8** (lihat Version notes). Buat desain lintas layar, misalnya
+mengembalikan focus setelah menutup settings, lihat `game-ui-ux`.
 
-## When to use
+## Kapan dipakai
 
-- HUDs, menus, inventories, dialog boxes or settings screens built from `Control` nodes;
-  UI that must adapt to window size; theming; focus navigation for controller/keyboard.
+- HUD, menu, inventory, kotak dialog, atau layar settings yang dibangun dari node `Control`; UI yang
+  harus menyesuaikan ukuran window; theming; navigasi focus buat controller/keyboard.
 
-**When *not* to use:** in-world `Node2D`/sprites → `godot-nodes-scenes`; UI tweens →
-`godot-animation`; rebinding → `input-systems`; card hands and VN text boxes →
+**Kapan *nggak* dipakai:** `Node2D`/sprite di dalam world → `godot-nodes-scenes`; tween UI →
+`godot-animation`; rebinding → `input-systems`; tangan kartu dan kotak teks VN →
 `card-game` / `visual-novel`.
 
-## Core workflow
+## Alur kerja
 
-1. **Read the stretch settings first.** `project.godot` `[display]` holds
-   `window/size/viewport_width`/`viewport_height` (base size, default 1152x648),
-   `window/stretch/mode` (`canvas_items` is the usual choice for UI-heavy games) and
-   `window/stretch/aspect` (`expand` lets UI use extra width or height). Layout bugs on
-   other screens usually start here.
-2. **Use `Control` nodes for UI**, not `Node2D`, and put HUDs under a `CanvasLayer` so the
-   game camera does not move them.
-3. **Anchor top-level panels; let Containers place their children.** Outside containers,
-   set anchors with presets (`set_anchors_and_offsets_preset()`). Inside a `VBoxContainer`,
-   `HBoxContainer`, `GridContainer` or `MarginContainer`, the container owns position and
-   size; steer it with `size_flags_*`. In a `.tscn`, a Full Rect panel reads:
+1. **Baca setting stretch dulu.** `[display]` di `project.godot` menyimpan
+   `window/size/viewport_width`/`viewport_height` (ukuran dasar, default 1152x648),
+   `window/stretch/mode` (`canvas_items` pilihan umum buat game yang berat di UI), dan
+   `window/stretch/aspect` (`expand` bikin UI bisa pakai lebar atau tinggi ekstra). Bug layout di
+   layar lain biasanya berawal dari sini.
+2. **Pakai node `Control` buat UI**, bukan `Node2D`, dan taruh HUD di bawah `CanvasLayer` biar
+   kamera game nggak menggesernya.
+3. **Anchor panel level atas; biarkan Container yang nata child-nya.** Di luar container, set anchor
+   pakai preset (`set_anchors_and_offsets_preset()`). Di dalam `VBoxContainer`, `HBoxContainer`,
+   `GridContainer`, atau `MarginContainer`, container yang pegang posisi dan ukuran; arahkan dengan
+   `size_flags_*`. Di `.tscn`, panel Full Rect bentuknya:
 
    ```ini
    [node name="PauseMenu" type="Control"]
@@ -46,35 +46,35 @@ such as restoring focus after closing settings, see `game-ui-ux`.
    grow_vertical = 2
    ```
 
-   Keep whatever `layout_mode` line Godot wrote; it records whether anchors or a parent
-   container drive the node.
-4. **Style with one `Theme`.** Set a project-wide theme with `gui/theme/custom="res://ui/theme.tres"`
-   in `project.godot`, or assign `theme` on the top Control; children inherit it. Use
-   per-node `add_theme_*_override` only for exceptions.
-5. **Wire focus.** Give the first button focus when a menu opens (`grab_focus()`), keep
-   `focus_mode = FOCUS_ALL` on anything a gamepad must reach, and set
-   `focus_neighbor_*` only where the automatic geometry guess is wrong.
-6. **Connect signals** (`pressed`, `toggled`, `text_submitted`, `value_changed`).
-7. **Check before you finish.**
-   - Run the layout test (Pattern 4) headless:
-     `godot --headless --path . --script res://tests/test_ui_layout.gd` and read the exit
-     code. It flags controls pushed off-screen and menus with nothing focused, at each size.
-   - Run the `godot-nodes-scenes` skill's `scripts/check_godot_project.py <project-dir>` if you edited
-     `.tscn`/`.tres` files (themes, StyleBoxes, fonts).
-   - For a picture, on a machine with a GPU (not `--headless`), capture frames and look
-     at them. Movie Maker takes the frame size from Window Width/Height Override, not
-     `--resolution`, and crops any other window shape to fit. Put the size in an
-     `override.cfg` next to `project.godot` (`[display]`,
-     `window/size/window_width_override=2560`, `window/size/window_height_override=1080`),
-     run `godot --path . --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
-     (it writes numbered PNGs next to that path), repeat at 1280x720, then delete `override.cfg`.
-   - Exercise focus in Play mode using `ui_down`, `ui_right` and `ui_accept` as
-     applicable. Open and dismiss a modal, then check `gui_get_focus_owner()` on
-     the viewport. Recorded actions test menu behavior. Report any untested hardware.
+   Biarkan baris `layout_mode` apa pun yang ditulis Godot; itu mencatat apakah node digerakkan
+   anchor atau container parent.
+4. **Gayakan dengan satu `Theme`.** Set theme seluruh proyek dengan
+   `gui/theme/custom="res://ui/theme.tres"` di `project.godot`, atau assign `theme` di Control
+   paling atas; child mewarisinya. Pakai `add_theme_*_override` per node cuma buat pengecualian.
+5. **Sambungkan focus.** Kasih focus ke tombol pertama saat menu kebuka (`grab_focus()`), biarkan
+   `focus_mode = FOCUS_ALL` di apa pun yang harus bisa dijangkau gamepad, dan set `focus_neighbor_*`
+   cuma di tempat tebakan geometri otomatisnya salah.
+6. **Connect signal** (`pressed`, `toggled`, `text_submitted`, `value_changed`).
+7. **Cek sebelum selesai.**
+   - Jalankan test layout (Pattern 4) secara headless:
+     `godot --headless --path . --script res://tests/test_ui_layout.gd` dan baca exit code-nya. Dia
+     menandai control yang terdorong keluar layar dan menu tanpa focus, di tiap ukuran.
+   - Jalankan `scripts/check_godot_project.py <project-dir>` dari skill `godot-nodes-scenes` kalau
+     kamu ngedit file `.tscn`/`.tres` (theme, StyleBox, font).
+   - Buat gambar, di mesin dengan GPU (bukan `--headless`), tangkap frame dan lihat. Movie Maker
+     ngambil ukuran frame dari Window Width/Height Override, bukan `--resolution`, dan memotong
+     bentuk window lain biar pas. Taruh ukurannya di `override.cfg` di sebelah `project.godot`
+     (`[display]`, `window/size/window_width_override=2560`,
+     `window/size/window_height_override=1080`), jalankan
+     `godot --path . --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
+     (dia menulis PNG bernomor di sebelah path itu), ulangi di 1280x720, lalu hapus `override.cfg`.
+   - Uji focus di Play mode pakai `ui_down`, `ui_right`, dan `ui_accept` sesuai kebutuhan. Buka dan
+     tutup sebuah modal, lalu cek `gui_get_focus_owner()` di viewport. Action yang direkam ngetes
+     perilaku menu. Laporkan hardware apa pun yang belum dites.
 
 ## Patterns
 
-### 1. Full Rect from code (anchors *and* offsets)
+### 1. Full Rect dari kode (anchor *dan* offset)
 
 ```gdscript
 extends Control
@@ -85,7 +85,7 @@ func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 ```
 
-### 2. A menu from containers, with initial focus
+### 2. Menu dari container, dengan focus awal
 
 ```gdscript
 extends VBoxContainer    # children stack vertically, auto-sized
@@ -104,7 +104,7 @@ func _on_button_pressed(which: StringName) -> void:
         "QuitButton":  get_tree().quit()
 ```
 
-### 3. One child takes the leftover space
+### 3. Satu child ngambil ruang sisa
 
 ```gdscript
 func _ready() -> void:
@@ -112,7 +112,7 @@ func _ready() -> void:
     $Spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # grows to fill
 ```
 
-### 4. Headless layout test at several sizes
+### 4. Test layout headless di beberapa ukuran
 
 ```gdscript
 # res://tests/test_ui_layout.gd
@@ -146,70 +146,70 @@ func _initialize() -> void:
     quit(1 if failed > 0 else 0)
 ```
 
-Children of a `ScrollContainer` are meant to extend past it; skip them (or check only the
-container) when the menu scrolls.
+Child dari `ScrollContainer` memang dimaksudkan melebihi batasnya; lewati (atau cek container-nya
+aja) kalau menunya bisa di-scroll.
 
 ## Gotchas
 
-- **Mixing manual position with Containers.** A container child cannot keep its own
-  position or anchors; the container overwrites them on every sort. To nudge, rotate or
-  scale one (a hover pop), set `offset_transform_enabled = true` and use
-  `offset_transform_position`/`_rotation`/`_scale`, which the container leaves alone.
-- **Anchors vs offsets.** Anchors are fractions of the parent; offsets are pixels from the
-  anchored point. Positioning with anchors at 0 makes UI ignore window size.
-- **UI under a `Node2D`** doesn't theme, anchor or take focus correctly. Keep UI in a
-  `Control` subtree, under a `CanvasLayer` for HUDs.
-- **Gamepad does nothing** → nothing has focus. Call `grab_focus()` when the screen opens;
-  plain `Control`s default to `FOCUS_NONE`, `FOCUS_CLICK` is mouse-only, and
-  `grab_focus()` on a `FOCUS_NONE` control only prints a warning.
-- **Invisible full-rect panel swallows clicks** → its `mouse_filter` is `STOP`. Set
-  `MOUSE_FILTER_IGNORE` on decorative panels and HUD roots.
-- **Looks right in the editor, cramped or off-screen on ultrawide or 4:3** → stretch
-  `aspect` is `keep` (black bars) or the panel is anchored to a corner instead of the
-  edge it should follow. Test the sizes the UI actually gets (Pattern 4).
-- **Theme vs override.** Per-node `add_theme_*_override` calls beat the inherited `Theme`;
-  many of them defeat central theming and make restyling slow.
-- **`rect_*` properties are renamed.** Godot 3's `rect_size`/`rect_position`/`rect_min_size`
-  are now `size`/`position`/`custom_minimum_size`.
+- **Nyampur posisi manual dengan Container.** Child container nggak bisa mempertahankan posisi atau
+  anchor sendiri; container menimpanya tiap sort. Buat menggeser, memutar, atau men-scale satu
+  (efek hover), set `offset_transform_enabled = true` dan pakai
+  `offset_transform_position`/`_rotation`/`_scale`, yang nggak diganggu container.
+- **Anchor vs offset.** Anchor itu pecahan dari parent; offset itu piksel dari titik anchor.
+  Memposisikan dengan anchor di 0 bikin UI nyuekin ukuran window.
+- **UI di bawah `Node2D`** nggak dapet theme, anchor, atau focus dengan benar. Simpan UI di subtree
+  `Control`, di bawah `CanvasLayer` buat HUD.
+- **Gamepad nggak ngefek** → nggak ada yang punya focus. Panggil `grab_focus()` saat layar kebuka;
+  `Control` polos default-nya `FOCUS_NONE`, `FOCUS_CLICK` khusus mouse, dan `grab_focus()` di
+  control `FOCUS_NONE` cuma nge-print warning.
+- **Panel full-rect tak terlihat nelan klik** → `mouse_filter`-nya `STOP`. Set
+  `MOUSE_FILTER_IGNORE` di panel dekoratif dan root HUD.
+- **Bagus di editor, sempit atau keluar layar di ultrawide atau 4:3** → `aspect` stretch-nya `keep`
+  (bar hitam) atau panel di-anchor ke pojok padahal harusnya ngikutin tepi. Tes ukuran yang
+  benar-benar didapat UI (Pattern 4).
+- **Theme vs override.** Pemanggilan `add_theme_*_override` per node mengalahkan `Theme` warisan;
+  kebanyakan itu menggagalkan theming terpusat dan bikin restyling lambat.
+- **Properti `rect_*` diganti nama.** `rect_size`/`rect_position`/`rect_min_size` milik Godot 3
+  sekarang `size`/`position`/`custom_minimum_size`.
 
 ## References
 
-- Read `references/layout-and-theming.md` when you need the anchor/offset maths, every
-  Container type, size-flag values, building a Theme and StyleBox in code, focus neighbour
-  wiring, offset transforms, the built-in `VirtualJoystick`, or common Control signals.
+- Baca `references/layout-and-theming.md` kalau butuh matematika anchor/offset, semua tipe
+  Container, nilai size flag, cara bikin Theme dan StyleBox lewat kode, wiring focus neighbour,
+  offset transform, `VirtualJoystick` bawaan, atau signal Control yang umum.
 
 ## Related skills
 
-- `game-ui-ux` for engine-neutral rules: scaling, safe areas, focus flow, screen stack.
-- `godot-animation` for Tween-based UI transitions.
-- `godot-signals-groups` for wiring UI events to game logic.
-- `input-systems` for rebindable input and multi-device focus.
-- `card-game` / `visual-novel` for UI-heavy genre templates.
+- `game-ui-ux` buat aturan netral engine: scaling, safe area, alur focus, tumpukan layar.
+- `godot-animation` buat transisi UI berbasis Tween.
+- `godot-signals-groups` buat menyambungkan event UI ke logic game.
+- `input-systems` buat input yang bisa di-rebind dan focus multi-device.
+- `card-game` / `visual-novel` buat template genre yang berat di UI.
 
 ## Version notes
 
-[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+[Migrasi Godot 4.8](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-New projects default to Balloon focus navigation. Check `gui/common/auto_focus_strategy`
-before comparing an upgraded menu with a new one. Test keyboard and gamepad paths.
-Alt+Enter now maps to `ui_toggle_fullscreen`. Remove duplicate fullscreen handlers or
-disable `display/window/size/enable_toggle_fullscreen_shortcut` if you need your own.
+Proyek baru default-nya pakai navigasi focus Balloon. Cek `gui/common/auto_focus_strategy` sebelum
+membandingkan menu hasil upgrade dengan yang baru. Tes jalur keyboard dan gamepad. Alt+Enter
+sekarang dipetakan ke `ui_toggle_fullscreen`. Buang handler fullscreen dobel atau matikan
+`display/window/size/enable_toggle_fullscreen_shortcut` kalau kamu butuh handler sendiri.
 
-Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
-reference, `main.cpp` and `--help`, and its GDScript snippets were compile-checked on a 4.8 headless binary,
-with errors only for names your project supplies (API cheat sheets were checked name by name against the
-4.8 class reference).
+Terakhir diverifikasi: 2026-12-16 terhadap Godot 4.8-stable: catatan di bawah cocok dengan class
+reference 4.8, `main.cpp`, dan `--help`, dan snippet GDScript-nya sudah dicek kompilasi di binary
+headless 4.8, dengan error cuma untuk nama yang disediakan proyek kamu (cheat sheet API dicek nama
+per nama terhadap class reference 4.8).
 
-- `Control.offset_transform_*` and the `VirtualJoystick` node are new in 4.7.
-- Default base size is 1152x648 and default stretch mode is `disabled`, aspect `keep`.
-- `--write-movie` with a `.png` path writes an image sequence (`menu00000000.png`, ...). The
-  frame size is the base size, replaced by Window Width/Height Override unless stretch mode
-  is `viewport`. `--resolution` only sizes the window, and Movie Maker crops and scales a
-  window of another shape to the frame size (`main.cpp`, `movie_writer.cpp`). On 4.8,
-  `--resolution 2560x1080` gave 1152x648 frames with the right edge cropped off, and an
-  `override.cfg` with the overrides gave 2560x1080 frames.
+- `Control.offset_transform_*` dan node `VirtualJoystick` baru di 4.7.
+- Ukuran dasar default 1152x648 dan stretch mode default `disabled`, aspect `keep`.
+- `--write-movie` dengan path `.png` menulis urutan gambar (`menu00000000.png`, ...). Ukuran
+  frame-nya ukuran dasar, diganti Window Width/Height Override kecuali stretch mode-nya `viewport`.
+  `--resolution` cuma mengatur ukuran window, dan Movie Maker memotong serta men-scale window yang
+  bentuknya beda ke ukuran frame (`main.cpp`, `movie_writer.cpp`). Di 4.8,
+  `--resolution 2560x1080` menghasilkan frame 1152x648 dengan tepi kanan terpotong, dan
+  `override.cfg` berisi override menghasilkan frame 2560x1080.
 
-Sources: [Control @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Control.xml),
+Sumber: [Control @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Control.xml),
 [ProjectSettings @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/ProjectSettings.xml),
 [main.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/main/main.cpp),
 [movie_writer.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/movie_writer/movie_writer.cpp),

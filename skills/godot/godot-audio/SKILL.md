@@ -9,39 +9,39 @@ description: >
 
 # Godot Audio (4.x)
 
-Play, route and control sound through Godot's player nodes and `AudioServer`, then prove
-the bus wiring with a headless check. Targets **Godot 4.8**; check `config/features` in
-`project.godot` first.
+Mainkan, rutekan, dan kontrol suara lewat node player Godot dan `AudioServer`, lalu buktikan wiring
+bus-nya dengan cek headless. Targetnya **Godot 4.8**; cek `config/features` di `project.godot`
+dulu.
 
-## Workflow
+## Alur kerja
 
-1. **Read the bus layout first.** It lives in the file named by
-   `audio/buses/default_bus_layout` (default `res://default_bus_layout.tres`); each
-   `bus/N/name` is a bus. Bus names in scenes and code must match it exactly.
-2. **Pick the node:** `AudioStreamPlayer` for music, UI and global SFX;
-   `AudioStreamPlayer2D`/`3D` when distance and panning matter.
-3. **Route every player** by setting `bus` (for example `&"SFX"`). Add a bus by editing the
-   layout file, the Audio dock, or `AudioServer.add_bus()` at runtime.
-4. **Volume is in decibels.** For 0..1 sliders use `volume_linear` on players and
-   `AudioServer.set_bus_volume_linear()`, which convert for you.
-5. **Loops are an import setting.** Set loop on the `.ogg`/`.mp3`/`.wav` import (or
-   `AudioStreamWAV.loop_mode`), not on the player.
-6. **Verify before you finish** (paths are relative to this skill's folder):
-   - Run `godot --headless --path <project> --script <this skill>/assets/check_audio_buses.gd`.
-     It compares single-line literal `bus = "..."` and `get_bus_index("...")` uses with
-     the loaded bus layout. It skips comments and unrelated quoted strings. Check computed
-     names, multi-line strings and buses created during play separately.
-   - If `godot-nodes-scenes` is installed, run `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
-     to catch missing stream files.
-   - Playback logic can be tested headless: the Dummy driver plays in real time, so
-     `playing`, `get_playback_position()` and `finished` behave (see
-     `godot-gdscript-headless-testing` for the runner). For mix changes capture the master
-     bus with `AudioEffectRecord` in a test scene or listen during a real run. Compare a
-     quiet cue and simultaneous loud effects. Playback flags cannot establish mix quality.
+1. **Baca layout bus dulu.** Letaknya di file yang disebut `audio/buses/default_bus_layout` (default
+   `res://default_bus_layout.tres`); tiap `bus/N/name` itu satu bus. Nama bus di scene dan kode
+   harus persis sama.
+2. **Pilih node-nya:** `AudioStreamPlayer` buat musik, UI, dan SFX global;
+   `AudioStreamPlayer2D`/`3D` kalau jarak dan panning penting.
+3. **Rutekan tiap player** dengan set `bus` (misalnya `&"SFX"`). Tambah bus dengan ngedit file
+   layout, dock Audio, atau `AudioServer.add_bus()` saat runtime.
+4. **Volume dalam desibel.** Buat slider 0..1 pakai `volume_linear` di player dan
+   `AudioServer.set_bus_volume_linear()`, yang ngonversi buat kamu.
+5. **Loop itu setting import.** Set loop di import `.ogg`/`.mp3`/`.wav` (atau
+   `AudioStreamWAV.loop_mode`), bukan di player.
+6. **Verifikasi sebelum selesai** (path relatif terhadap folder skill ini):
+   - Jalankan `godot --headless --path <project> --script <this skill>/assets/check_audio_buses.gd`.
+     Dia membandingkan pemakaian literal satu baris `bus = "..."` dan `get_bus_index("...")` dengan
+     layout bus yang di-load. Komentar dan string lain yang nggak terkait dilewati. Cek terpisah buat
+     nama yang dihitung, string multi-baris, dan bus yang dibuat saat permainan.
+   - Kalau `godot-nodes-scenes` terpasang, jalankan `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
+     buat nangkep file stream yang hilang.
+   - Logic playback bisa dites headless: driver Dummy main secara real time, jadi `playing`,
+     `get_playback_position()`, dan `finished` berperilaku benar (lihat
+     `godot-gdscript-headless-testing` buat runner-nya). Buat perubahan mix, rekam master bus dengan
+     `AudioEffectRecord` di scene test atau dengarkan saat dijalankan beneran. Bandingkan cue pelan
+     dengan efek keras yang bunyi bersamaan. Flag playback nggak bisa membuktikan kualitas mix.
 
 ## Patterns
 
-### 1. One-shot SFX that can overlap
+### 1. SFX sekali bunyi yang bisa tumpang tindih
 
 ```gdscript
 @onready var sfx: AudioStreamPlayer = $Sfx   # stream assigned in the scene
@@ -54,9 +54,9 @@ func play_hit() -> void:
     sfx.play()
 ```
 
-For many variants use an `AudioStreamRandomizer` as the stream instead of code.
+Buat banyak varian, pakai `AudioStreamRandomizer` sebagai stream ketimbang lewat kode.
 
-### 2. Volume slider and mute for a bus
+### 2. Slider volume dan mute buat sebuah bus
 
 ```gdscript
 func set_bus_volume(bus_name: StringName, value_0_to_1: float) -> void:
@@ -69,7 +69,7 @@ func set_bus_volume(bus_name: StringName, value_0_to_1: float) -> void:
         AudioServer.set_bus_volume_linear(bus, value_0_to_1)
 ```
 
-### 3. Crossfade between two music players
+### 3. Crossfade antara dua music player
 
 ```gdscript
 @onready var a: AudioStreamPlayer = $MusicA
@@ -88,7 +88,7 @@ func crossfade_to(stream: AudioStream, secs := 1.5) -> void:
     b = old
 ```
 
-### 4. Song time for beat sync
+### 4. Waktu lagu buat sinkron beat
 
 ```gdscript
 @onready var music: AudioStreamPlayer = $Music
@@ -99,57 +99,56 @@ func song_time() -> float:
         - AudioServer.get_output_latency()
 ```
 
-Compare `song_time()` against beat times; `audio-design` covers quantizing and pre-roll.
+Bandingkan `song_time()` dengan waktu beat; `audio-design` membahas quantizing dan pre-roll.
 
 ## Gotchas
 
-- **A sound plays on Master and ignores its bus volume** → its `bus` name does not exist.
-  Godot falls back to Master without an error, reading `player.bus` back returns `Master`,
-  and `get_bus_index()` returns -1 (later `AudioServer` calls on -1 print an out-of-bounds
-  error). Run the bus check.
-- **Half volume is still loud** → `volume_db = 0.5` is +0.5 dB. Use the linear helpers or
+- **Suara main di Master dan nyuekin volume bus-nya** → nama `bus`-nya nggak ada. Godot jatuh ke
+  Master tanpa error, membaca balik `player.bus` mengembalikan `Master`, dan `get_bus_index()`
+  mengembalikan -1 (pemanggilan `AudioServer` berikutnya dengan -1 nge-print error out-of-bounds).
+  Jalankan cek bus.
+- **Setengah volume masih keras** → `volume_db = 0.5` itu +0.5 dB. Pakai helper linear atau
   `linear_to_db()`.
-- **NaN or stuck volume after a fade to silence** → `linear_to_db(0.0)` is `-inf`, and
-  `set_bus_volume_linear(bus, 0.0)` stores `-inf` too. Mute at zero, as in Pattern 2.
-- **Rapid SFX cut each other off** → `max_polyphony` defaults to 1.
-- **Music does not loop** → loop is off in the import settings or `loop_mode`.
-- **3D sound is silent** → no current `Camera3D` or `AudioListener3D`, `max_distance` too
-  small, or `unit_size` too low for the scene's scale.
-- **An Area2D/Area3D reverb bus override does nothing (4.7+)** → positional players'
-  `area_mask` now defaults to 0. Tick the area's layer in the player's `area_mask`.
-- **Beat-synced visuals drift or jitter** → `get_playback_position()` alone steps once per mix
-  chunk. Use Pattern 4. Headless runs report an output latency of 0, so tune latency on the
-  real device.
-- **Bus effects, reverb, doppler or AudioStreamGenerator silent only in the web build** →
-  since 4.3 the web export plays through the browser's Web Audio API ("Sample" playback),
-  which skips them. Set the player's `playback_type` to Stream, or
-  `audio/general/default_playback_type.web` for the project, at the cost of more latency.
+- **Volume NaN atau nyangkut setelah fade ke senyap** → `linear_to_db(0.0)` itu `-inf`, dan
+  `set_bus_volume_linear(bus, 0.0)` juga menyimpan `-inf`. Mute di nol, seperti di Pattern 2.
+- **SFX cepat saling motong** → `max_polyphony` default-nya 1.
+- **Musik nggak loop** → loop mati di setting import atau `loop_mode`.
+- **Suara 3D senyap** → nggak ada `Camera3D` atau `AudioListener3D` aktif, `max_distance` terlalu
+  kecil, atau `unit_size` terlalu rendah buat skala scene.
+- **Override bus reverb Area2D/Area3D nggak ngefek (4.7+)** → `area_mask` player posisional sekarang
+  default-nya 0. Centang layer area di `area_mask` milik player.
+- **Visual sinkron beat melenceng atau jitter** → `get_playback_position()` doang cuma maju sekali
+  per chunk mix. Pakai Pattern 4. Run headless melaporkan output latency 0, jadi tune latency di
+  device asli.
+- **Efek bus, reverb, doppler, atau AudioStreamGenerator senyap cuma di build web** → sejak 4.3
+  export web main lewat Web Audio API browser (playback "Sample"), yang melewati semua itu. Set
+  `playback_type` player ke Stream, atau `audio/general/default_playback_type.web` buat seluruh
+  proyek, dengan konsekuensi latency lebih tinggi.
 
 ## References
 
-- Read `references/buses-and-effects.md` for the layout file format, the full `AudioServer`
-  API, the effect list, side-chain compression, `AudioStreamPolyphonic`,
-  `AudioStreamInteractive` and friends, positional audio settings, and
-  `AudioStreamGenerator`.
-- `assets/check_audio_buses.gd` is the headless bus check used in step 6.
+- Baca `references/buses-and-effects.md` buat format file layout, API `AudioServer` lengkap, daftar
+  efek, side-chain compression, `AudioStreamPolyphonic`, `AudioStreamInteractive` dan kawan-kawan,
+  setting audio posisional, dan `AudioStreamGenerator`.
+- `assets/check_audio_buses.gd` adalah cek bus headless yang dipakai di langkah 6.
 
 ## Related skills
 
-- `audio-design`: mixing levels, ducking, adaptive music and beat-sync technique.
-- `godot-ui-control`: the sliders and toggles that call Pattern 2.
-- `godot-animation`: tweens for fades.
-- `godot-gdscript-headless-testing`: running playback tests in CI.
+- `audio-design`: level mixing, ducking, musik adaptif, dan teknik sinkron beat.
+- `godot-ui-control`: slider dan toggle yang manggil Pattern 2.
+- `godot-animation`: tween buat fade.
+- `godot-gdscript-headless-testing`: menjalankan test playback di CI.
 
 ## Version notes
 
-Last verified: 2026-12-16 on Godot 4.8-stable: `assets/check_audio_buses.gd` passes the repo's
-headless test, its GDScript snippets were compile-checked on a 4.8 headless binary,
-with errors only for names your project supplies, and the notes below match the 4.8 class reference.
+Terakhir diverifikasi: 2026-12-16 di Godot 4.8-stable: `assets/check_audio_buses.gd` lolos test
+headless repo, snippet GDScript-nya sudah dicek kompilasi di binary headless 4.8, dengan error cuma
+untuk nama yang disediakan proyek kamu, dan catatan di bawah cocok dengan class reference 4.8.
 
-- `volume_linear` on players and `AudioServer.set_bus_volume_linear()` exist since 4.4.
-- Web exports use Sample playback (Web Audio API) by default since 4.3.
-- 4.7 changed `area_mask` on `AudioStreamPlayer2D`/`3D` to default 0 (GH-107679).
-- Sources: [Godot releases](https://github.com/godotengine/godot/releases),
+- `volume_linear` di player dan `AudioServer.set_bus_volume_linear()` ada sejak 4.4.
+- Export web pakai playback Sample (Web Audio API) secara default sejak 4.3.
+- 4.7 mengubah `area_mask` di `AudioStreamPlayer2D`/`3D` jadi default 0 (GH-107679).
+- Sumber: [Godot releases](https://github.com/godotengine/godot/releases),
   [Upgrading to Godot 4.7](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html),
   [Audio buses](https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html),
   [Exporting for the Web: audio playback](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html),

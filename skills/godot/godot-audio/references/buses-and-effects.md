@@ -1,18 +1,19 @@
-# Audio buses & effects reference (Godot 4.x)
+# Referensi audio bus & efek (Godot 4.x)
 
-Depth companion to `godot-audio`.
+Pendamping mendalam buat `godot-audio`.
 
-## The bus layout
+## Layout bus
 
-Buses are configured in the editor's **Audio** panel (bottom dock) and saved as a bus
-layout resource (`default_bus_layout.tres` by default; set in Project Settings > Audio).
+Bus dikonfigurasi di panel **Audio** editor (dock bawah) dan disimpan sebagai resource layout bus
+(`default_bus_layout.tres` secara default; diset di Project Settings > Audio).
 
-- **Master** always exists and is the final output. Every other bus routes to Master (or
-  to another bus via **Send**).
-- Add buses like `Music`, `SFX`, `UI`, `Ambience`. Set each player node's `bus` to route.
-- Per bus: **volume (dB)**, **mute**, **solo**, **bypass effects**, and a chain of effects.
+- **Master** selalu ada dan jadi output akhir. Semua bus lain dirutekan ke Master (atau ke bus lain
+  lewat **Send**).
+- Tambahkan bus seperti `Music`, `SFX`, `UI`, `Ambience`. Set `bus` di tiap node player buat
+  merutekan.
+- Per bus: **volume (dB)**, **mute**, **solo**, **bypass effects**, dan rantai efek.
 
-## AudioServer API
+## API AudioServer
 
 ```gdscript
 var i := AudioServer.get_bus_index("Music")
@@ -30,54 +31,54 @@ AudioServer.get_output_latency()
 AudioServer.get_time_since_last_mix()
 ```
 
-Volume helpers: `linear_to_db(linear)` and `db_to_linear(db)`.
+Helper volume: `linear_to_db(linear)` dan `db_to_linear(db)`.
 
-## Effects
+## Efek
 
-Add `AudioEffect*` resources to a bus (editor or `add_bus_effect`):
+Tambahkan resource `AudioEffect*` ke bus (editor atau `add_bus_effect`):
 
 - `AudioEffectReverb`, `AudioEffectDelay`, `AudioEffectChorus`, `AudioEffectDistortion`.
 - `AudioEffectEQ6/EQ10/EQ21`, `AudioEffectLowPassFilter`, `AudioEffectHighPassFilter`.
-- `AudioEffectCompressor`, `AudioEffectHardLimiter` (mastering; the older
-  `AudioEffectLimiter` is deprecated).
-- `AudioEffectPitchShift`, `AudioEffectSpectrumAnalyzer` (for visualizers/beat detection).
-- `AudioEffectCapture` / `AudioEffectRecord` (read/record bus output).
+- `AudioEffectCompressor`, `AudioEffectHardLimiter` (mastering; `AudioEffectLimiter` yang lama
+  udah deprecated).
+- `AudioEffectPitchShift`, `AudioEffectSpectrumAnalyzer` (buat visualizer/deteksi beat).
+- `AudioEffectCapture` / `AudioEffectRecord` (baca/rekam output bus).
 
-## Side-chain ducking (music dips under dialogue/SFX)
+## Side-chain ducking (musik turun di bawah dialog/SFX)
 
-1. Put music on a `Music` bus and add an `AudioEffectCompressor` to it.
-2. Set the compressor's **Sidechain** to the bus whose loudness should trigger ducking
-   (e.g. `Voice`). When `Voice` is loud, the compressor lowers `Music`.
-3. Tune threshold/ratio/attack/release for a natural dip and recovery. Start near ratio 1.5:
-   Godot's compressor cuts about twice as many dB as the ratio normally means.
+1. Taruh musik di bus `Music` dan tambahkan `AudioEffectCompressor` ke situ.
+2. Set **Sidechain** milik compressor ke bus yang kekerasannya harus memicu ducking (mis. `Voice`).
+   Saat `Voice` keras, compressor menurunkan `Music`.
+3. Tune threshold/ratio/attack/release biar turun dan pulihnya natural. Mulai di sekitar ratio 1.5:
+   compressor Godot memotong dB kira-kira dua kali lipat dari arti ratio yang biasa.
 
-## Polyphony and interactive music
+## Polyphony dan musik interaktif
 
-- `AudioStreamPolyphonic` — one player that can play many overlapping streams; grab a
-  `AudioStreamPlaybackPolyphonic` from `get_stream_playback()` and call `play_stream(...)`.
-- `AudioStreamInteractive` — define clips and transitions for adaptive music that switches
-  between sections on cue (4.3+). `AudioStreamSynchronized` plays layered stems together, and
-  `AudioStreamPlaylist` plays a list of streams in order or shuffled.
-- `AudioStreamRandomizer` — pick a random stream/pitch per play (great for footsteps).
+- `AudioStreamPolyphonic` — satu player yang bisa memainkan banyak stream tumpang tindih; ambil
+  `AudioStreamPlaybackPolyphonic` dari `get_stream_playback()` dan panggil `play_stream(...)`.
+- `AudioStreamInteractive` — definisikan clip dan transisi buat musik adaptif yang pindah antar
+  bagian sesuai cue (4.3+). `AudioStreamSynchronized` memainkan stem berlapis bareng, dan
+  `AudioStreamPlaylist` memainkan daftar stream berurutan atau diacak.
+- `AudioStreamRandomizer` — pilih stream/pitch acak tiap play (mantap buat langkah kaki).
 
-## Positional audio (2D/3D)
+## Audio posisional (2D/3D)
 
 - `AudioStreamPlayer2D`: `max_distance`, `attenuation`, `panning_strength`, `area_mask`.
-  Since 4.7 `area_mask` defaults to `0` on both positional players, so an `Area2D`/`Area3D`
-  audio bus override is ignored until you tick the area's layer in the player's mask.
-  Without a current `AudioListener2D` the hearing point is the centre of the screen; add one
-  and call `make_current()` to hear from somewhere else.
+  Sejak 4.7 `area_mask` default-nya `0` di dua player posisional, jadi override bus audio
+  `Area2D`/`Area3D` diabaikan sampai kamu centang layer area di mask player.
+  Tanpa `AudioListener2D` aktif, titik dengarnya di tengah layar; tambahkan satu dan panggil
+  `make_current()` buat dengar dari tempat lain.
 - `AudioStreamPlayer3D`: `unit_size`, `max_distance`, `attenuation_model`
-  (inverse/inverse-square/log/disabled), `panning_strength`, doppler via the player or
-  camera. A `Camera3D` acts as the default listener; add an `AudioListener3D` to override.
+  (inverse/inverse-square/log/disabled), `panning_strength`, doppler lewat player atau kamera.
+  `Camera3D` jadi listener default; tambahkan `AudioListener3D` buat override.
 
-## Procedural / generated audio
+## Audio prosedural / hasil generate
 
-`AudioStreamGenerator` + `AudioStreamGeneratorPlayback.push_frame(Vector2)` lets you push
-raw stereo samples for synthesis. Set `mix_rate` and `buffer_length`; keep the buffer
-filled in `_process` to avoid underruns.
+`AudioStreamGenerator` + `AudioStreamGeneratorPlayback.push_frame(Vector2)` bikin kamu bisa push
+sample stereo mentah buat synthesis. Set `mix_rate` dan `buffer_length`; jaga buffer tetap terisi di
+`_process` biar nggak underrun.
 
-## Sync-to-beat recipe
+## Resep sinkron ke beat
 
 ```gdscript
 const BPM := 120.0

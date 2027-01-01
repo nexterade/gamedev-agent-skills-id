@@ -9,32 +9,31 @@ description: >
 
 # Godot Shaders (4.x)
 
-Write `.gdshader` files in the Godot Shading Language, wire them to materials, and prove
-they compile. Targets **Godot 4.8** (see Version notes). The effect technique (the maths
-of a dissolve, outline, toon ramp) lives in `shader-programming`; this skill covers
-Godot's syntax, built-ins and pipeline.
+Tulis file `.gdshader` dalam Godot Shading Language, sambungkan ke material, dan buktikan bisa
+dikompilasi. Targetnya **Godot 4.8** (lihat Version notes). Teknik efeknya (matematika dissolve,
+outline, toon ramp) ada di `shader-programming`; skill ini mencakup sintaks, built-in, dan pipeline
+Godot.
 
-## When to use
+## Kapan dipakai
 
-- Writing or porting `.gdshader` code, fixing a `SHADER ERROR`, wiring a
-  `ShaderMaterial`, picking render modes, or setting uniforms from code.
+- Menulis atau porting kode `.gdshader`, benerin `SHADER ERROR`, menyambungkan `ShaderMaterial`,
+  milih render mode, atau set uniform dari kode.
 
-**When *not* to use:** cross-engine shading technique → `shader-programming`;
-`StandardMaterial3D`, lights and environment → `godot-3d-essentials`. `GPUParticles`
-node properties (as opposed to a `particles` shader) are outside this skill.
+**Kapan *nggak* dipakai:** teknik shading lintas engine → `shader-programming`;
+`StandardMaterial3D`, lampu, dan environment → `godot-3d-essentials`. Properti node `GPUParticles`
+(beda dengan shader `particles`) di luar cakupan skill ini.
 
-## Core workflow
+## Alur kerja
 
-1. **Pick the shader type** on the first line: `shader_type canvas_item;` for anything
-   `CanvasItem` (Sprite2D, TextureRect, Control) or `shader_type spatial;` for 3D meshes.
-   `particles`, `sky`, `fog` and `texture_blit` (4.7+, for `DrawableTexture2D`) exist too.
-2. **Write the output the type expects:** `COLOR` in `canvas_item`; `ALBEDO`, `EMISSION`,
-   `ROUGHNESS`, `METALLIC` in `spatial`. `vertex()` moves geometry; `light()` replaces
+1. **Pilih tipe shader** di baris pertama: `shader_type canvas_item;` buat apa pun yang `CanvasItem`
+   (Sprite2D, TextureRect, Control) atau `shader_type spatial;` buat mesh 3D. `particles`, `sky`,
+   `fog`, dan `texture_blit` (4.7+, buat `DrawableTexture2D`) juga ada.
+2. **Tulis output yang diharapkan tipe itu:** `COLOR` di `canvas_item`; `ALBEDO`, `EMISSION`,
+   `ROUGHNESS`, `METALLIC` di `spatial`. `vertex()` menggerakkan geometri; `light()` mengganti
    lighting.
-3. **Expose tunables as `uniform`s** with hints (`source_color` for colors, `hint_range`
-   for sliders) so they show in the Inspector and are color-managed.
-4. **Wire the material.** In a `.tscn` this is plain text, so no Inspector clicks are
-   needed:
+3. **Ekspos nilai yang bisa di-tune sebagai `uniform`** dengan hint (`source_color` buat warna,
+   `hint_range` buat slider) biar muncul di Inspector dan di-color-manage.
+4. **Sambungkan materialnya.** Di `.tscn` ini teks biasa, jadi nggak perlu klik-klik Inspector:
 
    ```ini
    [ext_resource type="Shader" path="res://fx/scroll.gdshader" id="1_fx"]
@@ -47,28 +46,29 @@ node properties (as opposed to a `particles` shader) are outside this skill.
    material = SubResource("ShaderMaterial_fx")
    ```
 
-   From code: `material.set_shader_parameter("scroll_speed", 0.5)`.
-5. **Check before you finish.**
-   - Compile every shader headless with Pattern 4, then grep the log:
+   Dari kode: `material.set_shader_parameter("scroll_speed", 0.5)`.
+5. **Cek sebelum selesai.**
+   - Kompilasi semua shader secara headless pakai Pattern 4, lalu grep log-nya:
 
      ```bash
      godot --headless --path . --script res://tests/compile_shaders.gd > shaders.log 2>&1
      grep -nE "SHADER ERROR|Shader compilation failed" shaders.log   # no output = pass
      ```
 
-     Headless uses a dummy renderer that still runs Godot's shader compiler, so syntax,
-     unknown built-ins, wrong output variables and bad hints all show up. It does not run
-     the GPU driver. When available, run the project's renderer (Forward+, Mobile
-     or Compatibility), compare frames in the same lighting and inspect the renderer log.
-     Label visual checks that still need hardware.
-   - If you wired a material in a `.tscn`, also run the `godot-nodes-scenes` skill's
-     `scripts/check_godot_project.py <project-dir>` to confirm the `ext_resource` path.
-   - If the engine is unavailable, verify resource references and identify the
-     uncompiled materials. Include the command above for reproduction.
+     Headless pakai renderer dummy yang tetap menjalankan compiler shader Godot, jadi sintaks,
+     built-in nggak dikenal, variabel output salah, dan hint jelek semuanya kelihatan. Driver GPU
+     nggak dijalankan. Kalau bisa, jalankan renderer proyek (Forward+, Mobile, atau Compatibility),
+     bandingkan frame di lighting yang sama, dan periksa log renderer. Tandai cek visual yang masih
+     butuh hardware.
+   - Kalau kamu menyambungkan material di `.tscn`, jalankan juga
+     `scripts/check_godot_project.py <project-dir>` dari skill `godot-nodes-scenes` buat memastikan
+     path `ext_resource`.
+   - Kalau engine nggak tersedia, verifikasi referensi resource dan sebutkan material yang belum
+     dikompilasi. Sertakan command di atas biar bisa direproduksi.
 
 ## Patterns
 
-### 1. canvas_item: tint and scrolling UV
+### 1. canvas_item: tint dan UV yang scroll
 
 ```glsl
 shader_type canvas_item;
@@ -82,10 +82,10 @@ void fragment() {
 }
 ```
 
-The node's texture must repeat for the scroll to wrap: set `texture_repeat` on the
-CanvasItem, or sample your own `uniform sampler2D tex : repeat_enable;`.
+Texture node harus repeat biar scroll-nya nyambung: set `texture_repeat` di CanvasItem, atau sample
+`uniform sampler2D tex : repeat_enable;` milik sendiri.
 
-### 2. spatial: emissive rim on an opaque material
+### 2. spatial: rim emissive di material opaque
 
 ```glsl
 shader_type spatial;
@@ -101,7 +101,7 @@ void fragment() {
 }
 ```
 
-### 3. Screen-reading post effect (4.x hint, not SCREEN_TEXTURE)
+### 3. Efek post yang baca layar (hint 4.x, bukan SCREEN_TEXTURE)
 
 ```glsl
 shader_type canvas_item;
@@ -118,7 +118,7 @@ void fragment() {
 }
 ```
 
-### 4. Headless compile check for every `.gdshader`
+### 4. Cek kompilasi headless buat semua `.gdshader`
 
 ```gdscript
 # res://tests/compile_shaders.gd
@@ -144,64 +144,65 @@ func _find(dir: String, ext: String) -> PackedStringArray:
     return found
 ```
 
-Shaders embedded in a `.tscn` (`[sub_resource type="Shader"]`) are not files; cover them
-by smoke-running that scene (`--scene res://... --quit-after 10`) and grepping the same way.
+Shader yang tertanam di `.tscn` (`[sub_resource type="Shader"]`) bukan file; cakup dengan smoke-run
+scene itu (`--scene res://... --quit-after 10`) dan grep dengan cara yang sama.
 
 ## Gotchas
 
-- **3.x → 4.x renames.** `SCREEN_TEXTURE` and `DEPTH_TEXTURE` are removed; declare
-  `uniform sampler2D x : hint_screen_texture;` (or `hint_depth_texture`) and sample with
-  `SCREEN_UV`. Forward+ also offers `hint_normal_roughness_texture`. `hint_color`/`hint_albedo`
+- **Ganti nama 3.x → 4.x.** `SCREEN_TEXTURE` dan `DEPTH_TEXTURE` dihapus; deklarasikan
+  `uniform sampler2D x : hint_screen_texture;` (atau `hint_depth_texture`) dan sample dengan
+  `SCREEN_UV`. Forward+ juga punya `hint_normal_roughness_texture`. `hint_color`/`hint_albedo`
   → `source_color`; `hint_white`/`hint_black` → `hint_default_white`/`hint_default_black`.
-  In `canvas_item` `vertex()`, 3.x's `MODELVIEW_MATRIX` is now `MODEL_MATRIX` /
+  Di `vertex()` milik `canvas_item`, `MODELVIEW_MATRIX` versi 3.x sekarang jadi `MODEL_MATRIX` /
   `CANVAS_MATRIX` / `SCREEN_MATRIX`.
-- **Wrong output variable.** In a spatial `fragment()`, `COLOR` is the read-only vertex
-  color, so assigning to it is a compile error; write `ALBEDO`.
-- **Color uniforms without `source_color`** are treated as raw linear values and look
-  washed out or dark.
-- **Object drawn in the wrong order, casts no shadow, or skips SSAO (3D)** → the spatial
-  shader reads or writes `ALPHA`, which moves the whole material to the transparent
-  pipeline even if the value is always `1.0`. For hard cut-outs set
-  `ALPHA_SCISSOR_THRESHOLD`, which stays in the opaque pass.
-- **Sampling outside [0,1] UV clamps** unless the sampler uniform has `repeat_enable` (or,
-  for `TEXTURE`, the node's `texture_repeat` is on).
-- **Effect jumps once an hour** → `TIME` wraps at `rendering/limits/time/time_rollover_secs`
-  (3600 by default). Pick periods that divide the rollover, or feed your own time uniform.
-- **`load()` alone does not compile a shader.** The `Shader` creates its GPU-side object on
-  first use, which is why Pattern 4 calls `get_shader_uniform_list()`.
-- **`discard` breaks early depth testing** and costs more on some GPUs; prefer alpha where
-  the blend mode allows.
+- **Variabel output salah.** Di `fragment()` spatial, `COLOR` itu warna vertex yang read-only, jadi
+  assign ke situ error kompilasi; tulis `ALBEDO`.
+- **Uniform warna tanpa `source_color`** diperlakukan sebagai nilai linear mentah dan kelihatan
+  pudar atau gelap.
+- **Objek digambar di urutan salah, nggak ada bayangan, atau ngelewatin SSAO (3D)** → shader spatial
+  membaca atau menulis `ALPHA`, yang mindahin seluruh material ke pipeline transparan walaupun
+  nilainya selalu `1.0`. Buat potongan tegas, set `ALPHA_SCISSOR_THRESHOLD`, yang tetap di pass
+  opaque.
+- **Sampling di luar UV [0,1] di-clamp** kecuali uniform sampler-nya punya `repeat_enable` (atau,
+  buat `TEXTURE`, `texture_repeat` di node-nya nyala).
+- **Efek loncat sekali sejam** → `TIME` wrap di `rendering/limits/time/time_rollover_secs`
+  (3600 secara default). Pilih periode yang habis membagi rollover, atau kasih uniform waktu
+  sendiri.
+- **`load()` doang nggak mengompilasi shader.** `Shader` bikin objek sisi GPU-nya saat pertama
+  dipakai, makanya Pattern 4 manggil `get_shader_uniform_list()`.
+- **`discard` merusak early depth testing** dan lebih mahal di sebagian GPU; utamakan alpha kalau
+  blend mode-nya memungkinkan.
 
 ## References
 
-- Read `references/shading-language.md` when you need the built-ins per shader type,
-  render-mode names, sampler filter/repeat qualifiers, `varying`, `vertex()`
-  displacement, a custom `light()` function, 2D normal maps, or performance rules.
+- Baca `references/shading-language.md` kalau butuh built-in per tipe shader, nama render mode,
+  qualifier filter/repeat sampler, `varying`, displacement `vertex()`, fungsi `light()` custom,
+  normal map 2D, atau aturan performa.
 
 ## Related skills
 
-- `shader-programming` for the effect technique (dissolve, outline, fresnel, vignette).
-- `godot-3d-essentials` for materials, environment and where spatial shaders live.
-- `godot-ui-control` for applying shaders to UI.
-- `godot-gdscript-headless-testing` to run Pattern 4 in CI.
+- `shader-programming` buat teknik efek (dissolve, outline, fresnel, vignette).
+- `godot-3d-essentials` buat material, environment, dan tempat shader spatial dipakai.
+- `godot-ui-control` buat menerapkan shader ke UI.
+- `godot-gdscript-headless-testing` buat menjalankan Pattern 4 di CI.
 
 ## Version notes
 
-[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+[Migrasi Godot 4.8](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-For compositor effects after the transparent pass, depth is only resolved
-when `access_resolved_depth` is true. Verify the pass and flag before debugging the shader.
+Buat compositor effect setelah pass transparan, depth cuma di-resolve kalau `access_resolved_depth`
+true. Verifikasi pass dan flag-nya sebelum debugging shader.
 
-Last verified: 2026-12-16 on a Godot 4.8-stable headless binary: every shader in this skill
-and its reference compiled with Pattern 4 (a deliberately broken control shader printed
-`SHADER ERROR`), and the GDScript example compiles.
+Terakhir diverifikasi: 2026-12-16 di binary headless Godot 4.8-stable: semua shader di skill ini dan
+referensinya berhasil dikompilasi pakai Pattern 4 (shader kontrol yang sengaja dirusak mencetak
+`SHADER ERROR`), dan contoh GDScript-nya bisa dikompilasi.
 
-- The headless (dummy) renderer compiles shaders with the engine's shader compiler and
-  prints `SHADER ERROR:` lines; a `Shader` resource compiles lazily on first use.
-- The render modes and built-ins listed in the reference exist in 4.8's
-  `shader_types.cpp` and `shader_language.cpp`.
+- Renderer headless (dummy) mengompilasi shader pakai compiler shader engine dan mencetak baris
+  `SHADER ERROR:`; resource `Shader` dikompilasi secara lazy saat pertama dipakai.
+- Render mode dan built-in yang tercantum di referensi ada di `shader_types.cpp` dan
+  `shader_language.cpp` milik 4.8.
 
-Sources: [dummy material_storage.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/dummy/storage/material_storage.cpp),
+Sumber: [dummy material_storage.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/dummy/storage/material_storage.cpp),
 [shader.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/scene/resources/shader.cpp),
 [shader_types.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/shader_types.cpp),
 [Shading language](https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html),

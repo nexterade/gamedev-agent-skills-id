@@ -1,46 +1,44 @@
-# Control layout & theming reference (Godot 4.x)
+# Referensi layout & theming Control (Godot 4.x)
 
-Depth companion to `godot-ui-control`.
+Pendamping mendalam buat `godot-ui-control`.
 
-Contents: anchors and offsets · container types · size flags · Theme and StyleBox ·
-focus navigation · offset transforms (4.7+) · touch joystick (4.7+) · HUDs over the game ·
-common signals
+Contents: anchor dan offset · tipe container · size flag · Theme dan StyleBox · navigasi focus ·
+offset transform (4.7+) · joystick sentuh (4.7+) · HUD di atas game · signal umum
 
-## Anchors and offsets
+## Anchor dan offset
 
-A `Control` has four anchors (`anchor_left/top/right/bottom`), each a fraction `0.0–1.0`
-of the parent's rect, and four offsets (`offset_left/top/right/bottom`) in pixels from the
-anchored point.
+`Control` punya empat anchor (`anchor_left/top/right/bottom`), masing-masing pecahan `0.0–1.0` dari
+rect parent, dan empat offset (`offset_left/top/right/bottom`) dalam piksel dari titik anchor.
 
-- Anchors at `(0,0,0,0)` → the control's edges all track the parent's top-left; size is
-  driven entirely by offsets (fixed pixel size, top-left aligned).
-- Anchors at `(0,0,1,1)` (Full Rect) → edges track each corner; the control resizes with
-  the parent. Offsets become margins.
-- Center presets set anchors to `0.5` and use offsets relative to the center.
+- Anchor di `(0,0,0,0)` → semua tepi control ngikutin kiri-atas parent; ukurannya murni dari offset
+  (ukuran piksel tetap, rata kiri-atas).
+- Anchor di `(0,0,1,1)` (Full Rect) → tiap tepi ngikutin sudutnya; control berubah ukuran bareng
+  parent. Offset jadi margin.
+- Preset center mengeset anchor ke `0.5` dan pakai offset relatif terhadap pusat.
 
-Use the editor's Layout toolbar, or in code
+Pakai toolbar Layout di editor, atau di kode
 `set_anchors_and_offsets_preset(Control.PRESET_*)` (CENTER, FULL_RECT, TOP_WIDE,
-BOTTOM_RIGHT, ...), which sets anchors and offsets together. Assigning `anchor_*` or
-`anchors_preset` alone keeps the existing offsets, so the rect does not snap to the preset.
+BOTTOM_RIGHT, ...), yang mengeset anchor dan offset sekaligus. Assign `anchor_*` atau
+`anchors_preset` saja mempertahankan offset lama, jadi rect-nya nggak nge-snap ke preset.
 
-## Container types
+## Tipe container
 
-| Container | Arranges children |
+| Container | Cara menata child |
 |-----------|-------------------|
-| `VBoxContainer` / `HBoxContainer` | Stacked vertically / horizontally |
-| `GridContainer` | Grid with `columns` |
-| `MarginContainer` | Adds margins (theme constants `margin_*`) |
-| `CenterContainer` | Centers a single child at its min size |
-| `PanelContainer` | Draws a panel stylebox behind one child |
-| `ScrollContainer` | Scrolls oversized content |
-| `TabContainer` | Tabbed pages |
-| `AspectRatioContainer` | Keeps child aspect ratio |
-| `SplitContainer` (H/V) | Draggable splitter between two children |
-| `FlowContainer` (H/V) | Wraps children like text |
+| `VBoxContainer` / `HBoxContainer` | Ditumpuk vertikal / horizontal |
+| `GridContainer` | Grid dengan `columns` |
+| `MarginContainer` | Menambah margin (theme constant `margin_*`) |
+| `CenterContainer` | Menengahkan satu child di ukuran minimumnya |
+| `PanelContainer` | Menggambar stylebox panel di belakang satu child |
+| `ScrollContainer` | Scroll konten yang kebesaran |
+| `TabContainer` | Halaman ber-tab |
+| `AspectRatioContainer` | Menjaga aspect ratio child |
+| `SplitContainer` (H/V) | Pembatas yang bisa digeser antara dua child |
+| `FlowContainer` (H/V) | Membungkus child seperti teks |
 
-Containers ignore child anchors/positions and instead use **size flags**.
+Container mengabaikan anchor/posisi child dan sebagai gantinya pakai **size flag**.
 
-## Size flags
+## Size flag
 
 ```gdscript
 size_flags_horizontal / size_flags_vertical:
@@ -52,9 +50,9 @@ size_flags_horizontal / size_flags_vertical:
 size_flags_stretch_ratio = 2.0   # relative share of expand space among siblings
 ```
 
-## Theme and StyleBox
+## Theme dan StyleBox
 
-A `Theme` resource maps (control type, property name) → value. Property kinds: `color`,
+Resource `Theme` memetakan (tipe control, nama properti) → nilai. Jenis properti: `color`,
 `constant`, `font`, `font_size`, `icon`, `stylebox`.
 
 ```gdscript
@@ -69,7 +67,7 @@ theme.set_stylebox("normal", "Button", sb)
 control.theme = theme        # inherited by the whole subtree
 ```
 
-Per-node overrides (win over the inherited Theme):
+Override per node (menang atas Theme warisan):
 
 ```gdscript
 add_theme_color_override("font_color", Color.RED)
@@ -79,10 +77,10 @@ add_theme_constant_override("separation", 16)   # e.g. VBox spacing
 remove_theme_color_override("font_color")
 ```
 
-`StyleBoxFlat` (solid color, borders, corners, shadows), `StyleBoxTexture` (9-patch
-texture), and `StyleBoxEmpty` cover most needs.
+`StyleBoxFlat` (warna solid, border, sudut, bayangan), `StyleBoxTexture` (texture 9-patch), dan
+`StyleBoxEmpty` mencakup kebanyakan kebutuhan.
 
-## Focus navigation (keyboard / gamepad)
+## Navigasi focus (keyboard / gamepad)
 
 ```gdscript
 control.focus_mode = Control.FOCUS_ALL        # also FOCUS_NONE, FOCUS_CLICK (mouse only),
@@ -93,34 +91,31 @@ control.focus_neighbor_bottom = next_button.get_path()
 control.focus_next = other.get_path()         # Tab order
 ```
 
-The default UI input actions (`ui_up/down/left/right/accept/cancel/focus_next`) drive
-focus movement; they map to arrow keys, Enter, and the gamepad D-pad/face buttons out of
-the box.
+Input action UI bawaan (`ui_up/down/left/right/accept/cancel/focus_next`) menggerakkan focus; dari
+sananya sudah dipetakan ke tombol panah, Enter, dan D-pad/tombol depan gamepad.
 
-## Offset transforms (4.7+)
+## Offset transform (4.7+)
 
-Containers overwrite their children's `position`, `rotation` and `scale` on every re-sort.
-For animation inside a container, enable `offset_transform_enabled` and tween
-`offset_transform_position` / `_rotation` / `_scale` (pivot: `offset_transform_pivot_ratio`,
-centre by default). With `offset_transform_visual_only = true` (default) input still hits
-the untransformed rect.
+Container menimpa `position`, `rotation`, dan `scale` child-nya tiap re-sort. Buat animasi di dalam
+container, nyalakan `offset_transform_enabled` dan tween `offset_transform_position` / `_rotation` /
+`_scale` (pivot: `offset_transform_pivot_ratio`, default di tengah). Dengan
+`offset_transform_visual_only = true` (default), input tetap kena rect yang belum ditransformasi.
 
-## Touch joystick (4.7+)
+## Joystick sentuh (4.7+)
 
-`VirtualJoystick` is a built-in `Control` for touchscreens. Set `joystick_mode`
-(`JOYSTICK_FIXED`, `JOYSTICK_DYNAMIC`, `JOYSTICK_FOLLOWING`) and the `action_left/right/up/down`
-input actions it presses, then read movement with `Input.get_vector()` as for a gamepad.
+`VirtualJoystick` itu `Control` bawaan buat touchscreen. Set `joystick_mode` (`JOYSTICK_FIXED`,
+`JOYSTICK_DYNAMIC`, `JOYSTICK_FOLLOWING`) dan input action `action_left/right/up/down` yang
+ditekannya, lalu baca gerakan dengan `Input.get_vector()` seperti gamepad.
 
-## HUDs over the game
+## HUD di atas game
 
-Put HUD UI under a `CanvasLayer` so it renders on top of and independent from the moving
-game camera. A `Control` set to Full Rect inside the CanvasLayer fills the viewport
-regardless of world scrolling.
+Taruh UI HUD di bawah `CanvasLayer` biar di-render di atas dan lepas dari kamera game yang bergerak.
+`Control` yang diset Full Rect di dalam CanvasLayer mengisi viewport terlepas dari scroll world.
 
-## Common signals
+## Signal umum
 
 - `Button.pressed`, `Button.toggled(toggled_on)`, `Button.button_down/up`.
 - `LineEdit.text_submitted(text)`, `text_changed(text)`.
 - `Slider/SpinBox.value_changed(value)`.
 - `ItemList.item_selected(index)`, `OptionButton.item_selected(index)`.
-- `Control.gui_input(event)` for custom click/drag handling.
+- `Control.gui_input(event)` buat penanganan klik/drag custom.

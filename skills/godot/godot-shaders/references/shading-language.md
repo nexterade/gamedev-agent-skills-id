@@ -1,33 +1,32 @@
-# Godot Shading Language reference (Godot 4.x)
+# Referensi Godot Shading Language (Godot 4.x)
 
-Depth companion to `godot-shaders`. The language is GLSL-like with engine built-ins.
+Pendamping mendalam buat `godot-shaders`. Bahasanya mirip GLSL dengan built-in dari engine.
 
-Contents: shader types and processor functions · common built-ins · uniform hints ·
-render modes · varying · vertex() displacement · custom light() · 2D normal maps ·
-visual shaders · performance notes
+Contents: tipe shader dan fungsi processor · built-in umum · hint uniform · render mode · varying ·
+displacement vertex() · light() custom · normal map 2D · visual shader · catatan performa
 
-## Shader types and processor functions
+## Tipe shader dan fungsi processor
 
-| `shader_type` | Used by | Main functions | Key output writes |
+| `shader_type` | Dipakai oleh | Fungsi utama | Output utama |
 |---------------|---------|----------------|-------------------|
-| `canvas_item` | 2D `CanvasItem` materials | `vertex`, `fragment`, `light` | `COLOR` |
-| `spatial` | 3D `Mesh`/surface materials | `vertex`, `fragment`, `light` | `ALBEDO`, `EMISSION`, `ALPHA`, `ROUGHNESS`, `METALLIC`, `NORMAL_MAP` |
-| `particles` | `GPUParticles` process | `start`, `process` | `VELOCITY`, `TRANSFORM`, `COLOR` |
-| `sky` | `Sky` material | `sky` | `COLOR` |
+| `canvas_item` | Material `CanvasItem` 2D | `vertex`, `fragment`, `light` | `COLOR` |
+| `spatial` | Material `Mesh`/surface 3D | `vertex`, `fragment`, `light` | `ALBEDO`, `EMISSION`, `ALPHA`, `ROUGHNESS`, `METALLIC`, `NORMAL_MAP` |
+| `particles` | Proses `GPUParticles` | `start`, `process` | `VELOCITY`, `TRANSFORM`, `COLOR` |
+| `sky` | Material `Sky` | `sky` | `COLOR` |
 | `fog` | `FogVolume` | `fog` | `DENSITY`, `ALBEDO`, `EMISSION` |
 | `texture_blit` | `DrawableTexture2D` (4.7+) | `blit` | `COLOR0`–`COLOR3` |
 
-## Common built-ins
+## Built-in umum
 
 canvas_item: `UV`, `COLOR`, `TEXTURE`, `TEXTURE_PIXEL_SIZE`, `SCREEN_UV`,
-`SCREEN_PIXEL_SIZE`, `VERTEX`, `TIME`, `POINT_COORD`, and in `vertex()` `MODEL_MATRIX`,
-`CANVAS_MATRIX`, `SCREEN_MATRIX` (3.x's `MODELVIEW_MATRIX` no longer exists).
+`SCREEN_PIXEL_SIZE`, `VERTEX`, `TIME`, `POINT_COORD`, dan di `vertex()` `MODEL_MATRIX`,
+`CANVAS_MATRIX`, `SCREEN_MATRIX` (`MODELVIEW_MATRIX` versi 3.x udah nggak ada).
 
-spatial: `VERTEX` (model/local), `NORMAL`, `TANGENT`, `UV`, `UV2`, `VIEW`, `ALBEDO`,
+spatial: `VERTEX` (model/lokal), `NORMAL`, `TANGENT`, `UV`, `UV2`, `VIEW`, `ALBEDO`,
 `ALPHA`, `EMISSION`, `ROUGHNESS`, `METALLIC`, `SPECULAR`, `NORMAL_MAP`, `TIME`,
 `CAMERA_POSITION_WORLD`, `MODEL_MATRIX`, `VIEW_MATRIX`, `PROJECTION_MATRIX`, `FRAGCOORD`.
 
-## Uniform hints (4.x)
+## Hint uniform (4.x)
 
 ```glsl
 uniform float speed : hint_range(0.0, 1.0) = 0.5;
@@ -41,15 +40,15 @@ group_uniforms Movement;                               // Inspector grouping
 uniform float amplitude = 1.0;
 ```
 
-Sampler filter/repeat qualifiers: `filter_nearest`, `filter_linear`,
+Qualifier filter/repeat sampler: `filter_nearest`, `filter_linear`,
 `filter_nearest_mipmap`, `filter_linear_mipmap`, `repeat_enable`, `repeat_disable`.
 
-Set from code: `material.set_shader_parameter("name", value)`;
-read with `get_shader_parameter("name")`.
+Set dari kode: `material.set_shader_parameter("name", value)`;
+baca dengan `get_shader_parameter("name")`.
 
-## Render modes
+## Render mode
 
-First-line modifiers after the type, comma-separated:
+Modifier di baris pertama setelah tipe, dipisah koma:
 
 - spatial: `unshaded`, `cull_disabled`, `cull_front`, `depth_draw_opaque`,
   `depth_test_disabled`, `blend_add`, `blend_mul`, `diffuse_toon`, `specular_toon`,
@@ -62,7 +61,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled;
 ```
 
-## varying (pass data vertex -> fragment)
+## varying (oper data vertex -> fragment)
 
 ```glsl
 varying vec3 world_pos;
@@ -70,7 +69,7 @@ void vertex()   { world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() { ALBEDO = fract(world_pos); }
 ```
 
-## vertex() displacement
+## Displacement vertex()
 
 ```glsl
 void vertex() {
@@ -78,7 +77,7 @@ void vertex() {
 }
 ```
 
-## Custom light() (toon ramp example, spatial)
+## light() custom (contoh toon ramp, spatial)
 
 ```glsl
 void light() {
@@ -90,24 +89,23 @@ void light() {
 }
 ```
 
-For `AreaLight3D` (new in 4.7), branch on `LIGHT_IS_AREA` and add
-`LIGHT_AREA_DIFFUSE_MULTIPLIER * ATTENUATION * LIGHT_COLOR` instead, as the official example
-does.
+Buat `AreaLight3D` (baru di 4.7), bercabang di `LIGHT_IS_AREA` dan tambahkan
+`LIGHT_AREA_DIFFUSE_MULTIPLIER * ATTENUATION * LIGHT_COLOR` sebagai gantinya, seperti contoh resmi.
 
-## 2D normal maps
+## Normal map 2D
 
-For lit 2D, write `NORMAL_MAP` in a `canvas_item` fragment (or assign a normal map on the
-node) and add a `Light2D`/`PointLight2D` to the scene; `light()` controls the response.
+Buat 2D yang kena cahaya, tulis `NORMAL_MAP` di fragment `canvas_item` (atau assign normal map di
+node) dan tambahkan `Light2D`/`PointLight2D` ke scene; `light()` mengatur responsnya.
 
-## Visual shaders
+## Visual shader
 
-`VisualShader` lets you build the same graphs node-by-node and exports to this language.
-Useful for iteration; the generated code is standard Godot Shading Language. Convert to a
-text `.gdshader` when you need precise control or version it in source.
+`VisualShader` bikin kamu bisa menyusun graph yang sama node per node dan mengekspornya ke bahasa
+ini. Berguna buat iterasi; kode hasilnya Godot Shading Language standar. Konversi ke teks
+`.gdshader` kalau butuh kontrol presisi atau mau di-version di source.
 
-## Performance notes
+## Catatan performa
 
-- Texture fetches and `discard` are the most expensive common operations; minimize both.
-- Branch on uniforms (constant per draw) is cheap; branch on per-pixel values can be slow.
-- Precompute in `vertex()` and pass via `varying` when a value is linear across a triangle.
-- Prefer `mix()`, `step()`, `smoothstep()`, `clamp()` over `if` for per-pixel selection.
+- Texture fetch dan `discard` itu operasi umum yang paling mahal; minimalkan dua-duanya.
+- Bercabang di uniform (konstan per draw) murah; bercabang di nilai per pixel bisa lambat.
+- Hitung di `vertex()` dan oper lewat `varying` kalau nilainya linear di satu segitiga.
+- Utamakan `mix()`, `step()`, `smoothstep()`, `clamp()` ketimbang `if` buat pemilihan per pixel.
