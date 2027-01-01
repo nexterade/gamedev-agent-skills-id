@@ -307,140 +307,140 @@ Unity Editor, Unreal Editor, atau Roblox Studio.
 ## Katalog
 
 82 skill dalam 9 kategori, masing-masing nge-link ke `SKILL.md`-nya di bawah. Versi engine ada di
-[panduan versi](docs/VERSION-SUPPORT.md). Penjelasan di tabel katalog masih bahasa Inggris.
+[panduan versi](docs/VERSION-SUPPORT.md).
 
 ### Engines
 
 #### Godot — 16 ([`skills/godot/`](skills/godot/)) · Godot 4.8
 
-| Skill | Scope |
+| Skill | Cakupan |
 |-------|-------|
-| [`godot-gdscript`](skills/godot/godot-gdscript/SKILL.md) | GDScript 2.0: static typing, `@export`/`@onready`, `await`, porting 3.x code |
-| [`godot-nodes-scenes`](skills/godot/godot-nodes-scenes/SKILL.md) | Scene tree, instancing, autoloads, checker for broken `res://` paths and uids |
-| [`godot-signals-groups`](skills/godot/godot-signals-groups/SKILL.md) | Typed signals, `connect()` with Callables, event buses, groups |
-| [`godot-2d-movement`](skills/godot/godot-2d-movement/SKILL.md) | `CharacterBody2D` platformer and top-down movement, slopes, one-way platforms, headless landing test |
-| [`godot-tilemap`](skills/godot/godot-tilemap/SKILL.md) | `TileMapLayer`/`TileSet`: atlases, data layers, terrain autotiling, runtime `set_cell` |
-| [`godot-physics`](skills/godot/godot-physics/SKILL.md) | Body and Area types (2D+3D), collision layers/masks, raycasts, Jolt |
-| [`godot-ui-control`](skills/godot/godot-ui-control/SKILL.md) | `Control` nodes: anchors, containers, themes, focus, headless layout check |
-| [`godot-animation`](skills/godot/godot-animation/SKILL.md) | `AnimationPlayer`, `AnimationTree` state machines, `AnimatedSprite2D`, `Tween` |
-| [`godot-shaders`](skills/godot/godot-shaders/SKILL.md) | Godot shading language: `canvas_item`, `spatial` and particle shaders, headless compile check |
-| [`godot-3d-essentials`](skills/godot/godot-3d-essentials/SKILL.md) | 3D cameras, lights, `WorldEnvironment`, materials, `GridMap`, headless scene check |
-| [`godot-resources`](skills/godot/godot-resources/SKILL.md) | Custom `Resource` data, `.tres`, shared vs `duplicate_deep()`, threaded loading |
-| [`godot-audio`](skills/godot/godot-audio/SKILL.md) | `AudioStreamPlayer` 2D/3D, buses, volume, looping, playback position for beat sync |
-| [`godot-multiplayer`](skills/godot/godot-multiplayer/SKILL.md) | ENet, `@rpc`, `MultiplayerSpawner`/`MultiplayerSynchronizer`, two-instance headless test |
-| [`godot-export`](skills/godot/godot-export/SKILL.md) | Export templates and presets, command-line export, web COOP/COEP headers |
-| [`godot-csharp`](skills/godot/godot-csharp/SKILL.md) | C#/.NET in Godot: partial classes, `[Export]`/`[Signal]`, signals as events, GDScript interop |
-| [`godot-gdscript-headless-testing`](skills/godot/godot-gdscript-headless-testing/SKILL.md) | GDScript tests with `godot --headless`, non-zero exit on failure, CI jobs |
+| [`godot-gdscript`](skills/godot/godot-gdscript/SKILL.md) | GDScript 2.0: static typing, `@export`/`@onready`, `await`, porting kode 3.x |
+| [`godot-nodes-scenes`](skills/godot/godot-nodes-scenes/SKILL.md) | Scene tree, instancing, autoload, checker buat path `res://` dan uid yang rusak |
+| [`godot-signals-groups`](skills/godot/godot-signals-groups/SKILL.md) | Typed signal, `connect()` pakai Callable, event bus, group |
+| [`godot-2d-movement`](skills/godot/godot-2d-movement/SKILL.md) | Gerak platformer dan top-down `CharacterBody2D`, tanjakan, platform satu arah, tes mendarat headless |
+| [`godot-tilemap`](skills/godot/godot-tilemap/SKILL.md) | `TileMapLayer`/`TileSet`: atlas, data layer, terrain autotiling, `set_cell` saat runtime |
+| [`godot-physics`](skills/godot/godot-physics/SKILL.md) | Tipe Body dan Area (2D+3D), collision layer/mask, raycast, Jolt |
+| [`godot-ui-control`](skills/godot/godot-ui-control/SKILL.md) | Node `Control`: anchor, container, theme, focus, cek layout headless |
+| [`godot-animation`](skills/godot/godot-animation/SKILL.md) | `AnimationPlayer`, state machine `AnimationTree`, `AnimatedSprite2D`, `Tween` |
+| [`godot-shaders`](skills/godot/godot-shaders/SKILL.md) | Bahasa shader Godot: shader `canvas_item`, `spatial`, dan partikel, cek compile headless |
+| [`godot-3d-essentials`](skills/godot/godot-3d-essentials/SKILL.md) | Kamera 3D, lampu, `WorldEnvironment`, material, `GridMap`, cek scene headless |
+| [`godot-resources`](skills/godot/godot-resources/SKILL.md) | Data `Resource` custom, `.tres`, shared vs `duplicate_deep()`, loading di thread |
+| [`godot-audio`](skills/godot/godot-audio/SKILL.md) | `AudioStreamPlayer` 2D/3D, bus, volume, loop, posisi playback buat sinkron beat |
+| [`godot-multiplayer`](skills/godot/godot-multiplayer/SKILL.md) | ENet, `@rpc`, `MultiplayerSpawner`/`MultiplayerSynchronizer`, tes headless dua instance |
+| [`godot-export`](skills/godot/godot-export/SKILL.md) | Template dan preset export, export lewat command line, header COOP/COEP buat web |
+| [`godot-csharp`](skills/godot/godot-csharp/SKILL.md) | C#/.NET di Godot: partial class, `[Export]`/`[Signal]`, signal sebagai event, interop GDScript |
+| [`godot-gdscript-headless-testing`](skills/godot/godot-gdscript-headless-testing/SKILL.md) | Tes GDScript pakai `godot --headless`, exit bukan nol kalau gagal, job CI |
 
 #### Unity — 9 ([`skills/unity/`](skills/unity/)) · Unity 6.7 LTS and 6.3 LTS
 
-| Skill | Scope |
+| Skill | Cakupan |
 |-------|-------|
-| [`unity-csharp-scripting`](skills/unity/unity-csharp-scripting/SKILL.md) | `MonoBehaviour` lifecycle, serialization, `.meta`/GUID discipline, command-line compile and test checks |
-| [`unity-input-system`](skills/unity/unity-input-system/SKILL.md) | Input System: `.inputactions`, action maps, `PlayerInput`, control schemes |
-| [`unity-physics`](skills/unity/unity-physics/SKILL.md) | 3D and 2D physics: Rigidbody and Rigidbody2D, collisions, layers, raycasts, joints |
-| [`unity-animation`](skills/unity/unity-animation/SKILL.md) | Animator: states and transitions, blend trees, Avatar Masks, root motion, humanoid IK |
-| [`unity-scriptableobjects`](skills/unity/unity-scriptableobjects/SKILL.md) | `ScriptableObject` config assets, shared runtime variables, event channels |
-| [`unity-tilemap-2d`](skills/unity/unity-tilemap-2d/SKILL.md) | Tile Palette, Tilemap Collider 2D with a Composite Collider, Rule Tiles, runtime `SetTile` |
-| [`unity-navmesh`](skills/unity/unity-navmesh/SKILL.md) | AI Navigation: `NavMeshSurface` baking, `NavMeshAgent`, `NavMeshLink`, runtime rebakes |
-| [`unity-build-pipeline`](skills/unity/unity-build-pipeline/SKILL.md) | Build and player settings, IL2CPP vs Mono, code stripping, scripted and CI builds, Addressables |
-| [`unity-build-size`](skills/unity/unity-build-size/SKILL.md) | Build Report triage, uncompressed glTF/GLB textures, texture/audio import budgets, per-platform size levers (Web, Android, iOS, desktop, Steam) |
+| [`unity-csharp-scripting`](skills/unity/unity-csharp-scripting/SKILL.md) | Lifecycle `MonoBehaviour`, serialization, disiplin `.meta`/GUID, cek compile dan test dari command line |
+| [`unity-input-system`](skills/unity/unity-input-system/SKILL.md) | Input System: `.inputactions`, action map, `PlayerInput`, control scheme |
+| [`unity-physics`](skills/unity/unity-physics/SKILL.md) | Physics 3D dan 2D: Rigidbody dan Rigidbody2D, collision, layer, raycast, joint |
+| [`unity-animation`](skills/unity/unity-animation/SKILL.md) | Animator: state dan transisi, blend tree, Avatar Mask, root motion, IK humanoid |
+| [`unity-scriptableobjects`](skills/unity/unity-scriptableobjects/SKILL.md) | Aset config `ScriptableObject`, variabel runtime bersama, event channel |
+| [`unity-tilemap-2d`](skills/unity/unity-tilemap-2d/SKILL.md) | Tile Palette, Tilemap Collider 2D dengan Composite Collider, Rule Tile, `SetTile` saat runtime |
+| [`unity-navmesh`](skills/unity/unity-navmesh/SKILL.md) | AI Navigation: baking `NavMeshSurface`, `NavMeshAgent`, `NavMeshLink`, rebake saat runtime |
+| [`unity-build-pipeline`](skills/unity/unity-build-pipeline/SKILL.md) | Setelan build dan player, IL2CPP vs Mono, code stripping, build lewat script dan CI, Addressables |
+| [`unity-build-size`](skills/unity/unity-build-size/SKILL.md) | Baca Build Report, tekstur glTF/GLB tanpa kompresi, budget import tekstur/audio, cara ngecilin ukuran per platform (Web, Android, iOS, desktop, Steam) |
 
 #### Unreal — 6 ([`skills/unreal/`](skills/unreal/)) · Unreal Engine 5.9
 
-| Skill | Scope |
+| Skill | Cakupan |
 |-------|-------|
-| [`unreal-blueprints`](skills/unreal/unreal-blueprints/SKILL.md) | Blueprint Classes vs the Level Blueprint, Event Graph, Cast, Interfaces, Event Dispatchers |
-| [`unreal-cpp-gameplay`](skills/unreal/unreal-cpp-gameplay/SKILL.md) | C++ reflection (`UCLASS`/`UPROPERTY`), Gameplay Framework, GC-safe pointers, command-line builds |
-| [`unreal-enhanced-input`](skills/unreal/unreal-enhanced-input/SKILL.md) | Input Actions, Mapping Contexts, `ETriggerEvent` bindings, remappable keys |
-| [`unreal-behavior-trees`](skills/unreal/unreal-behavior-trees/SKILL.md) | Behavior Trees, Blackboards, EQS and StateTree: Observer Aborts, C++ `BTTask` nodes |
-| [`unreal-niagara`](skills/unreal/unreal-niagara/SKILL.md) | Niagara systems, emitters, User parameters, spawning, bounds, GPU vs CPU sim |
-| [`unreal-packaging`](skills/unreal/unreal-packaging/SKILL.md) | Shipping builds, cooking, pak/IoStore, `RunUAT BuildCookRun`, reading UAT and cook logs |
+| [`unreal-blueprints`](skills/unreal/unreal-blueprints/SKILL.md) | Blueprint Class vs Level Blueprint, Event Graph, Cast, Interface, Event Dispatcher |
+| [`unreal-cpp-gameplay`](skills/unreal/unreal-cpp-gameplay/SKILL.md) | Reflection C++ (`UCLASS`/`UPROPERTY`), Gameplay Framework, pointer aman GC, build lewat command line |
+| [`unreal-enhanced-input`](skills/unreal/unreal-enhanced-input/SKILL.md) | Input Action, Mapping Context, binding `ETriggerEvent`, tombol yang bisa diubah |
+| [`unreal-behavior-trees`](skills/unreal/unreal-behavior-trees/SKILL.md) | Behavior Tree, Blackboard, EQS dan StateTree: Observer Aborts, node `BTTask` C++ |
+| [`unreal-niagara`](skills/unreal/unreal-niagara/SKILL.md) | Sistem Niagara, emitter, parameter User, spawning, bounds, simulasi GPU vs CPU |
+| [`unreal-packaging`](skills/unreal/unreal-packaging/SKILL.md) | Shipping build, cooking, pak/IoStore, `RunUAT BuildCookRun`, baca log UAT dan cook |
 
 #### Ebitengine — 1 ([`skills/ebitengine/`](skills/ebitengine/)) · Ebitengine v2.10.7 · Go 1.25+
 
-| Skill | Scope |
+| Skill | Cakupan |
 |-------|-------|
-| [`ebitengine-game`](skills/ebitengine/ebitengine-game/SKILL.md) | Go 2D games: play-and-retry loop, input, pixel-art scaling, text, audio, tests, desktop, WASM and mobile builds |
+| [`ebitengine-game`](skills/ebitengine/ebitengine-game/SKILL.md) | Game 2D di Go: loop main-ulang, input, scaling pixel art, teks, audio, test, build desktop, WASM, dan mobile |
 
 #### Web engines — 7 ([`skills/web-engines/`](skills/web-engines/)) · Phaser 4.3 · PixiJS 8.23 · three.js r188
 
-| Skill | Scope |
+| Skill | Cakupan |
 |-------|-------|
-| [`web-game-playtest`](skills/web-engines/web-game-playtest/SKILL.md) | Play a browser game with real inputs, assert results and capture screenshots on desktop and touch |
-| [`phaser-core`](skills/web-engines/phaser-core/SKILL.md) | Phaser 4.3 (and pinned 3.90): Game config, Scene lifecycle, loader, Phaser 3 to 4 migration |
-| [`phaser-arcade-physics`](skills/web-engines/phaser-arcade-physics/SKILL.md) | Arcade Physics: bodies, velocity, gravity, colliders vs overlaps, groups, bullet pools |
-| [`pixijs-rendering`](skills/web-engines/pixijs-rendering/SKILL.md) | PixiJS 8.23 for games: async init, `Assets`, `Container`/`Sprite` scene graph, pointer drag, v7 to v8 |
-| [`threejs-scene-setup`](skills/web-engines/threejs-scene-setup/SKILL.md) | three.js r188 scene, camera, renderer, `setAnimationLoop`, resize, `OrbitControls`, `WebGPURenderer` |
-| [`threejs-gltf-loading`](skills/web-engines/threejs-gltf-loading/SKILL.md) | glTF/GLB loading with DRACO, Meshopt and KTX2, `AnimationMixer` cross-fades, `SkeletonUtils` clones |
-| [`threejs-materials-lighting`](skills/web-engines/threejs-materials-lighting/SKILL.md) | Standard, physical and unlit materials, lights, shadows, HDR environments, tone mapping |
+| [`web-game-playtest`](skills/web-engines/web-game-playtest/SKILL.md) | Mainin game browser pakai input asli, cek hasil, dan ambil screenshot di desktop dan layar sentuh |
+| [`phaser-core`](skills/web-engines/phaser-core/SKILL.md) | Phaser 4.3 (dan 3.90 yang dikunci): config Game, lifecycle Scene, loader, migrasi Phaser 3 ke 4 |
+| [`phaser-arcade-physics`](skills/web-engines/phaser-arcade-physics/SKILL.md) | Arcade Physics: body, velocity, gravity, collider vs overlap, group, bullet pool |
+| [`pixijs-rendering`](skills/web-engines/pixijs-rendering/SKILL.md) | PixiJS 8.23 buat game: init async, `Assets`, scene graph `Container`/`Sprite`, drag pointer, v7 ke v8 |
+| [`threejs-scene-setup`](skills/web-engines/threejs-scene-setup/SKILL.md) | Scene three.js r188, kamera, renderer, `setAnimationLoop`, resize, `OrbitControls`, `WebGPURenderer` |
+| [`threejs-gltf-loading`](skills/web-engines/threejs-gltf-loading/SKILL.md) | Loading glTF/GLB dengan DRACO, Meshopt, dan KTX2, cross-fade `AnimationMixer`, clone `SkeletonUtils` |
+| [`threejs-materials-lighting`](skills/web-engines/threejs-materials-lighting/SKILL.md) | Material standard, physical, dan unlit, lampu, bayangan, environment HDR, tone mapping |
 
 #### Other engines — 12 ([`skills/other-engines/`](skills/other-engines/)) · Bevy · pygame · LÖVE · Defold · Roblox
 
-| Skill | Scope |
+| Skill | Cakupan |
 |-------|-------|
-| [`bevy-ecs`](skills/other-engines/bevy-ecs/SKILL.md) | Bevy ECS: components, `Query`/`Commands` systems, schedules, States, observers, headless tests (Bevy 0.20) |
-| [`pygame-core`](skills/other-engines/pygame-core/SKILL.md) | pygame-ce event-update-draw loop, delta time, `Surface`/`Rect`, sprite groups, headless tests (pygame-ce 2.5.8) |
-| [`love2d-core`](skills/other-engines/love2d-core/SKILL.md) | LÖVE callbacks, `conf.lua`, fixed steps, crisp pixel-art scaling, `love.filesystem` saves (LÖVE 11.5) |
-| [`defold-core`](skills/other-engines/defold-core/SKILL.md) | Defold collections, game objects, input focus, `msg.post`, factories, collection proxies, Bob builds (Defold 1.14.2) |
-| [`roblox-luau`](skills/other-engines/roblox-luau/SKILL.md) | Luau services, Instances, Script vs LocalScript vs ModuleScript, `task` library, typed Luau, selene and luau-lsp checks |
-| [`roblox-datastores`](skills/other-engines/roblox-datastores/SKILL.md) | `DataStoreService`: load on join, save on leave and `BindToClose`, `UpdateAsync`, session locking, ordered leaderboards |
-| [`roblox-ui`](skills/other-engines/roblox-ui/SKILL.md) | `ScreenGui`/`PlayerGui`, `UDim2` scaling, layouts, safe areas, StyleSheet, gamepad selection, touch controls |
-| [`roblox-networking`](skills/other-engines/roblox-networking/SKILL.md) | Remote contracts, server authority, rate limits, hit validation, replication |
-| [`roblox-characters`](skills/other-engines/roblox-characters/SKILL.md) | `CharacterAdded` lifecycle, `Humanoid`, R6/R15/custom rigs, respawn, Tools |
-| [`roblox-physics`](skills/other-engines/roblox-physics/SKILL.md) | Assemblies, constraints, collision groups, `Raycast`/`Shapecast`, network ownership |
-| [`roblox-studio-workflow`](skills/other-engines/roblox-studio-workflow/SKILL.md) | Safe edits to an existing place or Rojo project, proven with the right test mode or Studio MCP |
-| [`roblox-simulator-economy`](skills/other-engines/roblox-simulator-economy/SKILL.md) | Simulator/tycoon/idle economy: cost curves, income per second, rebirth pacing, big numbers, paid-egg odds (Lune 0.11.2 calculator) |
+| [`bevy-ecs`](skills/other-engines/bevy-ecs/SKILL.md) | Bevy ECS: component, system `Query`/`Commands`, schedule, State, observer, test headless (Bevy 0.20) |
+| [`pygame-core`](skills/other-engines/pygame-core/SKILL.md) | Loop event-update-draw pygame-ce, delta time, `Surface`/`Rect`, sprite group, test headless (pygame-ce 2.5.8) |
+| [`love2d-core`](skills/other-engines/love2d-core/SKILL.md) | Callback LÖVE, `conf.lua`, fixed step, scaling pixel art yang tajam, save `love.filesystem` (LÖVE 11.5) |
+| [`defold-core`](skills/other-engines/defold-core/SKILL.md) | Collection Defold, game object, input focus, `msg.post`, factory, collection proxy, build Bob (Defold 1.14.2) |
+| [`roblox-luau`](skills/other-engines/roblox-luau/SKILL.md) | Service Luau, Instance, Script vs LocalScript vs ModuleScript, library `task`, typed Luau, cek selene dan luau-lsp |
+| [`roblox-datastores`](skills/other-engines/roblox-datastores/SKILL.md) | `DataStoreService`: load pas join, save pas keluar dan `BindToClose`, `UpdateAsync`, session locking, leaderboard berurutan |
+| [`roblox-ui`](skills/other-engines/roblox-ui/SKILL.md) | `ScreenGui`/`PlayerGui`, scaling `UDim2`, layout, safe area, StyleSheet, navigasi gamepad, kontrol sentuh |
+| [`roblox-networking`](skills/other-engines/roblox-networking/SKILL.md) | Kontrak Remote, server authority, rate limit, validasi hit, replikasi |
+| [`roblox-characters`](skills/other-engines/roblox-characters/SKILL.md) | Lifecycle `CharacterAdded`, `Humanoid`, rig R6/R15/custom, respawn, Tool |
+| [`roblox-physics`](skills/other-engines/roblox-physics/SKILL.md) | Assembly, constraint, collision group, `Raycast`/`Shapecast`, network ownership |
+| [`roblox-studio-workflow`](skills/other-engines/roblox-studio-workflow/SKILL.md) | Edit aman di place atau proyek Rojo yang udah ada, dibuktiin pakai mode tes yang pas atau Studio MCP |
+| [`roblox-simulator-economy`](skills/other-engines/roblox-simulator-economy/SKILL.md) | Ekonomi simulator/tycoon/idle: kurva biaya, income per detik, tempo rebirth, angka besar, peluang egg berbayar (kalkulator Lune 0.11.2) |
 
 ### Disciplines — 16 ([`skills/disciplines/`](skills/disciplines/))
 
-Cross-engine techniques for design and implementation.
+Teknik desain dan implementasi yang berlaku di semua engine.
 
-| Skill | Scope |
+| Skill | Cakupan |
 |-------|-------|
-| [`create-game-assets`](skills/disciplines/create-game-assets/SKILL.md) | Consistent game art: style guides, sprites, pixel art, tilesets, icons, textures, QA and licence records |
-| [`game-visuals`](skills/disciplines/game-visuals/SKILL.md) | Plain-language art direction turned into lighting, reflections, particles and effects that suit the device |
-| [`game-ai`](skills/disciplines/game-ai/SKILL.md) | Enemy and NPC AI: choosing FSM, BT, utility or GOAP; perception, steering, A* pathfinding |
-| [`ai-behavior-trees-utility-ai`](skills/disciplines/ai-behavior-trees-utility-ai/SKILL.md) | Engine-neutral behavior tree and utility AI code: Blackboard, reactive composites, decorators, response curves |
-| [`procedural-gen`](skills/disciplines/procedural-gen/SKILL.md) | Seeded RNG, dungeon layouts, wave function collapse, noise terrain, loot tables |
-| [`dialogue-systems`](skills/disciplines/dialogue-systems/SKILL.md) | Branching dialogue with Ink, Yarn Spinner or a JSON graph: choices, conditions, variables, localization IDs |
-| [`save-systems`](skills/disciplines/save-systems/SKILL.md) | What to serialize, slots and autosave, atomic writes, versioned migration |
-| [`audio-design`](skills/disciplines/audio-design/SKILL.md) | Bus layout, decibel volume sliders, loudness, ducking, adaptive music, SFX variation |
-| [`shader-programming`](skills/disciplines/shader-programming/SKILL.md) | How effects work (dissolve, outline, fresnel rim, post) in GLSL with HLSL equivalents |
-| [`physics-tuning`](skills/disciplines/physics-tuning/SKILL.md) | Fixed timestep and interpolation, CCD against tunnelling, damping, solver iterations, layer matrices |
-| [`level-design`](skills/disciplines/level-design/SKILL.md) | Player metrics, key and ability gating with a soft-lock check, blockouts, pacing |
-| [`input-systems`](skills/disciplines/input-systems/SKILL.md) | Named actions, stick deadzones, buffered presses, rebinding with conflict checks |
-| [`game-feel`](skills/disciplines/game-feel/SKILL.md) | Juice: trauma-based screen shake, hit-stop, eased tweens, squash & stretch, knockback |
-| [`game-ui-ux`](skills/disciplines/game-ui-ux/SKILL.md) | HUD and menu rules: anchors, scaling, safe areas, gamepad focus, event-driven HUDs, accessibility minimums |
-| [`camera-systems`](skills/disciplines/camera-systems/SKILL.md) | 2D follow with deadzone and look-ahead, third-person orbit, first-person look, split-screen |
-| [`performance-optimization`](skills/disciplines/performance-optimization/SKILL.md) | Measure first: CPU- vs GPU-bound, then the biggest fix (draw calls, pooling, GC spikes) |
+| [`create-game-assets`](skills/disciplines/create-game-assets/SKILL.md) | Aset game yang konsisten: style guide, sprite, pixel art, tileset, ikon, tekstur, QA, dan catatan lisensi |
+| [`game-visuals`](skills/disciplines/game-visuals/SKILL.md) | Arahan visual pakai bahasa biasa jadi lighting, pantulan, partikel, dan efek yang pas buat device-nya |
+| [`game-ai`](skills/disciplines/game-ai/SKILL.md) | AI musuh dan NPC: milih FSM, BT, utility, atau GOAP; perception, steering, pathfinding A* |
+| [`ai-behavior-trees-utility-ai`](skills/disciplines/ai-behavior-trees-utility-ai/SKILL.md) | Kode behavior tree dan utility AI yang netral engine: Blackboard, reactive composite, decorator, response curve |
+| [`procedural-gen`](skills/disciplines/procedural-gen/SKILL.md) | RNG pakai seed, layout dungeon, wave function collapse, terrain noise, loot table |
+| [`dialogue-systems`](skills/disciplines/dialogue-systems/SKILL.md) | Dialog bercabang pakai Ink, Yarn Spinner, atau graph JSON: pilihan, kondisi, variabel, ID lokalisasi |
+| [`save-systems`](skills/disciplines/save-systems/SKILL.md) | Apa yang disimpan, slot dan autosave, penulisan atomic, migrasi berversi |
+| [`audio-design`](skills/disciplines/audio-design/SKILL.md) | Layout bus, slider volume desibel, loudness, ducking, musik adaptif, variasi SFX |
+| [`shader-programming`](skills/disciplines/shader-programming/SKILL.md) | Cara kerja efek (dissolve, outline, fresnel rim, post) di GLSL dengan padanan HLSL |
+| [`physics-tuning`](skills/disciplines/physics-tuning/SKILL.md) | Fixed timestep dan interpolasi, CCD biar nggak tembus, damping, iterasi solver, layer matrix |
+| [`level-design`](skills/disciplines/level-design/SKILL.md) | Ukuran gerak player, gating kunci dan ability dengan cek soft-lock, blockout, pacing |
+| [`input-systems`](skills/disciplines/input-systems/SKILL.md) | Named action, deadzone stick, input buffer, rebinding dengan cek bentrok |
+| [`game-feel`](skills/disciplines/game-feel/SKILL.md) | Juice: screen shake berbasis trauma, hit-stop, tween dengan easing, squash & stretch, knockback |
+| [`game-ui-ux`](skills/disciplines/game-ui-ux/SKILL.md) | Aturan HUD dan menu: anchor, scaling, safe area, focus gamepad, HUD berbasis event, aksesibilitas minimum |
+| [`camera-systems`](skills/disciplines/camera-systems/SKILL.md) | Kamera follow 2D dengan deadzone dan look-ahead, orbit third-person, look first-person, split-screen |
+| [`performance-optimization`](skills/disciplines/performance-optimization/SKILL.md) | Ukur dulu: mentok di CPU atau GPU, baru beresin yang paling berdampak (draw call, pooling, lonjakan GC) |
 
 ### Genres — 9 ([`skills/genres/`](skills/genres/))
 
-Genre guides that build on the engine and discipline skills instead of repeating them.
+Panduan genre yang numpang di atas skill engine dan disiplin, bukan ngulang isinya.
 
-| Skill | Scope |
+| Skill | Cakupan |
 |-------|-------|
-| [`platformer`](skills/genres/platformer/SKILL.md) | Jump feel (coyote time, jump buffer, variable height, fall gravity), wall jumps, hazards, checkpoints, jump calculator |
-| [`roguelike`](skills/genres/roguelike/SKILL.md) | Run structure, permadeath, meta-progression, seeded and daily runs, turn order, field of view |
-| [`rpg`](skills/genres/rpg/SKILL.md) | Stats with a modifier stack, XP curves, damage formulas, items and equipment, quests |
-| [`fps-shooter`](skills/genres/fps-shooter/SKILL.md) | Hitscan vs projectiles, time-to-kill, damage falloff, recoil, ADS sensitivity, lag-compensated hits |
-| [`tower-defense`](skills/genres/tower-defense/SKILL.md) | Lane and maze pathing, wave pacing, targeting, armoured and flying counters, gold economy, wave-curve checker |
-| [`card-game`](skills/genres/card-game/SKILL.md) | Cards as data with one effect interpreter, deck zones, trigger stack, seeded shuffles, roguelike deckbuilders |
-| [`visual-novel`](skills/genres/visual-novel/SKILL.md) | Routes and endings, save-anywhere, backlog, skip-read-only, typewriter text (Ren'Py or any engine) |
-| [`survival-crafting`](skills/genres/survival-crafting/SKILL.md) | Gathering, recipes and tech trees, carry weight, spoilage, needs, base building |
-| [`puzzle`](skills/genres/puzzle/SKILL.md) | Match-3 cascades, Sokoban, unique-solution grids, exact undo, solver-checked levels |
+| [`platformer`](skills/genres/platformer/SKILL.md) | Rasa lompat (coyote time, jump buffer, tinggi variabel, gravitasi jatuh), wall jump, rintangan, checkpoint, kalkulator lompatan |
+| [`roguelike`](skills/genres/roguelike/SKILL.md) | Struktur run, permadeath, meta-progression, run pakai seed dan harian, urutan giliran, field of view |
+| [`rpg`](skills/genres/rpg/SKILL.md) | Stat dengan modifier stack, kurva XP, rumus damage, item dan equipment, quest |
+| [`fps-shooter`](skills/genres/fps-shooter/SKILL.md) | Hitscan vs projectile, time-to-kill, damage falloff, recoil, sensitivitas ADS, hit dengan lag compensation |
+| [`tower-defense`](skills/genres/tower-defense/SKILL.md) | Pathing lane dan maze, tempo wave, targeting, counter musuh armor dan terbang, ekonomi gold, checker kurva wave |
+| [`card-game`](skills/genres/card-game/SKILL.md) | Kartu sebagai data dengan satu effect interpreter, zona deck, trigger stack, kocokan pakai seed, deckbuilder roguelike |
+| [`visual-novel`](skills/genres/visual-novel/SKILL.md) | Rute dan ending, save di mana aja, backlog, skip yang udah dibaca, teks typewriter (Ren'Py atau engine apa aja) |
+| [`survival-crafting`](skills/genres/survival-crafting/SKILL.md) | Gathering, resep dan tech tree, beban bawaan, pembusukan, kebutuhan karakter, base building |
+| [`puzzle`](skills/genres/puzzle/SKILL.md) | Cascade match-3, Sokoban, grid dengan solusi unik, undo presisi, level yang dicek solver |
 
 ### Workflows — 6 ([`skills/workflows/`](skills/workflows/))
 
-| Skill | Scope |
+| Skill | Cakupan |
 |-------|-------|
-| [`game-loop`](skills/workflows/game-loop/SKILL.md) | Turn an idea into a playable game, test and refine it, then replay the finished build. Can resume after a break. |
-| [`game-jam`](skills/workflows/game-jam/SKILL.md) | Read the jam rules, scope to the clock, keep a cut list, check the build before submitting |
-| [`prototype-fast`](skills/workflows/prototype-fast/SKILL.md) | Test a mechanic, decide what to keep, or scope a pitch slice |
-| [`steam-publish`](skills/workflows/steam-publish/SKILL.md) | SteamPipe: depots, `app_build` scripts, `steamcmd` uploads, beta branches, SetLive, store review |
-| [`itch-publish`](skills/workflows/itch-publish/SKILL.md) | `butler push` to channels, platform tags, HTML5 builds, `--userversion`, CI uploads |
-| [`game-docs`](skills/workflows/game-docs/SKILL.md) | One-page GDD with a feature index and short per-feature notes, kept in sync with the code |
+| [`game-loop`](skills/workflows/game-loop/SKILL.md) | Ubah ide jadi game yang bisa dimainin, tes dan poles, lalu mainin ulang build jadinya. Bisa dilanjut habis jeda. |
+| [`game-jam`](skills/workflows/game-jam/SKILL.md) | Baca aturan jam, sesuaiin scope sama waktu, simpan daftar potong, cek build sebelum submit |
+| [`prototype-fast`](skills/workflows/prototype-fast/SKILL.md) | Tes satu mekanik, putusin apa yang disimpan, atau tentuin scope buat slice pitch |
+| [`steam-publish`](skills/workflows/steam-publish/SKILL.md) | SteamPipe: depot, script `app_build`, upload `steamcmd`, branch beta, SetLive, review store |
+| [`itch-publish`](skills/workflows/itch-publish/SKILL.md) | `butler push` ke channel, tag platform, build HTML5, `--userversion`, upload dari CI |
+| [`game-docs`](skills/workflows/game-docs/SKILL.md) | GDD satu halaman dengan indeks fitur dan catatan pendek per fitur, selalu sinkron sama kode |
 
 <a id="agent-compatibility"></a>
 ## Agent yang didukung

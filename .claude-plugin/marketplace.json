@@ -114,7 +114,7 @@
       "name": "game-starter",
       "source": "./",
       "strict": false,
-      "description": "Make a playable game from a short idea. Includes Game Loop, Game Visuals and browser playtesting.",
+      "description": "Bikin game yang bisa dimainin dari ide singkat. Termasuk Game Loop, Game Visuals, dan playtest browser.",
       "skills": [
         "./skills/workflows/game-loop",
         "./skills/disciplines/game-visuals",
@@ -125,7 +125,7 @@
       "name": "router",
       "source": "./",
       "strict": false,
-      "description": "Master router that detects the engine + task and loads the right skill(s).",
+      "description": "Router utama yang ngedeteksi engine + tugas, lalu muat skill yang pas.",
       "hooks": {
         "SessionStart": [
           {
@@ -148,7 +148,7 @@
       "name": "godot",
       "source": "./",
       "strict": false,
-      "description": "Godot 4.8 engine skills (GDScript, C#, scenes, signals, 2D and 3D, physics, UI, shaders, multiplayer, export, headless tests).",
+      "description": "Skill engine Godot 4.8 (GDScript, C#, scene, signal, 2D dan 3D, physics, UI, shader, multiplayer, export, test headless).",
       "skills": [
         "./skills/godot/godot-gdscript",
         "./skills/godot/godot-nodes-scenes",
@@ -172,7 +172,7 @@
       "name": "unity",
       "source": "./",
       "strict": false,
-      "description": "Unity 6.7 LTS and 6.3 LTS engine skills (C#, Input System, 3D and 2D physics, animation, ScriptableObjects, tilemaps, NavMesh, builds).",
+      "description": "Skill engine Unity 6.7 LTS dan 6.3 LTS (C#, Input System, physics 3D dan 2D, animasi, ScriptableObject, tilemap, NavMesh, build).",
       "skills": [
         "./skills/unity/unity-csharp-scripting",
         "./skills/unity/unity-input-system",
@@ -189,7 +189,7 @@
       "name": "unreal",
       "source": "./",
       "strict": false,
-      "description": "Unreal Engine 5.9 skills (Blueprints, C++ gameplay, Enhanced Input, Behavior Trees with EQS and StateTree, Niagara, packaging).",
+      "description": "Skill Unreal Engine 5.9 (Blueprint, gameplay C++, Enhanced Input, Behavior Tree dengan EQS dan StateTree, Niagara, packaging).",
       "skills": [
         "./skills/unreal/unreal-blueprints",
         "./skills/unreal/unreal-cpp-gameplay",
@@ -203,7 +203,7 @@
       "name": "ebitengine",
       "source": "./",
       "strict": false,
-      "description": "Ebitengine v2.10.7 skill for 2D games in Go: input, rendering, text, audio, testing and builds.",
+      "description": "Skill Ebitengine v2.10.7 buat game 2D di Go: input, rendering, teks, audio, testing, dan build.",
       "skills": [
         "./skills/ebitengine/ebitengine-game"
       ]
@@ -212,7 +212,7 @@
       "name": "web-engines",
       "source": "./",
       "strict": false,
-      "description": "Browser game playtesting, Phaser 4.3, PixiJS 8.23 and three.js r188.",
+      "description": "Playtest game browser, Phaser 4.3, PixiJS 8.23, dan three.js r188.",
       "skills": [
         "./skills/web-engines/web-game-playtest",
         "./skills/web-engines/phaser-core",
@@ -227,7 +227,7 @@
       "name": "other-engines",
       "source": "./",
       "strict": false,
-      "description": "Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2, and Roblox skills (Luau, DataStores, UI, networking, characters, physics, Studio, simulator economy).",
+      "description": "Skill Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2, dan Roblox (Luau, DataStore, UI, networking, karakter, physics, Studio, ekonomi simulator).",
       "skills": [
         "./skills/other-engines/bevy-ecs",
         "./skills/other-engines/pygame-core",
@@ -247,7 +247,7 @@
       "name": "disciplines",
       "source": "./",
       "strict": false,
-      "description": "Cross-engine concepts: art, lighting, effects, AI and behavior trees, procedural generation, dialogue, saves, audio, shaders, physics tuning, level design, input, game feel, cameras, HUD and menus, performance.",
+      "description": "Konsep lintas engine: art, lighting, efek, AI dan behavior tree, procedural generation, dialog, save, audio, shader, tuning physics, level design, input, game feel, kamera, HUD dan menu, performa.",
       "skills": [
         "./skills/disciplines/create-game-assets",
         "./skills/disciplines/game-visuals",
@@ -271,7 +271,7 @@
       "name": "genres",
       "source": "./",
       "strict": false,
-      "description": "Compositional genre templates: platformer, roguelike, RPG, FPS, tower defense, card, visual novel, survival, puzzle.",
+      "description": "Template genre yang bisa digabung: platformer, roguelike, RPG, FPS, tower defense, kartu, visual novel, survival, puzzle.",
       "skills": [
         "./skills/genres/platformer",
         "./skills/genres/roguelike",
@@ -288,7 +288,7 @@
       "name": "workflows",
       "source": "./",
       "strict": false,
-      "description": "Game Loop, game jams, fast prototypes, Steam, itch.io and design docs.",
+      "description": "Game Loop, game jam, prototipe cepat, Steam, itch.io, dan dokumen desain.",
       "skills": [
         "./skills/workflows/game-loop",
         "./skills/workflows/game-jam",

@@ -285,7 +285,7 @@ class RealCatalogTests(unittest.TestCase):
         guide = (root / "docs/INSTALLATION.md").read_text(encoding="utf-8")
         self.assertIn(f"{generate_site.INSTALL_CMD} &&\n  printf '\\n%s\\n' "
                       f"'{generate_site.ROUTER_LINE}' >> AGENTS.md\n", guide)
-        self.assertIn("### The line the plugin adds", guide)
+        self.assertIn("### Baris yang ditambahin plugin", guide)
 
     def test_route_examples_name_real_skills(self) -> None:
         names = {s.name for s in generate_site.collect_skills()}

@@ -1,35 +1,37 @@
-# Contributing
+# Panduan Kontribusi
 
-Thanks for wanting to help. This collection values correct, lean, original skills over volume.
+Makasih udah mau bantu. Di koleksi ini, skill yang benar, ramping, dan orisinal lebih dihargai
+daripada jumlah banyak.
 
-**Fixing something?** Send a PR, no need to ask first. If a skill has a fact wrong and you don't
-have time for a PR, [tell us in one line](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues/new?template=fix.yml).
+**Mau benerin sesuatu?** Langsung kirim PR aja, nggak usah izin dulu. Kalau ada fakta yang salah di
+skill dan kamu nggak sempat bikin PR,
+[kasih tahu kami satu baris aja](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues/new?template=fix.yml).
 
-**Planning a new skill or engine?** [Open an issue](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues/new?template=new-skill.yml)
-and wait for a yes before you write it. Every new skill adds its description to every full install,
-so we add few of them, and many ideas fit better in a skill we already have. Then follow the
-authoring standard in [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md) and the
-[PR checklist](#pr-checklist-the-rubric).
+**Mau bikin skill atau engine baru?** [Buka issue dulu](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues/new?template=new-skill.yml)
+dan tunggu lampu hijau sebelum nulis. Tiap skill baru nambahin deskripsinya ke semua instalasi
+lengkap, jadi kami nambahnya irit, dan banyak ide lebih cocok digabung ke skill yang udah ada. Habis
+itu, ikutin standar penulisan di [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md) dan
+[checklist PR](#pr-checklist-the-rubric).
 
-One person reviews everything here, so a reply can take a little while.
+Semua direview satu orang, jadi balasannya bisa agak lama.
 
-## Ground rules
+## Aturan dasar
 
-- **No skills for one paid service, and no promotion.** We don't take skills that only work with
-  one paid service or that promote the author's product. That includes links added to a skill
-  we already have.
-- **Say if you work on the tool.** You can write about an engine, library or tool you make. Just
-  tell us in the issue or PR.
-- **AI-written PRs are fine** if you ran the result and can answer questions about it yourself.
-- **Everything is written from scratch.** Work from primary documentation (engine and framework docs,
-  language references, platform specs). You may study other skills or projects for general patterns,
-  but never copy their text or code, even if their license allows it. State the engine or runtime
-  version your examples target, check that the code runs, and don't invent APIs.
+- **Nggak terima skill buat satu layanan berbayar, dan nggak ada promosi.** Skill yang cuma jalan
+  dengan satu layanan berbayar atau mempromosikan produk penulisnya bakal ditolak, termasuk link
+  yang diselipin ke skill yang udah ada.
+- **Bilang kalau kamu ikut ngerjain tool-nya.** Boleh nulis soal engine, library, atau tool buatanmu.
+  Sebutin aja di issue atau PR.
+- **PR tulisan AI boleh**, asal hasilnya udah kamu jalanin dan kamu bisa jawab pertanyaan soal itu.
+- **Semua ditulis dari nol.** Sumbernya dokumentasi utama (docs engine dan framework, referensi
+  bahasa, spek platform). Boleh pelajari skill atau proyek lain buat lihat pola umum, tapi jangan
+  pernah nyalin teks atau kodenya, walaupun lisensinya ngebolehin. Sebutin versi engine atau runtime
+  yang dituju contohmu, pastiin kodenya jalan, dan jangan ngarang API.
 
-## What a skill is
+## Apa itu skill
 
-A skill is a directory containing a `SKILL.md` file, with optional resources that
-support the workflow. It lives under the matching category in `skills/`:
+Skill itu direktori berisi file `SKILL.md`, plus resource opsional yang bantu alur kerjanya. Letaknya
+di kategori yang sesuai di dalam `skills/`:
 
 ```
 skills/<category>/<skill-name>/
@@ -40,148 +42,149 @@ skills/<category>/<skill-name>/
 └── assets/            # optional templates and starter files
 ```
 
-The directory name **must equal** the skill's `name` frontmatter field.
+Nama direktori **wajib sama** dengan field `name` di frontmatter.
 
-Start from [`templates/SKILL.template.md`](templates/SKILL.template.md).
+Mulai dari [`templates/SKILL.template.md`](templates/SKILL.template.md).
 
-## PR checklist (the rubric)
+<a id="pr-checklist-the-rubric"></a>
+## Checklist PR (rubrik)
 
-A skill is ready to merge when all of the following are true:
+Skill siap di-merge kalau semua ini terpenuhi:
 
-- [ ] **Frontmatter valid.** `name` is ≤64 chars, lowercase letters/digits/hyphens only,
-      no leading/trailing hyphen, and equals the folder name; `name` and `description`
-      are the only committed frontmatter fields.
-- [ ] **Description is a trigger.** `description` is non-empty, ≤1024 chars, and states
-      both *what the skill does* and *when to use it*: engine and job first, the words users
-      type, and a `Not for ...` clause naming the neighbouring skill.
-- [ ] **Lean body.** `SKILL.md` is under ~500 lines; deeper material is pushed into
-      `references/`. It skips what a strong model already knows.
-- [ ] **Gotchas.** One `## Gotchas` heading with the real traps (symptom → cause → fix).
-- [ ] **Runnable final check.** The workflow ends with something the agent can run (script,
-      headless run, test, build log, grep). State any remaining manual check and what to look for.
-      Ask for input only when it would change the next step.
-- [ ] **References say when to read them.** Files over 100 lines start with a contents list,
-      and no reference links to another reference.
-- [ ] **Dated version notes.** Facts that go stale sit in `## Version notes` with
+- [ ] **Frontmatter valid.** `name` maksimal 64 karakter, cuma huruf kecil/angka/tanda hubung, nggak
+      diawali atau diakhiri tanda hubung, dan sama dengan nama folder. Field frontmatter yang boleh
+      di-commit cuma `name` dan `description`.
+- [ ] **Deskripsi berfungsi sebagai pemicu.** `description` nggak kosong, maksimal 1024 karakter,
+      jelasin *skill ini ngapain* dan *kapan dipakai*: engine dan tugasnya di depan, kata-kata yang
+      biasa diketik user, plus klausa `Not for ...` yang nyebut skill tetangganya.
+- [ ] **Isi ramping.** `SKILL.md` di bawah sekitar 500 baris, materi detail masuk `references/`.
+      Nggak usah ngulang yang udah diketahui model pintar.
+- [ ] **Gotchas.** Satu heading `## Gotchas` berisi jebakan nyata (gejala → penyebab → solusi).
+- [ ] **Cek akhir yang bisa dijalanin.** Alurnya ditutup sesuatu yang bisa agent jalanin (script,
+      run headless, test, build log, grep). Sebutin cek manual yang tersisa dan apa yang harus
+      dilihat. Minta input cuma kalau itu ngubah langkah berikutnya.
+- [ ] **Referensi jelas kapan dibaca.** File di atas 100 baris dibuka dengan daftar isi, dan
+      referensi nggak nge-link ke referensi lain.
+- [ ] **Catatan versi bertanggal.** Fakta yang bisa basi ditaruh di `## Version notes` dengan
       "Last verified YYYY-MM-DD".
-- [ ] **Evals.** A new skill adds 3 should and 1 near-miss prompt to `evals/triggers.json`
+- [ ] **Evals.** Skill baru nambah 3 prompt should dan 1 near-miss ke `evals/triggers.json`
       ([format](evals/README.md)).
-- [ ] **Progressive disclosure.** Name + description are enough to decide relevance; the
-      body is loaded on demand.
-- [ ] **Correct, version-pinned code.** Examples are tested/idiomatic and name the
-      engine/runtime version. No invented APIs.
-- [ ] **Original.** No copied text or code; written from primary docs.
-- [ ] **Links resolve.** Any `references/` links in the skill point at real files.
-- [ ] **Resources verified.** Scripts have `--help`, fail safely, and were exercised;
-      templates/JSON parse; any `agents/openai.yaml` names the skill in its default prompt.
-      Python project checkers live in `scripts/` with the shared checker shape; checks that
-      run inside the engine (such as a `.gd` file run with `godot --headless --script`) live
-      in `assets/` and run in place ([details](docs/SKILL-FORMAT.md#scripts)).
-- [ ] **Validator passes** with no new warnings (see below).
-- [ ] **No growth/marketing language** anywhere in committed files.
+- [ ] **Progressive disclosure.** Nama + deskripsi cukup buat nentuin relevansi, isinya baru dimuat
+      kalau dibutuhin.
+- [ ] **Kode benar dan versinya dikunci.** Contohnya teruji/idiomatis dan nyebut versi engine/runtime.
+      Nggak ada API karangan.
+- [ ] **Orisinal.** Nggak ada teks atau kode salinan, ditulis dari dokumentasi utama.
+- [ ] **Link nyambung.** Semua link `references/` di skill nunjuk ke file yang ada.
+- [ ] **Resource teruji.** Script punya `--help`, gagalnya aman, dan udah dicoba. Template/JSON bisa
+      di-parse. `agents/openai.yaml` (kalau ada) nyebut skill di default prompt-nya. Checker proyek
+      Python ada di `scripts/` dengan bentuk checker yang sama. Cek yang jalan di dalam engine
+      (misalnya file `.gd` yang dijalanin pakai `godot --headless --script`) ada di `assets/` dan
+      dijalanin di tempat ([detail](docs/SKILL-FORMAT.md#scripts)).
+- [ ] **Validator lolos** tanpa warning baru (lihat bawah).
+- [ ] **Nggak ada bahasa growth/marketing** di file mana pun yang di-commit.
 
 ## Validator
 
-Run the validator before pushing. It checks every `skills/**/SKILL.md` and
-`router/SKILL.md` for the authoring contract. It also checks bundled resource links,
-OpenAI UI metadata, JSON assets, router coverage, catalog counts, and plugin manifests:
+Jalanin validator sebelum push. Dia ngecek semua `skills/**/SKILL.md` dan `router/SKILL.md` sesuai
+kontrak penulisan, plus link resource, metadata UI OpenAI, aset JSON, cakupan router, hitungan
+katalog, dan manifest plugin:
 
 ```bash
 python scripts/sync-catalog.py    # only when you add, rename or remove a skill
 python scripts/validate-skills.py --strict
 ```
 
-It exits non-zero and prints a report if anything fails. It also prints `WARNING` lines for
-the writing rules (missing `Not for` clause or `## Gotchas` heading, long references without a
-contents list, references linking to references). CI uses `--strict` and treats these warnings as errors.
+Kalau ada yang gagal, exit code-nya bukan nol dan laporannya ditampilin. Dia juga nyetak baris
+`WARNING` buat aturan penulisan (klausa `Not for` atau heading `## Gotchas` hilang, referensi panjang
+tanpa daftar isi, referensi nge-link ke referensi). CI pakai `--strict`, jadi warning dianggap error.
 
-Check the trigger eval file the same way:
+Cek file trigger eval dengan cara serupa:
 
 ```bash
 python scripts/run-trigger-evals.py --check
 ```
 
-To see whether your description gets picked, score it with a judge command you already have,
-such as `claude -p` or `codex exec -`; see [`evals/README.md`](evals/README.md).
+Mau tahu apakah deskripsimu kepilih? Nilai pakai perintah judge yang udah kamu punya, misalnya
+`claude -p` atau `codex exec -`. Lihat [`evals/README.md`](evals/README.md).
 
-If you have Claude Code installed, `claude plugin validate --strict .` additionally checks
-`.claude-plugin/marketplace.json` against Claude Code's own marketplace schema (JSON syntax,
-required fields, entry names and relative paths).
+Kalau Claude Code terpasang, `claude plugin validate --strict .` juga ngecek
+`.claude-plugin/marketplace.json` pakai schema marketplace Claude Code (sintaks JSON, field wajib,
+nama entri, dan path relatif).
 
-Run regression tests locally. Engine-specific examples run when their toolchains are available.
+Jalanin regression test di lokal. Contoh khusus engine jalan kalau toolchain-nya tersedia.
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The documentation site is generated from the same frontmatter, so a skill's page
-appears as soon as its `SKILL.md` is committed. To preview it locally:
+Situs dokumentasi dibuat dari frontmatter yang sama, jadi halaman skill muncul begitu `SKILL.md`-nya
+di-commit. Buat preview lokal:
 
 ```bash
 python scripts/generate-site.py     # writes _site/ (git-ignored)
 python scripts/check-site.py        # per-page title/description/canonical checks
 ```
 
-For a later rebuild, use `python scripts/generate-site.py --clean`. Non-empty output
-is refused without this flag, and `--clean` only replaces directories carrying the
-generator's `.gamedev-skills-site` marker. Use a new or empty directory for `--out`;
-the repository, its ancestors, filesystem roots, and symlink outputs are rejected.
-Everything inside a marked output directory is disposable when you use `--clean`.
+Buat build ulang, pakai `python scripts/generate-site.py --clean`. Output yang nggak kosong ditolak
+tanpa flag ini, dan `--clean` cuma ngganti direktori yang punya penanda `.gamedev-skills-site`. Pakai
+direktori baru atau kosong buat `--out`. Repo, folder induknya, root filesystem, dan output symlink
+ditolak. Semua isi direktori bertanda dianggap boleh dibuang pas pakai `--clean`.
 
-CI runs strict validation, the trigger check, tests and both site steps on pull requests.
-It also exercises the browser helpers in Chromium and checks Godot examples across two releases.
+Di pull request, CI jalanin validasi strict, cek trigger, test, dan dua langkah situs. Dia juga nyoba
+helper browser di Chromium dan ngecek contoh Godot di dua rilis.
 
-### Game Loop and the browser suite
+<a id="game-loop-and-the-browser-suite"></a>
+### Game Loop dan browser suite
 
-Run `npm ci --ignore-scripts`, `npx playwright install chromium` and `npm test` in
-`tests/web/` with Node.js 24. For local engine test settings and the scope of each
-check, see [Game Loop verification](evals/GAME-LOOP.md).
+Jalanin `npm ci --ignore-scripts`, `npx playwright install chromium`, dan `npm test` di `tests/web/`
+pakai Node.js 24. Buat setelan test engine lokal dan cakupan tiap cek, lihat
+[verifikasi Game Loop](evals/GAME-LOOP.md).
 
-To build the [project download](docs/INSTALLATION.md#new-project-no-terminal), run
-`python scripts/package-game-loop.py --out dist/game` from a Git checkout.
-Use a new or empty folder. The script reads the full marketplace bundle from
-`HEAD` and writes `gamedev-skills.zip` and `SHA256SUMS.txt`. The Pages build publishes
-both files. The two hidden folders in **My Game** let different agents discover
-the same library without requiring symlinks.
+Buat bikin [download proyek](docs/INSTALLATION.md#new-project-no-terminal), jalanin
+`python scripts/package-game-loop.py --out dist/game` dari checkout Git. Pakai folder baru atau
+kosong. Script-nya baca bundle marketplace lengkap dari `HEAD` lalu nulis `gamedev-skills.zip` dan
+`SHA256SUMS.txt`. Build Pages mem-publish dua file itu. Dua folder tersembunyi di **My Game** bikin
+agent yang beda-beda bisa nemu library yang sama tanpa symlink.
 
-Run `python -m unittest tests.test_package_game_loop` to compare the package with
-the checkout. For development of the [portable plugin](scripts/game-starter/plugin.json)
-only, pass `--plugin` and choose a separate output folder.
+Jalanin `python -m unittest tests.test_package_game_loop` buat bandingin paket dengan checkout. Khusus
+development [plugin portable](scripts/game-starter/plugin.json), tambahin `--plugin` dan pilih folder
+output terpisah.
 
-Background reading: Anthropic's
-[skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
+Bacaan tambahan:
+[best practice penulisan skill](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+dari Anthropic.
 
-## Updating the router when you add a skill
+## Update router pas nambah skill
 
-Keep the body of [the router](router/SKILL.md) small. Some hosts show only skill names, or
-cut descriptions from a full install, so the router also keeps a names-only list.
+Jaga isi [router](router/SKILL.md) tetap kecil. Sebagian host cuma nampilin nama skill, atau motong
+deskripsi di instalasi lengkap, jadi router juga nyimpen daftar nama.
 
-1. **Routing table and README.** Add a row with the name, triggers and any engine bindings to
-   [the full table](router/references/routing-table.md), and a row to the README catalog. Update
-   the router body if the skill changes a common first move or resolves an important overlap.
-2. **Detection.** For a new engine or project-file signal, update the target table
-   in the router and [engine detection](router/references/engine-detection.md).
-3. **Composition (genres).** If it's a genre, list the skills it `composes:` so it links out
-   instead of re-teaching primitives.
-4. **Let the script do the rest.** Run `python scripts/sync-catalog.py` and commit what it changes.
-   It writes the plugin bundles, the router's **All skills** list and every skill count. If another
-   skill was merged before yours, merge `main` into your branch and run it again. It also clears
-   merge conflicts in those lists.
-5. **Re-validate.** Run the validator (it checks `router/SKILL.md` too) and confirm a sample
-   prompt routes to the new skill.
+1. **Tabel routing dan README.** Tambah baris berisi nama, trigger, dan engine terkait di
+   [tabel lengkap](router/references/routing-table.md), plus satu baris di katalog README. Update isi
+   router kalau skill itu ngubah langkah awal yang umum atau nyelesaiin tumpang tindih penting.
+2. **Deteksi.** Buat engine atau sinyal file proyek baru, update tabel target di router dan
+   [deteksi engine](router/references/engine-detection.md).
+3. **Komposisi (genre).** Kalau itu genre, daftarin skill yang di-`composes:` biar dia nge-link,
+   bukan ngajarin ulang dasar-dasarnya.
+4. **Sisanya biar script.** Jalanin `python scripts/sync-catalog.py` dan commit perubahannya. Dia
+   nulis bundle plugin, daftar **All skills** di router, dan semua hitungan skill. Kalau ada skill
+   lain yang di-merge duluan, merge `main` ke branch-mu dan jalanin lagi. Konflik merge di daftar itu
+   juga diberesin.
+5. **Validasi ulang.** Jalanin validator (router/SKILL.md juga dicek) dan pastiin satu contoh prompt
+   ngarah ke skill baru.
 
-Keep the router lean. Hosts that show descriptions pick mostly by `name` + `description`, so a
-precise description (see [Required frontmatter](docs/SKILL-FORMAT.md#required-frontmatter))
-does most of the routing work.
+Router harus tetap ramping. Host yang nampilin deskripsi milihnya terutama dari `name` +
+`description`, jadi deskripsi yang presisi (lihat
+[Required frontmatter](docs/SKILL-FORMAT.md#required-frontmatter)) yang paling banyak ngerjain routing.
 
-## Commits & PRs
+## Commit & PR
 
-- Use **conventional commits**: `feat(<category>): …`, `docs: …`, `chore: …`,
-  `fix: …`, `refactor: …`. Example: `feat(godot): add godot-tilemap skill`.
-- Keep PRs focused — ideally one skill (or one coherent change) per PR.
-- Describe what you added/changed and how you verified the example code.
-- Leave `CHANGELOG.md` alone. We write it at release, and edits there conflict with other PRs.
+- Pakai **conventional commits**: `feat(<category>): …`, `docs: …`, `chore: …`, `fix: …`,
+  `refactor: …`. Contoh: `feat(godot): add godot-tilemap skill`.
+- PR harus fokus, idealnya satu skill (atau satu perubahan utuh) per PR.
+- Jelasin apa yang ditambah/diubah dan gimana kamu ngetes contoh kodenya.
+- `CHANGELOG.md` jangan disentuh. Kami yang nulis pas rilis, dan editan di situ bentrok sama PR lain.
 
-## Code of conduct
+## Kode etik
 
-Be respectful and constructive. Assume good faith and keep reviews focused on the work.
+Saling hormat dan bangun. Anggap orang lain niatnya baik, dan fokusin review ke kerjaannya.

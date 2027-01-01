@@ -85,7 +85,7 @@ class SyncCatalogTests(unittest.TestCase):
         readme = self.read("README.md")
         for text in (f"[{len(paths)} skill untuk", f"skills-{len(paths)}%20", f"        {len(paths)} skill khusus"):
             self.assertIn(text, readme)
-        self.assertIn(f"**{len(paths)} skills and the router**", self.read("docs/INSTALLATION.md"))
+        self.assertIn(f"**{len(paths)} skill plus router**", self.read("docs/INSTALLATION.md"))
         for name in sync_catalog.FILES:
             self.assertNotIn("<<<<<<<", self.read(name))
 

@@ -31,7 +31,7 @@ LABELS = {
 }
 LABEL_ORDER = ("Godot", "Unity", "Unreal", "Web", "Roblox", "Other engines", "Disciplines", "Genres", "Workflows")
 # The number on the README cover image, and its alt text, change by hand at a release.
-TOTAL = r"\b\d+(?= skills across | skills and the router| specialized skills| skill untuk | skill dalam | skill khusus|%20%2B%20router)"
+TOTAL = r"\b\d+(?= skills across | skills and the router| specialized skills| skill untuk | skill dalam | skill khusus| skill plus router|%20%2B%20router)"
 CONFLICT_RE = re.compile(
     r"^<{7} [^\n]*\n(.*?)(?:^\|{7}[^\n]*\n.*?)?^={7}\n(.*?)^>{7} [^\n]*\n", re.DOTALL | re.MULTILINE
 )

@@ -1,25 +1,26 @@
-# Installation
+# Instalasi
 
-## Make a game
+<a id="make-a-game"></a>
+## Bikin game
 
-**In Claude Code**, install the plugin. It has **82 skills and the router**, and adds
-[one line](#the-line-the-plugin-adds) to the start of each session so Claude uses them.
+**Di Claude Code**, install plugin-nya. Isinya **82 skill plus router**, dan dia nambahin
+[satu baris](#the-line-the-plugin-adds) di awal tiap sesi biar Claude makai skill-nya.
 
 ```bash
 claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
 ```
 
-**In any other agent**, run this in the folder where you want to work. It installs the same
-skills and adds [one line](#make-skills-start-on-their-own) to the project's `AGENTS.md`. The
-[skills CLI](https://github.com/vercel-labs/skills) needs Node.js 22.20 or later.
+**Di agent lain**, jalanin ini di folder tempat kamu mau kerja. Skill yang diinstall sama, plus
+[satu baris](#make-skills-start-on-their-own) ditambahin ke `AGENTS.md` proyekmu.
+[Skills CLI](https://github.com/vercel-labs/skills) butuh Node.js 22.20 atau lebih baru.
 
 ```bash
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -y &&
   printf '\n%s\n' 'For any game-development task, load the `router` skill first and follow the skill it points to.' >> AGENTS.md
 ```
 
-That command is for macOS, Linux, WSL and Git Bash. In PowerShell, or for Gemini CLI, paste this
-to your coding agent:
+Perintah itu buat macOS, Linux, WSL, dan Git Bash. Kalau pakai PowerShell atau Gemini CLI, tempel
+ini ke coding agent kamu:
 
 ```text
 Run `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` in this project. Then
@@ -29,117 +30,122 @@ AGENTS.md. Skip it if the line is already there:
 For any game-development task, load the `router` skill first and follow the skill it points to.
 ```
 
-The installer detects your coding agents. Omit `-y` to choose individual skills or
-review updates before replacing matching files. To update later, run only the `npx`
-part, so the line isn't added twice.
+Installer-nya bakal ngedeteksi coding agent kamu. Hapus `-y` kalau mau milih skill satu-satu atau
+ngecek update dulu sebelum file lama ketimpa. Buat update nanti, jalanin bagian `npx`-nya aja,
+biar barisnya nggak dobel.
 
-Open the folder in your agent. Describe a game you’d like to play, or ask for a
-change to an existing project. [Game Loop](../README.md#game-loop) can take an
-idea through playable builds and playtests. To try the controls, your agent
-needs access to a browser, an editor or another way to run the game.
+Buka foldernya di agent kamu. Ceritain game yang pengen kamu mainin, atau minta perubahan di proyek
+yang udah ada. [Game Loop](../README.md#game-loop) bisa bawa satu ide sampai jadi build yang bisa
+dimainin dan di-playtest. Buat nyobain kontrolnya, agent kamu butuh akses ke browser, editor, atau
+cara lain buat jalanin game.
 
-### Make skills start on their own
+<a id="make-skills-start-on-their-own"></a>
+### Biar skill jalan sendiri
 
-Agents see a short list of skills and often answer without opening one. The router line
-below tells them to start with the router, which then opens the skill for the task. The
-commands above add it for you. After any other install, add it yourself or ask your agent to.
+Agent cuma lihat daftar pendek skill, dan sering jawab tanpa buka satu pun. Baris router di bawah
+nyuruh dia mulai dari router, terus router yang buka skill sesuai tugasnya. Perintah di atas udah
+otomatis nambahin. Kalau kamu install dengan cara lain, tambahin sendiri atau minta agent kamu.
 
 ```text
 For any game-development task, load the `router` skill first and follow the skill it points to.
 ```
 
-| Agent | Put the line in |
+| Agent | Taruh barisnya di |
 |---|---|
-| Claude Code | Nothing to add with the `gamedev` or `router` [plugin](#claude-code-plugin). Otherwise `CLAUDE.md` if there is one, or `AGENTS.md` (Claude Code 2.1.277 or later). |
+| Claude Code | Nggak perlu kalau pakai [plugin](#claude-code-plugin) `gamedev` atau `router`. Selain itu, di `CLAUDE.md` kalau ada, atau `AGENTS.md` (Claude Code 2.1.277 ke atas). |
 | Codex, Cursor (Grok Build), GitHub Copilot | `AGENTS.md` |
-| Gemini CLI | `GEMINI.md`, or list `AGENTS.md` in the `context.fileName` setting |
+| Gemini CLI | `GEMINI.md`, atau daftarin `AGENTS.md` di setelan `context.fileName` |
 
-**A `CLAUDE.md` in a parent folder hides `AGENTS.md` too.** Claude Code
-[ignores `AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md) when the project or any
-folder above it has a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`, even if the project
-is its own Git repository. Your personal `~/.claude/CLAUDE.md` doesn't count. To keep both files,
-put a `CLAUDE.md` containing `@AGENTS.md` next to your `AGENTS.md`.
+**Awas: `CLAUDE.md` di folder induk juga nutupin `AGENTS.md`.** Claude Code
+[ngabaiin `AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md) kalau proyek atau folder di
+atasnya punya `CLAUDE.md`, `.claude/CLAUDE.md`, atau `CLAUDE.local.md`, walaupun proyeknya repo Git
+sendiri. File pribadi `~/.claude/CLAUDE.md` nggak dihitung. Mau pakai dua-duanya? Taruh `CLAUDE.md`
+berisi `@AGENTS.md` di sebelah `AGENTS.md` kamu.
 
-If a skill still doesn't start, name it: `/router` or `/game-loop` in Claude Code and
-Cursor (`/gamedev:router` with the plugin), `$router` or `$game-loop` in Codex. [Codex CLI lists skill names only](#gemini-cli--codex-cli-shared-location),
-so the line matters most there.
+Skill masih nggak jalan? Panggil namanya: `/router` atau `/game-loop` di Claude Code dan Cursor
+(`/gamedev:router` kalau pakai plugin), `$router` atau `$game-loop` di Codex.
+[Codex CLI cuma nampilin nama skill](#gemini-cli--codex-cli-shared-location), jadi di situ baris ini
+paling penting.
 
-### New project, no terminal
+<a id="new-project-no-terminal"></a>
+### Proyek baru, tanpa terminal
 
-[Download the project folder](https://gamedevskills.org/downloads/gamedev-skills.zip).
-Unzip it and open **My Game** in your coding agent. Keep the hidden folders inside.
-The download contains the same library and router as the command above, plus an
-`AGENTS.md` with the router line.
+[Download folder proyeknya](https://gamedevskills.org/downloads/gamedev-skills.zip). Ekstrak, terus
+buka **My Game** di coding agent kamu. Folder tersembunyi di dalamnya jangan dihapus. Isinya library
+dan router yang sama kayak perintah di atas, plus `AGENTS.md` yang udah ada baris router-nya.
 
-The folder works in apps that read `.agents/skills/` or `.claude/skills/`.
-For a different location, [check your agent’s directory](COMPATIBILITY.md#where-each-agent-looks-for-skills)
-and copy the contents of one skills folder there.
+Folder ini jalan di aplikasi yang baca `.agents/skills/` atau `.claude/skills/`. Kalau lokasinya
+beda, [cek direktori agent kamu](COMPATIBILITY.md#where-each-agent-looks-for-skills) dan salin isi
+salah satu folder skills ke sana.
 
-### Other ways to start
+<a id="other-ways-to-start"></a>
+### Cara mulai lainnya
 
-- [Choose individual skills](#universal-installer-any-agent) for an existing project.
-- [Install manually](#install-folders-by-hand) or use your agent’s native plugin support below.
-- [Upload a skill to Claude](#claudeai) if you use it on the web. Each upload contains one skill folder.
-- In a chat without project access, you can still [use the example as a brief](../README.md#game-loop).
+- [Pilih skill satu-satu](#universal-installer-any-agent) buat proyek yang udah ada.
+- [Install manual](#install-folders-by-hand) atau pakai dukungan plugin bawaan agent kamu di bawah.
+- [Upload skill ke Claude](#claudeai) kalau pakai versi web. Tiap upload isinya satu folder skill.
+- Di chat tanpa akses proyek, kamu tetap bisa [pakai contohnya sebagai brief](../README.md#game-loop).
 
-## Long sessions
+<a id="long-sessions"></a>
+## Sesi panjang
 
-**Arcade** is the default. **Ultra** removes the improvement count limit. You can say
-“Work for up to two days, keep a playable build, and stop early if you're done.”
-Each host controls how long it can run and what the run costs. Start with a small
-limit if you're unsure. An art request like “ultra HD” only changes the look.
+Default-nya **Arcade**. **Ultra** ngilangin batas jumlah perbaikan. Kamu bisa bilang “Kerjain sampai
+dua hari, jaga build-nya tetap bisa dimainin, dan berhenti lebih cepat kalau udah beres.” Berapa
+lama bisa jalan dan berapa biayanya tergantung host-nya. Kalau ragu, mulai dari batas kecil.
+Permintaan visual kayak “ultra HD” cuma ngubah tampilan.
 
-- **Codex in the ChatGPT desktop app.** Where available, turn on **Settings → General →
-  Persistent mode**. Choose **GPT-6.3 Astra**, select **∞**, then describe the game and
-  the budget, or type `/goal` with the goal and a time limit. OpenAI warns this can use
-  substantially more tokens. [Long-running work](https://learn.chatgpt.com/docs/long-running-work)
-- **Claude Code.** Start the run with `/goal` so Claude keeps working between turns, for
-  example `/goal Game Loop has handed over a tested build, or stop after 3 hours`. Give it
-  a project and a way to run the game. [Goal](https://code.claude.com/docs/en/goal)
-- **Other agents.** Pick your strongest model, then give it the project, a time or pass
-  limit, and a way to run the game.
-- **After an interruption.** Open the same folder and say “Resume Game Loop. Check the
-  last good build, honor the original budget and keep going.” If the agent used the
-  [optional journal](../skills/workflows/game-loop/references/checkpoints.md), the agent
-  finds it from the project folder. From anywhere else, paste the “Resume Game Loop from …”
-  line that ended the last hand-over. Keep the game files, too. If you enabled snapshots for a
-  single-file game, the agent can recover its best build to a new file.
+- **Codex di aplikasi desktop ChatGPT.** Kalau tersedia, nyalain **Settings → General → Persistent
+  mode**. Pilih **GPT-6.3 Astra**, pilih **∞**, terus ceritain game dan budget-nya, atau ketik
+  `/goal` berisi tujuan dan batas waktu. OpenAI ngingetin ini bisa makan token jauh lebih banyak.
+  [Long-running work](https://learn.chatgpt.com/docs/long-running-work)
+- **Claude Code.** Mulai pakai `/goal` biar Claude terus kerja antar giliran, misalnya
+  `/goal Game Loop has handed over a tested build, or stop after 3 hours`. Kasih dia proyek dan cara
+  jalanin game-nya. [Goal](https://code.claude.com/docs/en/goal)
+- **Agent lain.** Pilih model terkuatmu, kasih proyeknya, batas waktu atau pass, dan cara jalanin
+  game-nya.
+- **Kalau sempat keputus.** Buka folder yang sama dan bilang “Resume Game Loop. Check the last good
+  build, honor the original budget and keep going.” Kalau agent pakai
+  [jurnal opsional](../skills/workflows/game-loop/references/checkpoints.md), dia nemu sendiri dari
+  folder proyek. Dari tempat lain, tempel baris “Resume Game Loop from …” yang ada di akhir serah
+  terima terakhir. Simpan juga file game-nya. Kalau kamu nyalain snapshot buat game satu file, agent
+  bisa mulihin build terbaik ke file baru.
 
-## Install folders by hand
+<a id="install-folders-by-hand"></a>
+## Install folder secara manual
 
-Skills are stored here as:
+Skill disimpan begini:
 
 ```
 skills/<category>/<name>/SKILL.md
 ```
 
-The `<name>/` folder — the direct parent of `SKILL.md` — **is** the skill, and its name equals
-the skill's `name`. To install a skill, copy that `<name>/` folder (with its `references/`,
-`scripts/`, `assets/` if present) into the agent's skills directory. Skill names are unique
-across this repository, so installing every skill into one flat directory is safe.
+Folder `<name>/` (induk langsung dari `SKILL.md`) itulah skill-nya, dan namanya sama dengan `name`
+skill-nya. Buat install, salin folder `<name>/` itu (beserta `references/`, `scripts/`, `assets/`
+kalau ada) ke direktori skills agent kamu. Nama skill di repo ini unik, jadi aman kalau semuanya
+ditaruh di satu direktori rata.
 
-**For the full catalog, include the [router](../router).** Copy the `router` folder
-into the same skills directory as the other folders. For example, use
-`cp -R router .claude/skills/` after creating `.claude/skills/`. Individual skills also work on their own.
+**Kalau mau katalog lengkap, ikutin [router](../router)-nya.** Salin folder `router` ke direktori
+skills yang sama, misalnya `cp -R router .claude/skills/` setelah bikin `.claude/skills/`. Skill
+satuan juga bisa jalan sendiri.
 
-First get the files: `git clone https://github.com/gamedev-skills/awesome-gamedev-agent-skills`,
-or download the [repository ZIP](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/archive/refs/heads/main.zip)
-and unzip it. Run the examples below from that folder in a POSIX shell, and change the
-destination (such as `.claude/skills/`) to the matching folder in your project. On
-Windows, this PowerShell example copies a Godot skill and the router; change the
-destination in both lines the same way. Repeating a manual copy replaces files of the
-same name, so preserve any local edits first. Afterwards, add the
-[router line](#make-skills-start-on-their-own) to your project.
+Ambil dulu filenya: `git clone https://github.com/gamedev-skills/awesome-gamedev-agent-skills`, atau
+download [ZIP repo](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/archive/refs/heads/main.zip)
+terus ekstrak. Jalanin contoh di bawah dari folder itu di shell POSIX, dan ganti tujuannya (misalnya
+`.claude/skills/`) sesuai folder di proyekmu. Di Windows, contoh PowerShell ini nyalin satu skill
+Godot plus router. Ganti tujuan di dua baris itu dengan cara yang sama. Nyalin ulang bakal nimpa file
+bernama sama, jadi amanin dulu editanmu. Habis itu, tambahin
+[baris router](#make-skills-start-on-their-own) ke proyekmu.
 
 ```powershell
 New-Item -ItemType Directory -Path .claude/skills -Force | Out-Null
 Copy-Item -LiteralPath skills/godot/godot-tilemap,router -Destination .claude/skills -Recurse -Force
 ```
 
-## Universal installer (any agent)
+<a id="universal-installer-any-agent"></a>
+## Installer universal (agent apa aja)
 
-The [installer](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
-can also show the catalog, target an agent or install just one skill.
+[Installer-nya](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add) juga
+bisa nampilin katalog, nyasar ke satu agent, atau install satu skill aja.
 
 ```bash
 # Preview the catalog
@@ -152,32 +158,33 @@ npx skills add gamedev-skills/awesome-gamedev-agent-skills --skill game-feel
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -a cursor
 ```
 
-By default, the CLI uses a shared project folder and links it to agent-specific
-directories where needed. Use `--copy` for independent copies or `-g` to install
-across projects. Check the result with `npx skills list`. If a skill is missing,
-reopen the project and [check your agent’s directory](COMPATIBILITY.md#where-each-agent-looks-for-skills).
+Default-nya, CLI pakai folder proyek bersama dan nge-link ke direktori khusus tiap agent kalau perlu.
+Pakai `--copy` buat salinan terpisah atau `-g` buat install di semua proyek. Cek hasilnya pakai
+`npx skills list`. Ada skill yang hilang? Buka ulang proyeknya dan
+[cek direktori agent kamu](COMPATIBILITY.md#where-each-agent-looks-for-skills).
 
-## Claude Code plugin
+<a id="claude-code-plugin"></a>
+## Plugin Claude Code
 
-This repository also works as a [Claude Code marketplace](../.claude-plugin/marketplace.json).
-To install the full library and router with the native plugin on Claude Code 2.1.292 or later, run
+Repo ini juga bisa dipakai sebagai [marketplace Claude Code](../.claude-plugin/marketplace.json).
+Buat install library lengkap plus router pakai plugin bawaan di Claude Code 2.1.292 ke atas:
 
 ```bash
 claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
 ```
 
-Inside a Claude Code session, `/plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills`
-works from 2.1.275. If you already installed the library with the skills CLI, you can skip
-this. Installing both can cause duplicate entries.
+Di dalam sesi Claude Code, `/plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills`
+jalan mulai versi 2.1.275. Kalau library-nya udah kamu install pakai skills CLI, langkah ini skip aja.
+Install dua-duanya bisa bikin entri dobel.
 
-For earlier versions, add the marketplace first.
+Buat versi lebih lama, tambahin marketplace-nya dulu.
 
 ```bash
 claude plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
 claude plugin install gamedev@awesome-gamedev-agent-skills
 ```
 
-For a smaller install, choose a bundle. Each engine and category has its own plugin.
+Mau yang lebih ringan? Pilih bundle. Tiap engine dan kategori punya plugin sendiri.
 
 ```bash
 claude plugin install router@awesome-gamedev-agent-skills        # routes among installed skills
@@ -187,51 +194,53 @@ claude plugin install genres@awesome-gamedev-agent-skills        # genre templat
 claude plugin install workflows@awesome-gamedev-agent-skills     # Game Loop / jam / prototype / shipping
 ```
 
-Verify with `/plugin` or `/skills` inside Claude Code, or `claude plugin list` in your shell. Plugin
-skills are namespaced by plugin, so to invoke one directly type `/<plugin>:<skill>`, for example
-`/gamedev:router` or `/godot:godot-tilemap`.
+Cek pakai `/plugin` atau `/skills` di Claude Code, atau `claude plugin list` di shell. Skill plugin
+dikasih awalan nama plugin, jadi buat manggil langsung ketik `/<plugin>:<skill>`, contohnya
+`/gamedev:router` atau `/godot:godot-tilemap`.
 
-Add `--scope project` to `claude plugin marketplace add` and `claude plugin install` to record
-them in the project's settings and share them with your team. To pick up a new release, run
-`claude plugin marketplace update awesome-gamedev-agent-skills`, then
-`claude plugin update gamedev@awesome-gamedev-agent-skills` (or the plugin you installed), and
+Tambahin `--scope project` ke `claude plugin marketplace add` dan `claude plugin install` biar
+kecatat di setelan proyek dan bisa dibagi ke tim. Buat ambil rilis baru, jalanin
+`claude plugin marketplace update awesome-gamedev-agent-skills`, lalu
+`claude plugin update gamedev@awesome-gamedev-agent-skills` (atau plugin yang kamu install), terus
 restart Claude Code.
 
-**Many skills installed?** Claude Code fits the list of skill descriptions into 1% of
-the context window by default. If space runs out it can drop descriptions for less
-frequently used skills. Where available, run `/skill-doctor` to see usage and context
-cost. For a smaller install, use `router` and your engine bundle.
-For a larger list, see [Claude Code's skill budget](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-and the `skillListingBudgetFraction` setting.
+**Skill-mu banyak?** Default-nya, Claude Code ngasih jatah 1% context window buat daftar deskripsi
+skill. Kalau penuh, deskripsi skill yang jarang dipakai bisa dibuang. Kalau tersedia, jalanin
+`/skill-doctor` buat lihat pemakaian dan biaya context. Biar ringan, pakai `router` plus bundle
+engine-mu. Kalau mau daftar lebih besar, baca
+[jatah skill Claude Code](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short) dan
+setelan `skillListingBudgetFraction`.
 
-### The line the plugin adds
+<a id="the-line-the-plugin-adds"></a>
+### Baris yang ditambahin plugin
 
-The `gamedev` and `router` plugins run one small `SessionStart` hook. When a session starts,
-and after `/clear` or compaction, it prints this line for Claude to read:
+Plugin `gamedev` dan `router` jalanin satu hook kecil `SessionStart`. Pas sesi mulai, juga setelah
+`/clear` atau compaction, dia nampilin baris ini buat dibaca Claude:
 
 ```text
 For any game-development task, load the `gamedev:router` skill first and follow the skill it points to.
 ```
 
-It is a plain `echo` that costs about 45 tokens. It reads no files, sends nothing anywhere and
-doesn't show up in the chat. With the `router` plugin the line names `router:router`. The other
-bundles don't add it. `gamedev` already includes the router, so you don't need both; with both
-installed, Claude sees a line from each.
+Itu cuma `echo` biasa, biayanya sekitar 45 token. Nggak baca file, nggak ngirim apa pun ke mana pun,
+dan nggak muncul di chat. Di plugin `router`, barisnya nyebut `router:router`. Bundle lain nggak
+nambahin. `gamedev` udah termasuk router, jadi nggak perlu dua-duanya. Kalau dua-duanya terpasang,
+Claude lihat satu baris dari masing-masing.
 
-To turn it off:
+Cara matiinnya:
 
-- **In one project:** run `claude plugin disable gamedev@awesome-gamedev-agent-skills --scope local`
-  there. This turns off the skills in that project as well.
-- **Keep the skills, drop the line:** Claude Code can't switch off a single plugin hook. Install with
-  the [skills CLI](#universal-installer-any-agent) or choose bundles other than `gamedev` and
-  `router`. If you use no other hooks, you can set `"disableAllHooks": true` in your
+- **Di satu proyek:** jalanin `claude plugin disable gamedev@awesome-gamedev-agent-skills --scope local`
+  di situ. Skill-nya di proyek itu ikut mati.
+- **Skill tetap ada, barisnya hilang:** Claude Code nggak bisa matiin satu hook plugin doang. Install
+  pakai [skills CLI](#universal-installer-any-agent) atau pilih bundle selain `gamedev` dan `router`.
+  Kalau kamu nggak pakai hook lain, bisa set `"disableAllHooks": true` di
   [settings](https://code.claude.com/docs/en/hooks#disable-or-remove-hooks).
 
-To have the plugin in your game project only, run the install command there with `--scope local`.
+Biar plugin cuma aktif di proyek game-mu, jalanin perintah install di situ pakai `--scope local`.
 
-## Claude Code (manual copy)
+<a id="claude-code-manual-copy"></a>
+## Claude Code (salin manual)
 
-Prefer to copy files instead of using the plugin system:
+Kalau lebih suka nyalin file daripada pakai sistem plugin:
 
 ```bash
 # project-local
@@ -245,10 +254,11 @@ done
 cp -R router .claude/skills/
 ```
 
-For all projects, copy into `~/.claude/skills/` instead. Claude Code can pick a skill from its
-`description`, and the [router line](#make-skills-start-on-their-own) makes that much more
-likely. `/skills` opens an interactive menu.
+Buat semua proyek, salinnya ke `~/.claude/skills/`. Claude Code bisa milih skill dari
+`description`-nya, dan [baris router](#make-skills-start-on-their-own) bikin peluangnya jauh lebih
+gede. `/skills` buka menu interaktif.
 
+<a id="kiro"></a>
 ## Kiro
 
 ```bash
@@ -256,7 +266,7 @@ mkdir -p .kiro/skills          # or ~/.kiro/skills for global
 cp -R skills/godot/godot-tilemap .kiro/skills/
 ```
 
-The default agent auto-loads skills from both locations. A **custom** agent must opt in via its
+Agent default otomatis muat skill dari dua lokasi itu. Agent **custom** harus daftar lewat
 `resources`:
 
 ```json
@@ -264,12 +274,13 @@ The default agent auto-loads skills from both locations. A **custom** agent must
   "resources": ["skill://.kiro/skills/*/SKILL.md", "skill://~/.kiro/skills/*/SKILL.md"] }
 ```
 
-Trigger automatically by description match, or explicitly with `/skill-name`.
+Skill kepicu otomatis kalau deskripsinya cocok, atau panggil pakai `/skill-name`.
 
+<a id="oh-my-pi-omp"></a>
 ## Oh My Pi (omp)
 
-omp discovers skills natively — no conversion. Copy each skill's `<name>/` folder
-(flattened, as above) into the native project or user directory:
+omp nemuin skill secara native, tanpa konversi. Salin folder `<name>/` tiap skill (rata, kayak di
+atas) ke direktori proyek atau user:
 
 ```bash
 # project-local (committed; omp walks up to find .omp/skills/)
@@ -283,52 +294,53 @@ find skills -name SKILL.md -type f -exec dirname {} \; | while read -r d; do
 done
 ```
 
-For all projects, copy into `~/.omp/agent/skills/` instead. omp also reads the
-shared `.agents/skills/` path, so one copy there serves omp alongside Codex,
-Gemini CLI, and Copilot.
+Buat semua proyek, salin ke `~/.omp/agent/skills/`. omp juga baca path bersama `.agents/skills/`,
+jadi satu salinan di situ kepakai omp, Codex, Gemini CLI, dan Copilot.
 
-Skills trigger automatically by description, or explicitly with `/skill:<name>` when
-`skills.enableSkillCommands` is on.
+Skill kepicu otomatis dari deskripsi, atau pakai `/skill:<name>` kalau `skills.enableSkillCommands`
+aktif.
 
-## Gemini CLI & Codex CLI (shared location)
+<a id="gemini-cli--codex-cli-shared-location"></a>
+## Gemini CLI & Codex CLI (lokasi bersama)
 
-Both read `.agents/skills/`, so one copy serves both:
+Dua-duanya baca `.agents/skills/`, jadi satu salinan cukup:
 
 ```bash
 mkdir -p .agents/skills        # repo-local; or ~/.agents/skills for user-global
 cp -R skills/godot/godot-tilemap .agents/skills/
 ```
 
-Gemini CLI and Codex can also be targeted by the universal CLI, no clone needed:
+Gemini CLI dan Codex juga bisa disasar lewat CLI universal, nggak perlu clone:
 
 ```bash
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -a gemini-cli   # or: -a codex
 ```
 
-Codex can also install the library as a native plugin. It reads this repository's
-Claude Code marketplace, so the bundles are the same:
+Codex juga bisa install library ini sebagai plugin native. Dia baca marketplace Claude Code di repo
+ini, jadi bundle-nya sama:
 
 ```bash
 codex plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
 codex plugin add gamedev@awesome-gamedev-agent-skills   # or router@… plus godot@…, unity@…, web-engines@…
 ```
 
-Plugin skills show up as `gamedev:<name>`. Start a new session after installing.
+Skill plugin muncul sebagai `gamedev:<name>`. Mulai sesi baru setelah install.
 
-- **Gemini CLI:** manage and verify with `/skills`; activation prompts for consent. Gemini
-  CLI reads `GEMINI.md`, so put the [router line](#make-skills-start-on-their-own) there.
-- **Codex CLI:** list with `/skills`, or mention `$router` or `$godot-tilemap`. Since Codex
-  CLI 0.176, the model sees skill names only, not descriptions, so a skill whose name
-  doesn't match the request rarely starts by itself. Add the
-  [router line](#make-skills-start-on-their-own) to `AGENTS.md`. To show descriptions
-  again, set `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml`
-  and restart Codex ([docs](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli)).
+- **Gemini CLI:** atur dan cek pakai `/skills`. Pas aktivasi, dia minta persetujuanmu. Gemini CLI baca
+  `GEMINI.md`, jadi taruh [baris router](#make-skills-start-on-their-own) di situ.
+- **Codex CLI:** lihat daftar pakai `/skills`, atau sebut `$router` atau `$godot-tilemap`. Sejak Codex
+  CLI 0.176, modelnya cuma lihat nama skill tanpa deskripsi, jadi skill yang namanya nggak nyambung
+  sama permintaan jarang jalan sendiri. Tambahin [baris router](#make-skills-start-on-their-own) ke
+  `AGENTS.md`. Mau deskripsinya muncul lagi? Set `omit_skill_descriptions = false` di bawah
+  `[features]` pada `~/.codex/config.toml`, terus restart Codex
+  ([docs](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli)).
 
+<a id="claude-agent-sdk-python"></a>
 ## Claude Agent SDK (Python)
 
-Skills are filesystem artifacts under `.claude/skills/` (project) or `~/.claude/skills/` (user).
-Default `query()` options already load both sources; if you set `setting_sources` yourself, keep
-`"user"` and `"project"` in it or no skills are discovered:
+Skill itu file di `.claude/skills/` (proyek) atau `~/.claude/skills/` (user). Opsi default `query()`
+udah muat dua sumber itu. Kalau kamu set `setting_sources` sendiri, `"user"` dan `"project"` harus
+tetap ada, kalau nggak skill-nya nggak ketemu:
 
 ```python
 from claude_agent_sdk import ClaudeAgentOptions
@@ -341,27 +353,29 @@ options = ClaudeAgentOptions(
 )
 ```
 
+<a id="claudeai"></a>
 ## Claude.ai
 
-Skills run in Claude's code sandbox and are available on Free, Pro, Max, Ultra, Team, and
-Enterprise plans ([Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude);
-packaging: [Claude skills docs](https://claude.com/docs/skills/how-to)).
+Skill jalan di sandbox kode Claude dan tersedia di paket Free, Pro, Max, Ultra, Team, dan Enterprise
+([Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude);
+cara packaging: [dokumentasi Claude skills](https://claude.com/docs/skills/how-to)).
 
-1. Settings → Capabilities → turn on **Code execution and file creation** (called **Create and
-   edit files** in the newer Settings layout). On Team and Enterprise, an Owner controls this under
-   Organization settings → Plugins & skills → **Policy**, where both **Code execution and file
-   creation** and **Skills** must be on (on by default for Team).
-2. Zip the skill folder from its parent directory so that the folder (named exactly like `name`)
-   is the zip root and `SKILL.md` sits inside it: `zip -r godot-tilemap.zip godot-tilemap/`.
-3. Customize → Skills → upload the ZIP, then turn the skill on.
+1. Settings → Capabilities → nyalain **Code execution and file creation** (di layout Settings baru
+   namanya **Create and edit files**). Di Team dan Enterprise, Owner yang ngatur lewat Organization
+   settings → Plugins & skills → **Policy**. **Code execution and file creation** dan **Skills**
+   dua-duanya harus aktif (di Team aktif dari awal).
+2. Zip folder skill dari direktori induknya, biar folder itu (namanya persis sama dengan `name`) jadi
+   root zip dan `SKILL.md` ada di dalamnya: `zip -r godot-tilemap.zip godot-tilemap/`.
+3. Customize → Skills → upload ZIP-nya, terus nyalain skill-nya.
 
-Upload the complete skill folder so bundled references, scripts, and assets remain available.
+Upload folder skill secara utuh biar referensi, script, dan asetnya ikut.
 
-## Cursor / Windsurf / Cline (native skills)
+<a id="cursor--windsurf--cline-native-skills"></a>
+## Cursor / Windsurf / Cline (skill native)
 
-These editors read `SKILL.md` natively — there is no rule-file conversion. The simplest install is
-the universal CLI (`npx skills add gamedev-skills/awesome-gamedev-agent-skills -a cursor`; swap in
-`devin` (writes `.devin/skills/`, which Devin Desktop prefers) or `cline`). To place files by hand:
+Editor ini baca `SKILL.md` secara native, tanpa konversi ke rule file. Cara paling gampang pakai CLI
+universal (`npx skills add gamedev-skills/awesome-gamedev-agent-skills -a cursor`; ganti jadi `devin`
+(nulis ke `.devin/skills/`, yang diprioritasin Devin Desktop) atau `cline`). Kalau mau manual:
 
 ```bash
 # Cursor (Grok Build) — project; use ~/.cursor/skills for global. Cursor also reads .agents/skills and .claude/skills
@@ -375,37 +389,39 @@ mkdir -p .devin/skills && cp -R skills/godot/godot-tilemap .devin/skills/
 mkdir -p .cline/skills && cp -R skills/godot/godot-tilemap .cline/skills/
 ```
 
-Copy `router` into the same directory so the agent can route requests. Cursor, Cline and Devin
-Desktop also accept `/skill-name` to force a skill. The per-agent paths are in
+Salin `router` ke direktori yang sama biar agent bisa ngerutein permintaan. Cursor, Cline, dan Devin
+Desktop juga nerima `/skill-name` buat maksa satu skill. Path per agent ada di
 [`COMPATIBILITY.md`](COMPATIBILITY.md).
 
-Cursor is now named Grok Build. Its terminal app reads `.grok/skills/` or `.claude/skills/` but
-not the project's `.agents/skills/`, so terminal users install with `-a grok`:
+Cursor sekarang namanya Grok Build. Aplikasi terminalnya baca `.grok/skills/` atau `.claude/skills/`,
+tapi nggak baca `.agents/skills/` di proyek, jadi pengguna terminal install pakai `-a grok`:
 
 ```bash
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -a grok -y
 ```
 
+<a id="github-copilot"></a>
 ## GitHub Copilot
 
-Copilot reads project skills from `.github/skills/`, `.claude/skills/`, or `.agents/skills/`, and
-personal skills from `~/.copilot/skills/` or `~/.agents/skills/`
-([docs](https://docs.github.com/en/copilot/concepts/customizations/agent-skills)). Copy the
-skills into one of those directories as above, or use GitHub CLI 2.90.0 or later, whose
-`gh skill` command is in public preview:
+Copilot baca skill proyek dari `.github/skills/`, `.claude/skills/`, atau `.agents/skills/`, dan skill
+pribadi dari `~/.copilot/skills/` atau `~/.agents/skills/`
+([docs](https://docs.github.com/en/copilot/concepts/customizations/agent-skills)). Salin skill ke salah
+satu direktori itu kayak di atas, atau pakai GitHub CLI 2.90.0 ke atas, yang perintah `gh skill`-nya
+masih public preview:
 
 ```bash
 gh skill install gamedev-skills/awesome-gamedev-agent-skills --all           # every skill + router
 gh skill install gamedev-skills/awesome-gamedev-agent-skills godot-tilemap   # one skill
 ```
 
-`gh skill` writes source-tracking metadata into each installed `SKILL.md` so `gh skill update`
-can find newer versions; `--agent` and `--scope project|user` choose where the files go.
+`gh skill` nulis metadata sumber ke tiap `SKILL.md` yang diinstall, jadi `gh skill update` bisa nemu
+versi baru. `--agent` dan `--scope project|user` nentuin lokasi filenya.
 
-## Verify after installing
+<a id="verify-after-installing"></a>
+## Cek setelah install
 
-Open your agent and confirm the skill is listed (e.g. `/skills` in Claude Code, Kiro, Codex, or
-Gemini). Then ask a question that should trigger it — for `godot-tilemap`, something like
-"set up a tilemap with autotiling in Godot" — and confirm the skill activates. The router says
-which skill it is using. If nothing starts, check that the
-[router line](#make-skills-start-on-their-own) is in the file your agent reads.
+Buka agent kamu dan pastiin skill-nya ada di daftar (misalnya `/skills` di Claude Code, Kiro, Codex,
+atau Gemini). Terus kasih permintaan yang harusnya micu skill itu. Buat `godot-tilemap`, coba
+"set up a tilemap with autotiling in Godot", dan pastiin skill-nya aktif. Router bakal nyebut skill
+yang lagi dipakai. Nggak ada yang jalan? Cek apakah
+[baris router](#make-skills-start-on-their-own) udah ada di file yang dibaca agent kamu.
