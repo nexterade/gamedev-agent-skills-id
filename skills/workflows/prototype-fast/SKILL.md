@@ -10,56 +10,56 @@ description: >
 
 # Prototype Fast
 
-Get a mechanic playable fast to learn whether it is worth building. The output is a
-**decision** (keep, kill or retune) written in `BRIEF.md`, not a product. A pitch slice
-can also demonstrate target quality.
+Bikin satu mekanik bisa dimainin secepatnya, buat tahu layak dibangun atau nggak. Hasilnya berupa
+**keputusan** (lanjut, buang, atau setel ulang) yang ditulis di `BRIEF.md`, bukan produk. Slice buat
+pitch juga bisa nunjukin target kualitas.
 
-## When to use
+## Kapan dipakai
 
-- Validating one mechanic or "what if", a quick slice of one interaction, or de-risking an idea
-  before committing real time.
+- Ngetes satu mekanik atau ide “gimana kalau”, bikin slice cepat dari satu interaksi, atau ngurangin
+  risiko sebuah ide sebelum ngabisin banyak waktu.
 
-**Not for:** a jam with a deadline and submission (`game-jam`); level layout and blockout
-(`level-design`); shipping (`steam-publish`, `itch-publish`); the production build of a
-validated feature (engine or genre skill).
+**Bukan buat:** jam dengan deadline dan submission (`game-jam`); layout dan blockout level
+(`level-design`); rilis (`steam-publish`, `itch-publish`); build produksi fitur yang udah terbukti
+(skill engine atau genre).
 
-## Workflow
+## Alur kerja
 
-1. **Write the brief first** to `prototypes/<idea>/BRIEF.md` (Pattern 1): the uncertainty
-   that could change the design, the core verb, keep and kill signals and the user's
-   timebox. Confirm it with the user unless their request already states the question.
-   Two questions means two prototypes. One that tests everything decides nothing.
-2. **Default to throwaway, and contain it.** Build in `prototypes/<idea>/` (in Unity,
-   `Assets/Prototypes/<idea>/`) or a test scene the main game never imports. Hard-code
-   values as named constants (step 4). One file is fine. Add structure only when
-   the user says the code will grow, and then follow the existing architecture. Prototypes
-   that pretend to be production code rot into the shipping codebase.
-3. **Greybox everything but the verb.** Boxes, capsules, the engine's default font, no
-   audio or one debug beep. If the question depends on music, lighting or a camera, make
-   that part real too.
-4. **Instrument the question.** Show the values being judged (speed, timing window, time
-   to first success) in a debug HUD or trace. Put tuning values in named constants at the
-   top of the file, so a retune is a one-line change.
-5. **Run it yourself first** (Verify). Try the mechanic, make a deliberate mistake, then
-   retry. A self-test shows whether the mechanic works, not whether others want to replay it.
-6. **Get an uncoached playtest.** Ask the user to play without explanation and report: did
-   they do the core verb unprompted, how long did it take, did they replay, what felt off?
-   If someone else can play, ask the user to watch them and report the same.
-7. **Make the call against the brief** and add the RESULT line to `BRIEF.md`: keep (plan a
-   rewrite in the real project), kill (one line on what was learned) or retune (change one
-   constant and play again). Without a playtest yet, mark the result provisional.
+1. **Tulis brief-nya dulu** di `prototypes/<idea>/BRIEF.md` (Pattern 1): ketidakpastian yang bisa
+   ngubah desain, core verb (aksi utama), sinyal lanjut dan buang, dan timebox dari user. Konfirmasi
+   ke user, kecuali permintaannya udah nyebut pertanyaannya. Dua pertanyaan berarti dua prototipe.
+   Satu prototipe yang ngetes semuanya nggak mutusin apa-apa.
+2. **Anggap bakal dibuang, dan isolasi.** Bikin di `prototypes/<idea>/` (di Unity,
+   `Assets/Prototypes/<idea>/`) atau scene tes yang nggak pernah di-import game utama. Hard-code nilai
+   sebagai konstanta bernama (langkah 4). Satu file juga boleh. Tambahin struktur cuma kalau user
+   bilang kodenya bakal berkembang, lalu ikutin arsitektur yang ada. Prototipe yang pura-pura jadi
+   kode produksi bakal membusuk di codebase rilis.
+3. **Greybox semuanya kecuali aksi utamanya.** Kotak, kapsul, font default engine, tanpa audio atau
+   satu bunyi beep debug. Kalau pertanyaannya bergantung ke musik, lighting, atau kamera, bagian itu
+   dibikin beneran juga.
+4. **Pasang alat ukur.** Tampilin nilai yang dinilai (kecepatan, jendela timing, waktu sampai berhasil
+   pertama) di HUD debug atau trace. Taruh nilai setelan sebagai konstanta di atas file, biar nyetel
+   ulang cukup ubah satu baris.
+5. **Jalanin sendiri dulu** (Verify). Coba mekaniknya, sengaja bikin salah, terus ulang. Tes sendiri
+   nunjukin mekaniknya jalan, bukan apakah orang lain mau main lagi.
+6. **Cari playtest tanpa dikasih arahan.** Minta user main tanpa penjelasan dan laporin: apakah dia
+   ngelakuin aksi utamanya tanpa disuruh, berapa lama, main lagi nggak, apa yang kerasa aneh? Kalau
+   ada orang lain yang bisa main, minta user ngamatin dan laporin hal yang sama.
+7. **Putusin berdasarkan brief** dan tambahin baris RESULT di `BRIEF.md`: keep (rencanain tulis ulang
+   di proyek asli), kill (satu baris soal pelajarannya), atau retune (ubah satu konstanta, main lagi).
+   Kalau belum ada playtest, tandain hasilnya sementara.
 
-### When the goal is a vertical slice
+### Kalau targetnya vertical slice
 
-A publisher looking at one minute of play needs to see the game's promise and how well
-the team can deliver it. Choose a representative stretch with a decision, a consequence
-and a payoff. Make the controls, signature mechanic, camera, feedback and intended look
-real. One authored encounter can stand in for procedural levels. Mock a shop preview
-or skip the world map if neither matters. Label any staged content in the pitch notes.
+Publisher yang lihat semenit gameplay perlu nangkep janji game-nya dan seberapa bagus tim bisa
+ngewujudinnya. Pilih potongan yang mewakili, ada keputusan, konsekuensi, dan imbalan. Kontrol,
+mekanik andalan, kamera, feedback, dan tampilan yang dituju harus beneran. Satu encounter buatan
+tangan boleh gantiin level procedural. Preview toko bisa di-mock, peta dunia bisa di-skip kalau dua
+itu nggak penting. Tandain konten yang direkayasa di catatan pitch.
 
-Test the slice from a cold launch through the payoff and a retry. Check performance on the
-presentation machine. A linear demo should still respond to mistakes. If planning is all
-the user requested, explain what to show and what to cut without creating a project.
+Tes slice-nya dari launch dingin sampai imbalan dan satu retry. Cek performa di mesin presentasi.
+Demo linear pun harus tetap merespons kesalahan. Kalau user cuma minta rencana, jelasin apa yang
+ditunjukin dan apa yang dipotong tanpa bikin proyek.
 
 ## Patterns
 
@@ -103,39 +103,36 @@ RETUNE when one value is clearly off (too slow, window too tight): change it, pl
 
 ## Verify
 
-Run these yourself before handing the prototype to the user:
+Jalanin ini sendiri sebelum nyerahin prototipe ke user:
 
-1. It launches from the command line (the engine's run or headless command, or a local web
-   server on `127.0.0.1`) with no errors in the log or console.
-2. The loop completes: start, perform the verb, succeed or fail, restart. Drive it with a
-   scripted input or a short automated run where the engine allows; otherwise play it once.
-3. The debug HUD or trace shows the values named in the brief, and they change as expected.
-4. `git status` (or a search for imports) shows nothing outside the prototype folder changed
-   and the main game does not import it.
-5. `BRIEF.md` has a RESULT line with the evidence: final after the user's playtest, or
-   marked provisional with what still needs a player.
+1. Bisa dijalanin dari command line (perintah run atau headless engine, atau web server lokal di
+   `127.0.0.1`) tanpa error di log atau console.
+2. Loop-nya lengkap: mulai, lakuin aksinya, berhasil atau gagal, restart. Gerakin pakai input script
+   atau run otomatis pendek kalau engine-nya bisa. Kalau nggak, mainin sekali.
+3. HUD debug atau trace nampilin nilai yang disebut di brief, dan berubah sesuai harapan.
+4. `git status` (atau pencarian import) nunjukin nggak ada yang berubah di luar folder prototipe, dan
+   game utama nggak nge-import-nya.
+5. `BRIEF.md` punya baris RESULT berisi buktinya: final setelah user playtest, atau ditandai sementara
+   beserta apa yang masih butuh pemain.
 
 ## Gotchas
 
-- **Polishing too early.** Art, menus and audio make a flat verb look finished and delay the
-  verdict.
-- **No kill criteria.** Without a written "kill if", every prototype "has potential" and nothing
-  is cut. Decide the signal before anyone is attached to the code.
-- **Building systems instead of the mechanic.** Inventory, saves and settings are not the
-  question. Stub them.
-- **The spike becomes the product.** A keep authorizes a rewrite in the real project, not a
-  copy-paste of prototype code and its assumptions.
-- **Prototyping inside the real codebase.** It tangles experiments with shipping systems and
-  makes the spike expensive to delete.
-- **Only the author playtests.** The author knows the controls and the intent. One uncoached
-  player reveals more in two minutes than an hour of self-play, so ask for that report
-  rather than judging fun yourself. Until it arrives, separate mechanical observations from
-  guesses about what a new player would do.
+- **Kecepetan dipoles.** Art, menu, dan audio bikin aksi yang hambar kelihatan jadi, dan keputusan
+  ketunda.
+- **Nggak ada kriteria buang.** Tanpa “kill if” tertulis, semua prototipe “punya potensi” dan nggak ada
+  yang dipotong. Tentuin sinyalnya sebelum ada yang sayang sama kodenya.
+- **Bangun sistem, bukan mekanik.** Inventory, save, dan settings bukan pertanyaannya. Stub aja.
+- **Eksperimen jadi produk.** “Keep” artinya boleh ditulis ulang di proyek asli, bukan copy-paste kode
+  prototipe beserta asumsinya.
+- **Prototipe di dalam codebase asli.** Eksperimen jadi kusut sama sistem rilis dan mahal buat dihapus.
+- **Cuma pembuatnya yang playtest.** Pembuat udah tahu kontrol dan maksudnya. Satu pemain tanpa arahan
+  ngungkap lebih banyak dalam dua menit daripada sejam main sendiri, jadi minta laporan itu, jangan
+  nilai serunya sendiri. Sebelum ada, pisahin pengamatan mekanis dari tebakan soal pemain baru.
 
 ## Related skills
 
-- `game-jam`: the same scope discipline under a deadline with a submission.
-- `level-design`: when the question is about a level's layout rather than a mechanic.
-- `game-feel`: juice, only after the verb is proven.
-- Engine cores (`godot-gdscript`, `phaser-core`, `love2d-core`, `unity-csharp-scripting`, ...)
-  for the greybox itself and for the rewrite after a keep.
+- `game-jam`: disiplin scope yang sama, tapi ada deadline dan submission.
+- `level-design`: kalau pertanyaannya soal layout level, bukan mekanik.
+- `game-feel`: juice, dipakai setelah aksi utamanya terbukti.
+- Skill inti engine (`godot-gdscript`, `phaser-core`, `love2d-core`, `unity-csharp-scripting`, ...) buat
+  greybox dan tulis ulang setelah keep.
