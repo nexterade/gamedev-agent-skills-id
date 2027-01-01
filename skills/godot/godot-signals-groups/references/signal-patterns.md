@@ -1,24 +1,23 @@
-# Signal & group patterns reference (Godot 4.x)
+# Referensi pola signal & group (Godot 4.x)
 
-Depth companion to `godot-signals-groups`.
+Pendamping mendalam buat `godot-signals-groups`.
 
-Contents: connection flags · bind vs unbind · custom signals with typed arguments ·
-awaiting a signal with a timeout · disconnecting safely · groups API · signals vs direct
-calls · global event bus (autoload)
+Contents: flag koneksi · bind vs unbind · signal custom dengan argumen bertipe · await signal dengan
+timeout · disconnect dengan aman · API group · signal vs direct call · event bus global (autoload)
 
-## Connection flags
+## Flag koneksi
 
-`Object.connect` / `Signal.connect` accept a flags bitmask:
+`Object.connect` / `Signal.connect` menerima bitmask flag:
 
-- `CONNECT_ONE_SHOT` — disconnect automatically after the first emission.
-- `CONNECT_DEFERRED` — invoke the callback at idle time (end of frame) instead of
-  immediately. Useful when the handler modifies the tree during physics.
-- `CONNECT_PERSIST` — the connection is saved with the scene (editor-made connections).
-- `CONNECT_REFERENCE_COUNTED` — multiple identical connections are reference-counted so
-  the matching number of disconnects is required.
-- `CONNECT_APPEND_SOURCE_OBJECT` (4.5+) — appends the emitting object as the last argument,
-  so one handler can tell several emitters apart:
-  `button.pressed.connect(_on_any_pressed, CONNECT_APPEND_SOURCE_OBJECT)` with
+- `CONNECT_ONE_SHOT` — otomatis disconnect setelah emission pertama.
+- `CONNECT_DEFERRED` — panggil callback saat idle (akhir frame), bukan langsung. Berguna kalau
+  handler ngubah tree saat physics.
+- `CONNECT_PERSIST` — koneksinya disimpan bareng scene (koneksi buatan editor).
+- `CONNECT_REFERENCE_COUNTED` — beberapa koneksi identik dihitung referensinya, jadi butuh disconnect
+  sebanyak itu juga.
+- `CONNECT_APPEND_SOURCE_OBJECT` (4.5+) — menambahkan objek yang emit sebagai argumen terakhir, jadi
+  satu handler bisa ngebedain beberapa emitter:
+  `button.pressed.connect(_on_any_pressed, CONNECT_APPEND_SOURCE_OBJECT)` dengan
   `func _on_any_pressed(source: Button) -> void`.
 
 ```gdscript
@@ -27,11 +26,11 @@ sig.connect(cb, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 
 ## bind vs unbind
 
-- `cb.bind(a, b)` — appends `a, b` to the end of the argument list when called.
-- `cb.unbind(n)` — drops the last `n` signal arguments. Handy when the handler ignores
-  the signal's payload: `sig.connect(_refresh.unbind(sig_arg_count))`.
+- `cb.bind(a, b)` — menambahkan `a, b` di akhir daftar argumen saat dipanggil.
+- `cb.unbind(n)` — membuang `n` argumen signal terakhir. Praktis kalau handler nggak peduli sama
+  payload signal: `sig.connect(_refresh.unbind(sig_arg_count))`.
 
-## Custom signals with typed arguments
+## Signal custom dengan argumen bertipe
 
 ```gdscript
 signal stat_changed(stat_name: String, old_value: int, new_value: int)
@@ -44,14 +43,14 @@ func set_stat(stat: String, value: int) -> void:
     stat_changed.emit(stat, old, value)
 ```
 
-Typed parameters are documentation and let the editor's connection dialog show argument
-names. `emit()` does not check them against the declaration; a mismatch shows up as an
-error when a connected handler is called with the wrong number of arguments.
+Parameter bertipe berfungsi sebagai dokumentasi dan bikin dialog koneksi di editor nampilin nama
+argumen. `emit()` nggak mengeceknya terhadap deklarasi; ketidakcocokan muncul sebagai error saat
+handler yang terhubung dipanggil dengan jumlah argumen yang salah.
 
-## Awaiting a signal with a timeout
+## Await signal dengan timeout
 
-`await` has no built-in timeout. Race the signal against a timer by having both finish one
-helper signal, and await that:
+`await` nggak punya timeout bawaan. Adu signal-nya dengan timer: dua-duanya menyelesaikan satu
+signal pembantu, lalu await signal itu:
 
 ```gdscript
 signal _race_finished(signal_won: bool)
@@ -73,29 +72,28 @@ func await_signal_or_timeout(sig: Signal, seconds: float) -> bool:
 # Usage: if not await await_signal_or_timeout($Door.opened, 2.0): print("door stuck")
 ```
 
-The `..._args` rest parameter (Godot 4.5+) lets one helper accept signals with any number
-of arguments. Run one race at a time per node; two overlapping calls share
+Rest parameter `..._args` (Godot 4.5+) bikin satu helper bisa nerima signal dengan jumlah argumen
+berapa pun. Jalankan satu adu per node dalam satu waktu; dua pemanggilan yang tumpang tindih berbagi
 `_race_finished`.
 
-For most gameplay, awaiting `animation_finished`, `timeout`, or `tween_finished`
-directly is cleaner.
+Buat kebanyakan gameplay, await `animation_finished`, `timeout`, atau `tween_finished` langsung itu
+lebih bersih.
 
-## Disconnecting safely
+## Disconnect dengan aman
 
 ```gdscript
 if sig.is_connected(cb):
     sig.disconnect(cb)
 ```
 
-A connection is removed automatically when the emitter or the object that owns the
-Callable is freed. A **lambda** is owned by the object whose script created it, not by the
-nodes it captures: if a captured node is freed, the lambda stays connected and errors
-("Lambda capture at index 0 was freed") the next time the signal fires. Each `func():`
-expression is also a new Callable, so `is_connected()` cannot spot a repeat and every
-re-connect stacks another call. Keep the lambda in a variable so you can disconnect it, or
-connect a method on the listener instead.
+Koneksi otomatis dihapus saat emitter atau objek pemilik Callable di-free. **Lambda** dimiliki oleh
+objek yang script-nya bikin dia, bukan oleh node yang di-capture: kalau node yang di-capture di-free,
+lambda-nya tetap terhubung dan error ("Lambda capture at index 0 was freed") saat signal berikutnya
+ditembak. Tiap ekspresi `func():` juga Callable baru, jadi `is_connected()` nggak bisa ngenalin
+pengulangan dan tiap re-connect numpuk satu pemanggilan lagi. Simpan lambda di variabel biar bisa
+di-disconnect, atau connect method di listener aja.
 
-## Groups: full API
+## Group: API lengkap
 
 ```gdscript
 add_to_group("saveable")                       # optional 2nd arg: persistent
@@ -107,19 +105,19 @@ get_tree().call_group("enemies", "method", arg)
 get_tree().set_group("enemies", "modulate", Color.RED)  # set a property on all
 ```
 
-`call_group` has flag variants (`call_group_flags`) for deferred/unique-only calls.
+`call_group` punya varian berflag (`call_group_flags`) buat pemanggilan deferred/unique-only.
 
-## Signals vs direct calls — when to use which
+## Signal vs direct call — kapan pakai yang mana
 
-- **Signal** when the emitter should not know or care who listens (reusable scenes,
-  one-to-many, decoupling UI from logic).
-- **Direct call** when there is a clear owner→owned relationship and coupling is fine
-  (a controller calling a method on a component it created). Over-using signals for
-  tightly coupled code adds indirection without benefit.
+- **Signal** kalau emitter nggak perlu tahu atau peduli siapa yang dengar (scene reusable,
+  satu-ke-banyak, memisahkan UI dari logic).
+- **Direct call** kalau ada hubungan owner→owned yang jelas dan coupling-nya nggak masalah
+  (controller manggil method di komponen yang dia bikin). Kebanyakan signal di kode yang emang
+  nempel erat cuma nambah lapisan tanpa manfaat.
 
-## Global event bus (autoload)
+## Event bus global (autoload)
 
-For events that cross scenes, declare signals on an autoload and have any scene emit or
+Buat event yang nyebrang scene, deklarasikan signal di autoload dan biarkan scene mana pun emit atau
 connect:
 
 ```gdscript

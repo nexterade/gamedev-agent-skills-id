@@ -1,19 +1,18 @@
-# Scene tree & instancing reference (Godot 4.x)
+# Referensi scene tree & instancing (Godot 4.x)
 
-Depth companion to `godot-nodes-scenes`.
+Pendamping mendalam buat `godot-nodes-scenes`.
 
-## Node paths
+## Node path
 
-- `$Child`, `$Child/Grandchild` — relative path sugar for `get_node(...)`.
-- `$"Node With Spaces"` — quote paths containing spaces or starting with a number.
-- `%UniqueName` — a scene-unique node. Mark a node "Access as Unique Name" in the editor;
-  the reference survives hierarchy changes within the same scene/owner. It still uses
-  the node's name, so update the reference if that name changes.
-- `get_node("../Sibling")` — `..` walks up to the parent.
-- `get_tree().root` — the `Window` at the very top; the current scene is
-  `get_tree().current_scene`.
+- `$Child`, `$Child/Grandchild` — sintaks singkat path relatif buat `get_node(...)`.
+- `$"Node With Spaces"` — kasih kutip buat path yang mengandung spasi atau diawali angka.
+- `%UniqueName` — node yang unik di scene. Tandai node "Access as Unique Name" di editor;
+  referensinya tahan perubahan hierarki dalam scene/owner yang sama. Tetap pakai nama node, jadi
+  update referensinya kalau nama itu berubah.
+- `get_node("../Sibling")` — `..` naik ke parent.
+- `get_tree().root` — `Window` di paling atas; scene yang aktif adalah `get_tree().current_scene`.
 
-## Loading and instancing
+## Loading dan instancing
 
 ```gdscript
 const SCENE := preload("res://enemy.tscn")   # constant path, loaded with the script
@@ -24,13 +23,13 @@ add_child(e)                                  # enters tree, _ready() fires
 # To instance with the editor state of exported sub-resources, instantiate() is enough.
 ```
 
-`instantiate()` flags: `PackedScene.GEN_EDIT_STATE_DISABLED` (default, runtime) vs
-`GEN_EDIT_STATE_INSTANCE`/`GEN_EDIT_STATE_MAIN` (editor tooling only).
+Flag `instantiate()`: `PackedScene.GEN_EDIT_STATE_DISABLED` (default, runtime) vs
+`GEN_EDIT_STATE_INSTANCE`/`GEN_EDIT_STATE_MAIN` (khusus tooling editor).
 
-## Ownership when saving scenes from code
+## Ownership saat nyimpan scene dari kode
 
-To build a scene in code and save it, every node you want serialized must have its
-`owner` set to the scene root:
+Buat bangun scene lewat kode lalu menyimpannya, tiap node yang mau ikut diserialisasi harus punya
+`owner` yang diset ke root scene:
 
 ```gdscript
 func save_built_scene() -> void:
@@ -45,18 +44,18 @@ func save_built_scene() -> void:
 
 ## Scene inheritance
 
-In the editor, "New Inherited Scene" from a base `.tscn` creates a child scene that
-inherits the base's nodes and can override properties or add nodes. Useful for variant
-enemies sharing a common base. Changes to the base propagate to inherited scenes.
+Di editor, "New Inherited Scene" dari `.tscn` dasar bikin child scene yang mewarisi node milik base
+dan bisa meng-override properti atau menambah node. Berguna buat varian musuh yang punya base sama.
+Perubahan di base ikut nyebar ke scene turunannya.
 
-## Groups vs unique names vs autoloads
+## Group vs unique name vs autoload
 
-- **Unique name (`%`)** — reference a specific node *within the same scene*.
-- **Group** — tag many nodes and act on all of them; see `godot-signals-groups`.
-- **Autoload** — one global instance accessible by name across all scenes; use for
-  services and cross-scene state, not for per-level nodes.
+- **Unique name (`%`)** — merujuk node tertentu *di dalam scene yang sama*.
+- **Group** — tandai banyak node dan bertindak ke semuanya; lihat `godot-signals-groups`.
+- **Autoload** — satu instance global yang bisa diakses lewat nama di semua scene; pakai buat
+  layanan dan state lintas scene, bukan buat node per level.
 
-## Freeing and validity
+## Freeing dan validitas
 
 ```gdscript
 node.queue_free()                 # safe: deletes at end of current frame
@@ -65,14 +64,13 @@ if is_instance_valid(node):       # guard against use-after-free
 node.free()                       # immediate; only when you control the timing
 ```
 
-`get_child_count()`, `get_children()`, `move_child(node, idx)`, and
-`reparent(new_parent)` (4.x) manage tree structure at runtime. `reparent` keeps global
-transform by default.
+`get_child_count()`, `get_children()`, `move_child(node, idx)`, dan `reparent(new_parent)` (4.x)
+mengatur struktur tree saat runtime. `reparent` secara default mempertahankan global transform.
 
-## Deferred calls
+## Deferred call
 
-When adding/removing nodes during physics callbacks or signal handlers, defer to avoid
-"flushing queries" errors:
+Saat menambah/menghapus node di callback physics atau signal handler, tunda (defer) biar nggak kena
+error "flushing queries":
 
 ```gdscript
 add_child.call_deferred(instance)

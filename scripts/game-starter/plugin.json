@@ -7,8 +7,8 @@
     "name": "Abhishek Barali",
     "url": "https://github.com/AbhishekBarali"
   },
-  "homepage": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills#game-loop",
-  "repository": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+  "homepage": "https://github.com/nexterade/gamedev-agent-skills-id#game-loop",
+  "repository": "https://github.com/nexterade/gamedev-agent-skills-id",
   "license": "Apache-2.0",
   "keywords": [
     "game development",
@@ -29,8 +29,8 @@
           "Read",
           "Write"
         ],
-        "websiteURL": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills#game-loop",
-        "supportURL": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues",
+        "websiteURL": "https://github.com/nexterade/gamedev-agent-skills-id#game-loop",
+        "supportURL": "https://github.com/nexterade/gamedev-agent-skills-id/issues",
         "defaultPrompt": [
           "Make me a game. Surprise me and give me a file I can open.",
           "Build a downhill racer. Let me chase my best run. Pick the engine and tune the drifting with a controller.",

@@ -1,10 +1,9 @@
 # Godot skills
 
-Agent Skills targeting Godot 4.8 — GDScript and C#, scenes, movement,
-tilemaps, physics, UI, animation, shaders, 3D, resources, audio, multiplayer, export, and
-headless tests.
+Agent Skills yang menargetkan Godot 4.8 — GDScript dan C#, scene, movement, tilemap, physics, UI,
+animasi, shader, 3D, resource, audio, multiplayer, export, dan headless test.
 
-Each subdirectory is one skill. Existing projects keep the version declared by
-`project.godot`; see [`VERSION-SUPPORT.md`](../../docs/VERSION-SUPPORT.md).
+Tiap subdirektori adalah satu skill. Proyek yang udah ada tetap pakai versi yang dideklarasikan di
+`project.godot`; lihat [`VERSION-SUPPORT.md`](../../docs/VERSION-SUPPORT.md).
 
-See [`docs/SKILL-FORMAT.md`](../../docs/SKILL-FORMAT.md) for the authoring standard.
+Lihat [`docs/SKILL-FORMAT.md`](../../docs/SKILL-FORMAT.md) buat standar penulisannya.

@@ -1,8 +1,8 @@
-# GDScript annotations & typing reference (Godot 4.x)
+# Referensi anotasi & typing GDScript (Godot 4.x)
 
-Depth companion to `godot-gdscript`. All annotations start with `@` in GDScript 2.0.
+Pendamping mendalam buat `godot-gdscript`. Semua anotasi diawali `@` di GDScript 2.0.
 
-## Common export annotations
+## Anotasi export yang umum
 
 ```gdscript
 @export var title: String = "Level 1"
@@ -23,35 +23,35 @@ Depth companion to `godot-gdscript`. All annotations start with `@` in GDScript 
 @export var air_control := 0.4
 ```
 
-Also available: `@export_category`, `@export_placeholder`, `@export_exp_easing`,
-`@export_global_file`/`@export_global_dir`, `@export_file_path`, `@export_flags_2d_physics`
-(and the other layer-flag variants), `@export_custom`.
+Tersedia juga: `@export_category`, `@export_placeholder`, `@export_exp_easing`,
+`@export_global_file`/`@export_global_dir`, `@export_file_path`, `@export_flags_2d_physics` (dan
+varian layer-flag lainnya), `@export_custom`.
 
-Export a typed array of resources (great for data-driven design):
+Export typed array berisi resource (mantap buat desain data-driven):
 
 ```gdscript
 @export var waves: Array[PackedScene] = []
 @export var loot: Array[ItemResource] = []
 ```
 
-## Other annotations
+## Anotasi lain
 
-- `@onready var x = $Child` — assigned just before `_ready()` (still null in `_enter_tree()`).
-- `@tool` — run the script in the editor (top of file). Guard editor-only code with
+- `@onready var x = $Child` — di-assign tepat sebelum `_ready()` (masih null di `_enter_tree()`).
+- `@tool` — jalankan script di editor (di paling atas file). Lindungi kode khusus editor dengan
   `if Engine.is_editor_hint():`.
-- `@icon("res://icon.svg")` — custom Inspector icon for a `class_name` type.
-- `@rpc("any_peer", "call_local", "reliable")` — mark a networked method (see
+- `@icon("res://icon.svg")` — ikon Inspector custom buat tipe `class_name`.
+- `@rpc("any_peer", "call_local", "reliable")` — tandai method jaringan (lihat
   `godot-multiplayer`).
-- `@warning_ignore("unused_variable")` — silence a specific parser warning.
-- `@static_unload` — allow a script's static variables to unload.
-- `@export_tool_button("Rebuild") var rebuild_action := rebuild` — an Inspector button
-  that calls a `Callable` (4.4+; the script must also be `@tool`).
-- `@export_storage var cache: Array` — saved with the scene/resource but hidden from the
+- `@warning_ignore("unused_variable")` — bungkam warning parser tertentu.
+- `@static_unload` — izinkan static variable milik script di-unload.
+- `@export_tool_button("Rebuild") var rebuild_action := rebuild` — tombol di Inspector yang
+  manggil `Callable` (4.4+; script-nya juga harus `@tool`).
+- `@export_storage var cache: Array` — ikut disimpan bareng scene/resource tapi disembunyikan dari
   Inspector.
-- `@abstract` (4.5+) — on a class (before `class_name`) it cannot be instantiated; on a
-  bodiless method, every concrete subclass must implement it.
+- `@abstract` (4.5+) — di class (sebelum `class_name`) artinya nggak bisa di-instantiate; di method
+  tanpa body, tiap subclass konkret wajib mengimplementasikannya.
 
-## Static typing details
+## Detail static typing
 
 ```gdscript
 var a: int = 3                 # explicit type
@@ -69,25 +69,25 @@ func best_score(name: String) -> int:
     return s                          # so `var s := scores.get(...)` fails to parse
 ```
 
-Typed code is faster because the VM can skip runtime type checks, and the editor can
-autocomplete and flag mismatches before you run.
+Kode bertipe lebih cepat karena VM bisa melewati cek tipe saat runtime, dan editor bisa autocomplete
+serta menandai ketidakcocokan sebelum kamu jalankan.
 
-## Lifecycle callbacks (order)
+## Callback lifecycle (urutan)
 
-1. `_init()` — object constructed (no tree, no children resolved).
-2. `_enter_tree()` — node added to the tree (children may not be ready).
-3. `_ready()` — node and all children are in the tree (runs once). `@onready` vars are
-   assigned just before this.
-4. `_physics_process(delta)` — every fixed physics tick (default 60 Hz); a frame runs its
-   due ticks before `_process`.
-5. `_process(delta)` — every rendered frame (skip with `set_process(false)`).
-6. `_exit_tree()` — node removed from the tree.
-7. `_notification(what)` — low-level catch-all (e.g. `NOTIFICATION_WM_CLOSE_REQUEST`).
+1. `_init()` — objek dibuat (belum ada tree, child belum ter-resolve).
+2. `_enter_tree()` — node ditambahkan ke tree (child mungkin belum siap).
+3. `_ready()` — node dan semua child sudah ada di tree (jalan sekali). Variabel `@onready` di-assign
+   tepat sebelum ini.
+4. `_physics_process(delta)` — tiap physics tick tetap (default 60 Hz); satu frame menjalankan tick
+   yang jatuh tempo sebelum `_process`.
+5. `_process(delta)` — tiap frame yang di-render (lewati dengan `set_process(false)`).
+6. `_exit_tree()` — node dikeluarkan dari tree.
+7. `_notification(what)` — penampung level rendah (mis. `NOTIFICATION_WM_CLOSE_REQUEST`).
 
-## Idioms
+## Idiom
 
-- Prefer `is_instance_valid(node)` before touching a node that may have been freed.
-- Use `queue_free()` (deferred) over `free()` to delete a node safely during a frame.
-- `match` is GDScript's switch: supports values, arrays `[1, var x]`, and `_` default.
-- String formatting: `"%s scored %d" % [name, score]`.
-- Use `assert(cond, "msg")` for debug-only invariants (stripped in release builds).
+- Utamakan `is_instance_valid(node)` sebelum nyentuh node yang mungkin udah di-free.
+- Pakai `queue_free()` (deferred) ketimbang `free()` buat hapus node dengan aman di tengah frame.
+- `match` itu switch-nya GDScript: mendukung nilai, array `[1, var x]`, dan default `_`.
+- Format string: `"%s scored %d" % [name, score]`.
+- Pakai `assert(cond, "msg")` buat invariant khusus debug (dibuang di release build).

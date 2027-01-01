@@ -9,6 +9,10 @@
 
 # awesome-gamedev-agent-skills
 
+> Ini fork terjemahan Bahasa Indonesia ([nexterade/gamedev-agent-skills-id](https://github.com/nexterade/gamedev-agent-skills-id)) dari
+> [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills).
+> Terjemahannya masih berjalan, jadi sebagian file masih bahasa Inggris.
+
 **Bikin game bareng AI coding agent kamu.** Ceritain aja game utuh yang kamu mau, atau sekadar
 gimana rasanya lompatan karaktermu. [Router](#how-the-router-picks-skills) bakal milih apa yang
 proyekmu butuhin dari [82 skill untuk 12 engine](#catalog): Godot, Unity, Unreal, Bevy, Phaser,
@@ -22,7 +26,7 @@ jalan, engine dan versinya tetap dipertahankan.
 Jalanin ini di folder proyekmu.
 
 ```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
+npx skills add nexterade/gamedev-agent-skills-id -y
 ```
 
 Habis itu, tambahin baris ini ke `AGENTS.md` di proyekmu, biar agent-nya milih skill yang pas
@@ -37,7 +41,7 @@ For any game-development task, load the `router` skill first and follow the skil
 <summary>Atau tempel ini ke coding agent kamu, biar dia yang kerjain dua-duanya</summary>
 
 ```text
-Run `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` in this project. Then
+Run `npx skills add nexterade/gamedev-agent-skills-id -y` in this project. Then
 add the line below to the instruction file you read: GEMINI.md if you are Gemini CLI,
 CLAUDE.md if you are Claude Code and this project or a folder above it has one, otherwise
 AGENTS.md. Skip it if the line is already there:
@@ -52,7 +56,7 @@ Terus mulai chat baru.
 tiap sesi ([apa yang ditambahin dan cara matiinnya](docs/INSTALLATION.md#the-line-the-plugin-adds)).
 
 ```bash
-claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
+claude plugin install gamedev --marketplace nexterade/gamedev-agent-skills-id
 ```
 
 [Mulai cepat](#quick-start) · [Cara kerja Game Loop](#game-loop) ·
@@ -68,7 +72,7 @@ Skill game development open source buat AI coding agent. Dibuat dan dirawat oleh
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Skills](https://img.shields.io/badge/skills-82%20%2B%20router-brightgreen)](skills/)
 [![Format](https://img.shields.io/badge/format-Agent%20Skills-informational)](docs/SKILL-FORMAT.md)
-[![Last commit](https://img.shields.io/github/last-commit/gamedev-skills/awesome-gamedev-agent-skills)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/commits/main)
+[![Last commit](https://img.shields.io/github/last-commit/nexterade/gamedev-agent-skills-id)](https://github.com/nexterade/gamedev-agent-skills-id/commits/main)
 [![Sponsor](https://img.shields.io/badge/sponsor-this%20project-ea4aaa)](#sponsors)
 
 ## Sponsors
@@ -122,7 +126,7 @@ Skill game development open source buat AI coding agent. Dibuat dan dirawat oleh
 Jalanin ini di folder proyekmu:
 
 ```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
+npx skills add nexterade/gamedev-agent-skills-id -y
 ```
 
 Habis itu, tambahin baris ini ke `AGENTS.md` di proyekmu, biar agent-nya milih skill yang pas
@@ -134,7 +138,7 @@ For any game-development task, load the `router` skill first and follow the skil
 ```
 
 Di Claude Code, [plugin-nya](docs/INSTALLATION.md#claude-code-plugin) udah ngerjain dua langkah itu:
-`claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills`.
+`claude plugin install gamedev --marketplace nexterade/gamedev-agent-skills-id`.
 
 Buka foldernya di agent kamu, terus ceritain maumu. Nggak perlu nyebut nama skill. Kalau agent-nya
 nggak ngambil skill apa pun, ketik `/router` (atau `/game-loop` buat game utuh) di Claude Code atau

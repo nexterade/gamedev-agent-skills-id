@@ -7,7 +7,7 @@
 [satu baris](#the-line-the-plugin-adds) di awal tiap sesi biar Claude makai skill-nya.
 
 ```bash
-claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
+claude plugin install gamedev --marketplace nexterade/gamedev-agent-skills-id
 ```
 
 **Di agent lain**, jalanin ini di folder tempat kamu mau kerja. Skill yang diinstall sama, plus
@@ -15,7 +15,7 @@ claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent
 [Skills CLI](https://github.com/vercel-labs/skills) butuh Node.js 22.20 atau lebih baru.
 
 ```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -y &&
+npx skills add nexterade/gamedev-agent-skills-id -y &&
   printf '\n%s\n' 'For any game-development task, load the `router` skill first and follow the skill it points to.' >> AGENTS.md
 ```
 
@@ -23,7 +23,7 @@ Perintah itu buat macOS, Linux, WSL, dan Git Bash. Kalau pakai PowerShell atau G
 ini ke coding agent kamu:
 
 ```text
-Run `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` in this project. Then
+Run `npx skills add nexterade/gamedev-agent-skills-id -y` in this project. Then
 add the line below to the instruction file you read: GEMINI.md if you are Gemini CLI,
 CLAUDE.md if you are Claude Code and this project or a folder above it has one, otherwise
 AGENTS.md. Skip it if the line is already there:
@@ -128,8 +128,8 @@ ditaruh di satu direktori rata.
 skills yang sama, misalnya `cp -R router .claude/skills/` setelah bikin `.claude/skills/`. Skill
 satuan juga bisa jalan sendiri.
 
-Ambil dulu filenya: `git clone https://github.com/gamedev-skills/awesome-gamedev-agent-skills`, atau
-download [ZIP repo](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/archive/refs/heads/main.zip)
+Ambil dulu filenya: `git clone https://github.com/nexterade/gamedev-agent-skills-id`, atau
+download [ZIP repo](https://github.com/nexterade/gamedev-agent-skills-id/archive/refs/heads/main.zip)
 terus ekstrak. Jalanin contoh di bawah dari folder itu di shell POSIX, dan ganti tujuannya (misalnya
 `.claude/skills/`) sesuai folder di proyekmu. Di Windows, contoh PowerShell ini nyalin satu skill
 Godot plus router. Ganti tujuan di dua baris itu dengan cara yang sama. Nyalin ulang bakal nimpa file
@@ -149,13 +149,13 @@ bisa nampilin katalog, nyasar ke satu agent, atau install satu skill aja.
 
 ```bash
 # Preview the catalog
-npx skills add gamedev-skills/awesome-gamedev-agent-skills --list
+npx skills add nexterade/gamedev-agent-skills-id --list
 
 # Choose a skill
-npx skills add gamedev-skills/awesome-gamedev-agent-skills --skill game-feel
+npx skills add nexterade/gamedev-agent-skills-id --skill game-feel
 
 # Target one agent
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -a cursor
+npx skills add nexterade/gamedev-agent-skills-id -a cursor
 ```
 
 Default-nya, CLI pakai folder proyek bersama dan nge-link ke direktori khusus tiap agent kalau perlu.
@@ -170,17 +170,17 @@ Repo ini juga bisa dipakai sebagai [marketplace Claude Code](../.claude-plugin/m
 Buat install library lengkap plus router pakai plugin bawaan di Claude Code 2.1.292 ke atas:
 
 ```bash
-claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
+claude plugin install gamedev --marketplace nexterade/gamedev-agent-skills-id
 ```
 
-Di dalam sesi Claude Code, `/plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills`
+Di dalam sesi Claude Code, `/plugin install gamedev --marketplace nexterade/gamedev-agent-skills-id`
 jalan mulai versi 2.1.275. Kalau library-nya udah kamu install pakai skills CLI, langkah ini skip aja.
 Install dua-duanya bisa bikin entri dobel.
 
 Buat versi lebih lama, tambahin marketplace-nya dulu.
 
 ```bash
-claude plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
+claude plugin marketplace add nexterade/gamedev-agent-skills-id
 claude plugin install gamedev@awesome-gamedev-agent-skills
 ```
 
@@ -313,14 +313,14 @@ cp -R skills/godot/godot-tilemap .agents/skills/
 Gemini CLI dan Codex juga bisa disasar lewat CLI universal, nggak perlu clone:
 
 ```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -a gemini-cli   # or: -a codex
+npx skills add nexterade/gamedev-agent-skills-id -a gemini-cli   # or: -a codex
 ```
 
 Codex juga bisa install library ini sebagai plugin native. Dia baca marketplace Claude Code di repo
 ini, jadi bundle-nya sama:
 
 ```bash
-codex plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
+codex plugin marketplace add nexterade/gamedev-agent-skills-id
 codex plugin add gamedev@awesome-gamedev-agent-skills   # or router@… plus godot@…, unity@…, web-engines@…
 ```
 
@@ -374,7 +374,7 @@ Upload folder skill secara utuh biar referensi, script, dan asetnya ikut.
 ## Cursor / Windsurf / Cline (skill native)
 
 Editor ini baca `SKILL.md` secara native, tanpa konversi ke rule file. Cara paling gampang pakai CLI
-universal (`npx skills add gamedev-skills/awesome-gamedev-agent-skills -a cursor`; ganti jadi `devin`
+universal (`npx skills add nexterade/gamedev-agent-skills-id -a cursor`; ganti jadi `devin`
 (nulis ke `.devin/skills/`, yang diprioritasin Devin Desktop) atau `cline`). Kalau mau manual:
 
 ```bash
@@ -397,7 +397,7 @@ Cursor sekarang namanya Grok Build. Aplikasi terminalnya baca `.grok/skills/` at
 tapi nggak baca `.agents/skills/` di proyek, jadi pengguna terminal install pakai `-a grok`:
 
 ```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -a grok -y
+npx skills add nexterade/gamedev-agent-skills-id -a grok -y
 ```
 
 <a id="github-copilot"></a>
@@ -410,8 +410,8 @@ satu direktori itu kayak di atas, atau pakai GitHub CLI 2.90.0 ke atas, yang per
 masih public preview:
 
 ```bash
-gh skill install gamedev-skills/awesome-gamedev-agent-skills --all           # every skill + router
-gh skill install gamedev-skills/awesome-gamedev-agent-skills godot-tilemap   # one skill
+gh skill install nexterade/gamedev-agent-skills-id --all           # every skill + router
+gh skill install nexterade/gamedev-agent-skills-id godot-tilemap   # one skill
 ```
 
 `gh skill` nulis metadata sumber ke tiap `SKILL.md` yang diinstall, jadi `gh skill update` bisa nemu

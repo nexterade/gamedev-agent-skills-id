@@ -89,7 +89,7 @@ test('site search understands beginner questions, visual descriptions and techni
 test('the catalog installs the library while individual skills stay scoped', async t => {
   const hosted = await openCatalog(t);
   const base = 'https://example.test';
-  const command = 'npx skills add gamedev-skills/awesome-gamedev-agent-skills';
+  const command = 'npx skills add nexterade/gamedev-agent-skills-id';
   const install = hosted.locator('.install [data-copy]').first();
   for (const page of ['/', '/install/']) {
     await hosted.goto(base + page);

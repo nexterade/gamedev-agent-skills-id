@@ -18,7 +18,7 @@ Open this folder in your AI coding agent and describe the game you want to make.
 You can start with a rough idea or talk through a design first.
 
 Keep the hidden folders with your project. They contain the library and its router.
-https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+https://github.com/nexterade/gamedev-agent-skills-id
 """
 
 # Agents read AGENTS.md at the start of a chat, so the router opens without being named.

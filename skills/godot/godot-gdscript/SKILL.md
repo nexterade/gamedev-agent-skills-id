@@ -10,39 +10,39 @@ description: >
 
 # Godot GDScript (4.x)
 
-Write typed GDScript that parses on the project's Godot version and behaves the way the
-engine schedules it, then prove every script compiles. Targets **Godot 4.8**; read
-`config/features` in `project.godot` and keep an older project on its own version.
+Tulis GDScript bertipe yang bisa di-parse di versi Godot proyeknya dan berperilaku sesuai cara
+engine menjadwalkannya, lalu buktikan tiap script bisa dikompilasi. Targetnya **Godot 4.8**; baca
+`config/features` di `project.godot` dan biarkan proyek lama tetap di versinya sendiri.
 
-## Workflow
+## Alur kerja
 
-1. **Match the project's version and settings.** Check `config/features` and any
-   `debug/gdscript/warnings/*` entries in `project.godot`: a warning set to Error (2) fails the
-   parse, and `inference_on_variant` is an error by default.
-2. **Type by default.** Annotate members, parameters and returns; use `:=` only when the
-   right side has a static type (see Gotchas). Typed code catches mistakes at parse time and
-   runs faster.
-3. **Put code in the right callback.** `_init()`: no tree, no children. `_ready()`: after
-   the children, only the first time the node enters the tree (`request_ready()` re-arms
-   it). `_physics_process()`: movement and physics. `_process()`: visuals and UI.
-4. **Write coroutines defensively.** Anything after `await` may run frames later, or never.
-5. **Verify before you finish** (paths are relative to this skill's folder):
-   - On a fresh checkout, import first: `godot --headless --path <project> --import`.
-   - Run `godot --headless --path <project> --script <this skill>/assets/check_scripts_compile.gd`.
-     It loads every `.gd` with autoloads and `class_name` types registered; exit 1 lists each
-     `BROKEN` file under the engine's parse error and line. Fix the first error in a file
-     first; later ones are often follow-ons.
-   - Run the main scene briefly and read the log, because Godot exits 0 after runtime errors:
-     `godot --headless --path <project> --quit-after 300 > run.log 2>&1`, then
+1. **Samakan dengan versi dan setting proyek.** Cek `config/features` dan entri
+   `debug/gdscript/warnings/*` apa pun di `project.godot`: warning yang diset jadi Error (2)
+   bikin parse gagal, dan `inference_on_variant` secara default udah error.
+2. **Default-nya pakai tipe.** Kasih anotasi di member, parameter, dan return; pakai `:=` cuma
+   kalau sisi kanannya punya tipe statis (lihat Gotchas). Kode bertipe nangkep kesalahan saat
+   parse dan jalannya lebih cepat.
+3. **Taruh kode di callback yang tepat.** `_init()`: belum ada tree, belum ada child. `_ready()`:
+   setelah child-child, cuma pas node pertama kali masuk tree (`request_ready()` mengaktifkannya
+   lagi). `_physics_process()`: gerakan dan physics. `_process()`: visual dan UI.
+4. **Tulis coroutine secara defensif.** Apa pun setelah `await` bisa jalan beberapa frame
+   kemudian, atau nggak jalan sama sekali.
+5. **Verifikasi sebelum selesai** (path relatif terhadap folder skill ini):
+   - Di checkout baru, import dulu: `godot --headless --path <project> --import`.
+   - Jalankan `godot --headless --path <project> --script <this skill>/assets/check_scripts_compile.gd`.
+     Script itu me-load semua `.gd` dengan autoload dan tipe `class_name` terdaftar; exit 1
+     menampilkan tiap file `BROKEN` di bawah parse error dan nomor baris dari engine. Benerin error
+     pertama di sebuah file dulu; error berikutnya sering cuma efek turunan.
+   - Jalankan main scene sebentar dan baca log-nya, karena Godot keluar dengan 0 walaupun ada
+     runtime error: `godot --headless --path <project> --quit-after 300 > run.log 2>&1`, lalu
      `grep -nE "SCRIPT ERROR|^ERROR:" run.log`.
-   - For behaviour, write a test with `godot-gdscript-headless-testing`. If
-     `godot-nodes-scenes` is installed,
-     `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>` catches broken
-     `preload()`/`load()` paths.
+   - Untuk perilaku, tulis test pakai `godot-gdscript-headless-testing`. Kalau `godot-nodes-scenes`
+     terpasang, `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>` bisa
+     nangkep path `preload()`/`load()` yang rusak.
 
 ## Patterns
 
-### 1. A typed node script
+### 1. Script node bertipe
 
 ```gdscript
 class_name Spinner
@@ -59,7 +59,7 @@ func _process(delta: float) -> void:
     rotation_degrees += speed_deg * delta
 ```
 
-### 2. Typing values that come back as Variant
+### 2. Kasih tipe ke nilai yang balik sebagai Variant
 
 ```gdscript
 var scores: Dictionary[String, int] = {}      # typed dictionary, 4.4+
@@ -73,7 +73,7 @@ func label_text() -> String:
     return label.text if label else ""
 ```
 
-### 3. A coroutine that survives its node being freed
+### 3. Coroutine yang aman walau node-nya di-free
 
 ```gdscript
 func flash() -> void:
@@ -86,65 +86,63 @@ func flash() -> void:
 
 ## Gotchas
 
-- **`Cannot infer the type of "x" variable because the value doesn't have a set type`** →
-  `:=` got a Variant: an untyped function's return, an untyped `Dictionary`/`Array`
-  subscript, or a member of a value typed as a base class (`get_node("X").position`, since
-  `get_node()` returns `Node`). Write the type (`var p: Vector2 = ...`) or cast with `as`.
-- **`The variable type is being inferred from a Variant value`** → `max()`, `min()`,
-  `clamp()` and `abs()` return Variant, and this warning is an error by default. Use `maxi`,
-  `maxf`, `clampf`, `absf` and friends.
-- **Code after `await` never runs, with no error** → the object that emits the signal was
-  freed first (a `Timer` node, an enemy), or the awaiting node itself was freed. The
-  coroutine is dropped silently, so cleanup and `quit()` after it never happen. Await
-  `SceneTreeTimer`s for delays and check validity after waking (Pattern 3).
-- **`Identifier "X" not declared in the current scope` on a fresh clone or in CI** → the
-  `class_name` cache in `.godot/` does not exist yet. Run `--import` once.
-- **`--check-only` reports `Identifier not found: SomeAutoload`** → `--check-only` parses one
-  file without registering autoloads, so any script that names an autoload fails. Use the
-  bundled compile check instead.
-- **`Not all code paths return a value` after upgrading to 4.7** → an override now inherits
-  the parent method's return type even when it does not declare one. Return on every path.
-- **A setter stopped running after upgrading to 4.7** → assigning one element of a packed
-  array property (`points[0] = v`) no longer calls that property's setter. Reassign the
-  whole array.
-- **`@onready` variable is null** → the node path is wrong, or code ran before `_ready()`
-  (for example from `_init()` or a setter during scene load). Use `%UniqueName` for deep
-  nodes.
-- **`5 / 2 == 2`** → integer division truncates; write `5 / 2.0` or `float(a) / b`.
-- **3.x scripts do not parse** → `export`, `onready`, `tool` and `yield(obj, "sig")` became
-  `@export`, `@onready`, `@tool` and `await obj.sig`; `setget` became `set`/`get` blocks.
-  Signal `connect()` changes are in `godot-signals-groups`.
+- **`Cannot infer the type of "x" variable because the value doesn't have a set type`** → `:=`
+  dapet Variant: return dari fungsi tanpa tipe, subscript `Dictionary`/`Array` tanpa tipe, atau
+  member dari nilai yang tipenya base class (`get_node("X").position`, karena `get_node()`
+  mengembalikan `Node`). Tulis tipenya (`var p: Vector2 = ...`) atau cast pakai `as`.
+- **`The variable type is being inferred from a Variant value`** → `max()`, `min()`, `clamp()`,
+  dan `abs()` mengembalikan Variant, dan warning ini secara default error. Pakai `maxi`, `maxf`,
+  `clampf`, `absf`, dan kawan-kawan.
+- **Kode setelah `await` nggak pernah jalan, tanpa error** → objek yang emit signal-nya keburu
+  di-free (node `Timer`, musuh), atau node yang lagi nunggu itu sendiri di-free. Coroutine-nya
+  dibuang diam-diam, jadi cleanup dan `quit()` setelahnya nggak pernah kejadian. Buat delay, await
+  `SceneTreeTimer` dan cek validitas setelah bangun (Pattern 3).
+- **`Identifier "X" not declared in the current scope` di clone baru atau di CI** → cache
+  `class_name` di `.godot/` belum ada. Jalankan `--import` sekali.
+- **`--check-only` melaporkan `Identifier not found: SomeAutoload`** → `--check-only` mem-parse
+  satu file tanpa mendaftarkan autoload, jadi script apa pun yang menyebut autoload bakal gagal.
+  Pakai cek kompilasi bawaan aja.
+- **`Not all code paths return a value` setelah upgrade ke 4.7** → override sekarang mewarisi
+  return type method parent walaupun nggak dideklarasikan. Return di semua path.
+- **Setter berhenti jalan setelah upgrade ke 4.7** → assign satu elemen dari properti packed array
+  (`points[0] = v`) nggak lagi manggil setter properti itu. Assign ulang seluruh array-nya.
+- **Variabel `@onready` null** → node path-nya salah, atau kode jalan sebelum `_ready()` (misalnya
+  dari `_init()` atau setter saat scene di-load). Pakai `%UniqueName` buat node yang dalam.
+- **`5 / 2 == 2`** → pembagian integer dipotong; tulis `5 / 2.0` atau `float(a) / b`.
+- **Script 3.x nggak bisa di-parse** → `export`, `onready`, `tool`, dan `yield(obj, "sig")` jadi
+  `@export`, `@onready`, `@tool`, dan `await obj.sig`; `setget` jadi blok `set`/`get`. Perubahan
+  `connect()` buat signal ada di `godot-signals-groups`.
 
 ## References
 
-- Read `references/annotations-and-typing.md` for the common `@export_*` variants, the
-  other annotations (`@tool`, `@icon`, `@rpc`, `@warning_ignore`, `@export_tool_button`,
-  `@export_storage`, `@abstract`), typed collections, and the full lifecycle order.
-- `assets/check_scripts_compile.gd` is the compile check used in step 5.
+- Baca `references/annotations-and-typing.md` buat varian `@export_*` yang umum, anotasi lain
+  (`@tool`, `@icon`, `@rpc`, `@warning_ignore`, `@export_tool_button`, `@export_storage`,
+  `@abstract`), typed collection, dan urutan lifecycle lengkap.
+- `assets/check_scripts_compile.gd` adalah cek kompilasi yang dipakai di langkah 5.
 
 ## Related skills
 
-- `godot-signals-groups`: signals, Callables and groups.
-- `godot-nodes-scenes`: scene trees, instancing, autoloads and node paths.
-- `godot-resources`: custom `Resource` classes with `class_name`.
-- `godot-gdscript-headless-testing`: test runners and CI.
-- `godot-csharp`: the same engine through C#.
+- `godot-signals-groups`: signal, Callable, dan group.
+- `godot-nodes-scenes`: scene tree, instancing, autoload, dan node path.
+- `godot-resources`: class `Resource` custom dengan `class_name`.
+- `godot-gdscript-headless-testing`: test runner dan CI.
+- `godot-csharp`: engine yang sama lewat C#.
 
 ## Version notes
 
-[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+[Migrasi Godot 4.8](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-A script cannot inherit from one of its own inner classes. Move a shared base
-into a separate script before extending it.
+Sebuah script nggak bisa mewarisi salah satu inner class-nya sendiri. Pindahin base yang dipakai
+bareng ke script terpisah sebelum di-extend.
 
-Last verified: 2026-12-16 on Godot 4.8-stable: `assets/check_scripts_compile.gd` passes the
-repo's headless tests, its GDScript snippets were compile-checked on a 4.8 headless binary,
-with errors only for names your project supplies, and the migration note above matches the 4.8 upgrade page.
+Terakhir diverifikasi: 2026-12-16 di Godot 4.8-stable: `assets/check_scripts_compile.gd` lolos test
+headless repo, snippet GDScript-nya sudah dicek kompilasi di binary headless 4.8, dengan error cuma
+untuk nama yang disediakan proyek kamu, dan catatan migrasi di atas cocok dengan halaman upgrade 4.8.
 
-- Typed dictionaries exist since 4.4; `@abstract` classes and methods since 4.5.
-- 4.7 behaviour changes: override return-type inheritance, and packed-array element writes
-  no longer calling the property setter.
-- Sources: [Godot releases](https://github.com/godotengine/godot/releases),
+- Typed dictionary ada sejak 4.4; class dan method `@abstract` sejak 4.5.
+- Perubahan perilaku 4.7: override mewarisi return type, dan penulisan elemen packed array nggak
+  lagi manggil setter properti.
+- Sumber: [Godot releases](https://github.com/godotengine/godot/releases),
   [Upgrading to Godot 4.7](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html),
   [Static typing in GDScript](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html),
   [GDScript warning settings](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/warning_system.html).

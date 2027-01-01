@@ -447,7 +447,7 @@
   function initStars() {
     var el = $("[data-stars]");
     if (!el || !window.fetch) return;
-    fetch("https://api.github.com/repos/gamedev-skills/awesome-gamedev-agent-skills", { headers: { Accept: "application/vnd.github+json" } })
+    fetch("https://api.github.com/repos/nexterade/gamedev-agent-skills-id", { headers: { Accept: "application/vnd.github+json" } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || typeof data.stargazers_count !== "number") return;

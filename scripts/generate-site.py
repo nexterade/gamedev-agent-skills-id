@@ -36,7 +36,7 @@ SITE_SRC = Path(__file__).resolve().parent / "site"
 SPEAKOFLOW_BANNER = SITE_SRC.parents[1] / "docs" / "assets" / "speakoflow.png"  # shared with the README
 DEFAULT_OUT = REPO_ROOT / "_site"
 DEFAULT_BASE_URL = "https://gamedevskills.org"
-REPO_SLUG = "gamedev-skills/awesome-gamedev-agent-skills"
+REPO_SLUG = "nexterade/gamedev-agent-skills-id"
 REPO_URL = f"https://github.com/{REPO_SLUG}"
 SPEAKOFLOW_URL = "https://github.com/AbhishekBarali/SpeakoFlow"
 # Independent install counts for the repo (the hero's installs figure links here as proof).

@@ -1,17 +1,17 @@
-# Resource patterns reference (Godot 4.x)
+# Referensi pola resource (Godot 4.x)
 
-Depth companion to `godot-resources`.
+Pendamping mendalam buat `godot-resources`.
 
-## File formats
+## Format file
 
-- `.tres` — text resource. Human-readable, merges/diffs well in version control. Default
-  for hand-authored data.
-- `.res` — binary resource. Smaller and faster to load; use for large/generated data.
-- Convert by re-saving with the desired extension via `ResourceSaver.save`.
+- `.tres` — resource teks. Bisa dibaca manusia, enak di-merge/diff di version control. Default buat
+  data tulisan tangan.
+- `.res` — resource binary. Lebih kecil dan lebih cepat di-load; pakai buat data besar/hasil generate.
+- Konversi dengan menyimpan ulang pakai ekstensi yang diinginkan lewat `ResourceSaver.save`.
 
 ## Threaded (background) loading
 
-Avoid frame hitches when loading large scenes/assets:
+Hindari frame nyendat saat me-load scene/aset besar:
 
 ```gdscript
 const PATH := "res://levels/big_level.tscn"
@@ -35,43 +35,44 @@ func _process(_delta: float) -> void:
 
 ## resource_local_to_scene
 
-By default a `.tres` is shared by every scene that references it. Tick **Local to Scene**
-(or set `resource_local_to_scene = true`) so each scene instance gets its own copy at load
-time — useful for per-instance materials/state without manual `duplicate()`.
+Secara default sebuah `.tres` dipakai bersama oleh semua scene yang merujuknya. Centang **Local to
+Scene** (atau set `resource_local_to_scene = true`) biar tiap instance scene dapet copy sendiri saat
+load — berguna buat material/state per instance tanpa `duplicate()` manual.
 
-## @tool resources
+## Resource @tool
 
-Add `@tool` to a Resource script to run setup in the editor (e.g. validate fields, derive
-values). Guard with `Engine.is_editor_hint()` where needed. Combine with `@export_tool_button`
-(4.4+) or a custom inspector plugin for editor actions.
+Tambahkan `@tool` di script Resource buat menjalankan setup di editor (mis. validasi field, turunkan
+nilai). Lindungi dengan `Engine.is_editor_hint()` di tempat yang perlu. Gabungkan dengan
+`@export_tool_button` (4.4+) atau plugin custom inspector buat aksi di editor.
 
-## Custom ResourceFormatLoader / Saver
+## ResourceFormatLoader / Saver custom
 
-To load a non-Godot file format as a Resource (e.g. a custom `.deck` text format), register
-a `ResourceFormatLoader` (and optionally `ResourceFormatSaver`) and add it with
+Buat me-load format file non-Godot sebagai Resource (mis. format teks custom `.deck`), daftarkan
+`ResourceFormatLoader` (dan opsional `ResourceFormatSaver`) lalu tambahkan dengan
 `ResourceLoader.add_resource_format_loader(loader)`. Override `_get_recognized_extensions`,
-`_handles_type`, `_get_resource_type`, and `_load`. This lets `load("res://x.deck")` return your resource type.
+`_handles_type`, `_get_resource_type`, dan `_load`. Dengan begitu `load("res://x.deck")`
+mengembalikan tipe resource kamu.
 
-## Resource UIDs
+## Resource UID
 
-Godot 4 assigns each resource a stable UID (`uid://...`). Scenes can reference by UID so
-moving/renaming files doesn't break links. Get one with `ResourceUID`. Imported assets keep
-their UID in the `.import` file; since 4.4, scripts and shaders get a sidecar
-`<file>.uid` (e.g. `player.gd.uid`). **Commit `.uid` files** (never add `*.uid` to
-`.gitignore`) and move them together with their file when moving outside the editor.
-Prefer letting the editor manage UIDs; avoid hand-editing `.uid` files.
+Godot 4 memberi tiap resource UID yang stabil (`uid://...`). Scene bisa merujuk lewat UID, jadi
+mindahin/ganti nama file nggak merusak link. Ambil UID lewat `ResourceUID`. Aset hasil import
+menyimpan UID-nya di file `.import`; sejak 4.4, script dan shader punya sidecar `<file>.uid` (mis.
+`player.gd.uid`). **Commit file `.uid`** (jangan pernah masukin `*.uid` ke `.gitignore`) dan pindahin
+bareng file-nya kalau mindahin di luar editor. Lebih baik biarkan editor yang ngurus UID; hindari
+ngedit file `.uid` manual.
 
-## Data-driven design tips
+## Tips desain data-driven
 
-- Keep resources **pure data**; put behavior in nodes/systems that read them. This keeps
-  data hot-swappable and testable.
-- Use `StringName` (`&"id"`) for identifiers/keys — faster comparisons than `String`.
-- Model registries (all items, all enemies) as an `Array[YourResource]` exported on an
-  autoload, or a directory of `.tres` files loaded at startup.
-- A typed export array (`@export var loot: Array[ItemResource]`) enforces element type in
-  the Inspector and prevents dragging the wrong resource type.
+- Jaga resource tetap **data murni**; taruh perilaku di node/sistem yang membacanya. Ini bikin data
+  bisa di-hot-swap dan dites.
+- Pakai `StringName` (`&"id"`) buat identifier/key — perbandingannya lebih cepat dari `String`.
+- Modelkan registry (semua item, semua musuh) sebagai `Array[YourResource]` yang di-export di
+  autoload, atau folder berisi file `.tres` yang di-load saat startup.
+- Typed export array (`@export var loot: Array[ItemResource]`) memaksa tipe elemen di Inspector dan
+  mencegah salah drag tipe resource.
 
-## Common API
+## API umum
 
 ```gdscript
 res.duplicate(deep := false)      # copy; deep copies arrays/dicts + embedded sub-resources

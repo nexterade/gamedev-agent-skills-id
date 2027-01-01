@@ -9,43 +9,43 @@ description: >
 
 # Godot Resources (4.x)
 
-Model game data as `Resource` objects saved as `.tres`/`.res`, share them safely, and
-load them without hitches. Targets **Godot 4.8** (see Version notes).
+Modelkan data game sebagai objek `Resource` yang disimpan sebagai `.tres`/`.res`, bagikan dengan
+aman, dan load tanpa bikin frame nyendat. Targetnya **Godot 4.8** (lihat Version notes).
 
-## When to use
+## Kapan dipakai
 
-- Items, stats, enemy configs, dialogue lines or level metadata as data files; custom
-  `Resource` subclasses; `ResourceLoader`/`ResourceSaver` code.
+- Item, stat, config musuh, baris dialog, atau metadata level sebagai file data; subclass `Resource`
+  custom; kode `ResourceLoader`/`ResourceSaver`.
 
-**When *not* to use:** scene structure → `godot-nodes-scenes`; the player's runtime
-progress, slots and migration → `save-systems`; C# → `godot-csharp`.
+**Kapan *nggak* dipakai:** struktur scene → `godot-nodes-scenes`; progress runtime player, slot, dan
+migrasi → `save-systems`; C# → `godot-csharp`.
 
-## Core workflow
+## Alur kerja
 
-1. **Subclass `Resource`** with `class_name` and typed `@export` fields (Pattern 1). The
-   `class_name` is what lets the editor offer it in "New Resource" and as an export type.
-2. **Create instances as text `.tres` files.** You can write them directly (Pattern 2)
-   instead of clicking through the FileSystem dock and Inspector; use binary `.res` only for
-   large generated data.
-3. **Reference resources from nodes** with `@export var data: ItemResource` or
-   `@export var loot: Array[ItemResource]`, or load them by path in code.
-4. **Load** with `preload` (constant path) or `load` (variable path); use
-   `ResourceLoader.load_threaded_request` for large scenes (see the reference).
-5. **Duplicate before mutating** a shared resource at runtime (Pattern 3); every node that
-   loaded the same path holds the same object.
-6. **Check before you finish.**
-   - After adding or moving `.tres`/`.gd` files, run the `godot-nodes-scenes` skill's
-     `scripts/check_godot_project.py <project-dir>` to catch broken `ext_resource` paths,
-     uids and ids. Fix every `ERROR`.
-   - Prove the data loads and copies correctly with a headless test (Pattern 4):
-     `godot --headless --path . --import` once on a fresh checkout (so `class_name` types
-     resolve), then `godot --headless --path . --script res://tests/test_items.gd`, and
-     read the exit code. With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the
-     user to run both lines and paste the output.
+1. **Bikin subclass `Resource`** dengan `class_name` dan field `@export` bertipe (Pattern 1).
+   `class_name` yang bikin editor bisa nawarin dia di "New Resource" dan sebagai tipe export.
+2. **Bikin instance sebagai file teks `.tres`.** Bisa kamu tulis langsung (Pattern 2) ketimbang
+   klik-klik lewat dock FileSystem dan Inspector; pakai binary `.res` cuma buat data generate yang
+   besar.
+3. **Rujuk resource dari node** dengan `@export var data: ItemResource` atau
+   `@export var loot: Array[ItemResource]`, atau load lewat path di kode.
+4. **Load** dengan `preload` (path konstan) atau `load` (path variabel); pakai
+   `ResourceLoader.load_threaded_request` buat scene besar (lihat referensi).
+5. **Duplikat sebelum mengubah** resource bersama saat runtime (Pattern 3); tiap node yang me-load
+   path sama memegang objek yang sama.
+6. **Cek sebelum selesai.**
+   - Setelah nambah atau mindahin file `.tres`/`.gd`, jalankan
+     `scripts/check_godot_project.py <project-dir>` dari skill `godot-nodes-scenes` buat nangkep
+     path `ext_resource`, uid, dan id yang rusak. Benerin semua `ERROR`.
+   - Buktikan datanya ke-load dan ke-copy dengan benar lewat test headless (Pattern 4):
+     `godot --headless --path . --import` sekali di checkout baru (biar tipe `class_name`
+     ter-resolve), lalu `godot --headless --path . --script res://tests/test_items.gd`, dan baca
+     exit code-nya. Kalau nggak ada binary Godot (`godot`, `godot4`, atau `$GODOT_BIN`), minta user
+     jalankan dua baris itu dan tempel output-nya.
 
 ## Patterns
 
-### 1. A custom data resource
+### 1. Resource data custom
 
 ```gdscript
 # res://items/item.gd
@@ -60,7 +60,7 @@ class_name ItemResource
 @export var value: int = 0
 ```
 
-### 2. The same item as a hand-written `.tres`
+### 2. Item yang sama sebagai `.tres` tulisan tangan
 
 ```ini
 [gd_resource type="Resource" script_class="ItemResource" format=3]
@@ -75,10 +75,10 @@ max_stack = 1
 value = 50
 ```
 
-Leave out the `uid=` attributes; Godot adds them the next time the file is saved. Fields
-left out keep the script defaults.
+Buang atribut `uid=`; Godot menambahkannya saat file itu disimpan berikutnya. Field yang nggak
+ditulis tetap pakai default dari script.
 
-### 3. Duplicate before mutating shared data
+### 3. Duplikat sebelum mengubah data bersama
 
 ```gdscript
 func give_unique_copy(template: ItemResource) -> ItemResource:
@@ -90,7 +90,7 @@ func give_unique_copy(template: ItemResource) -> ItemResource:
     return copy
 ```
 
-### 4. Headless check: the file loads as its class and copies are independent
+### 4. Cek headless: file ke-load sebagai class-nya dan copy-nya independen
 
 ```gdscript
 # res://tests/test_items.gd
@@ -114,65 +114,64 @@ func _initialize() -> void:
 
 ## Gotchas
 
-- **Resources are shared by reference.** Every `load()` of one path returns the same cached
-  object, so mutating it changes every user (and re-saving writes the change into the
-  file). Duplicate for per-instance state, or set `resource_local_to_scene = true` for a
-  copy per scene instance.
-- **A deep copy still changes the original's sub-resource** → `duplicate(true)` only copies
-  sub-resources embedded in the file; one saved as its own `.tres` (e.g. a shared
-  `stats.tres` inside `goblin.tres`) stays the same object. Use
-  `duplicate_deep(Resource.DEEP_DUPLICATE_ALL)` when those must be copied too.
-- **`class_name` is required for editor and typed use.** Without it the class is missing
-  from "New Resource" and cannot be an `@export` type.
-- **`class_name` "not declared" only in headless or CI runs** → the global class cache in
-  `.godot/` is missing on a fresh checkout. Run `godot --headless --path . --import` first.
-- **`res://` is read-only in exported games.** Write runtime data to `user://`.
-  `ResourceSaver.save` to `res://` works only while running from the project folder.
-- **Moving a `.gd` or `.tres` outside the editor breaks `ext_resource` paths.** Move the
-  `.uid` sidecar with scripts, then run the checker; a uid that still resolves keeps the
-  link working.
-- **Nodes stored in a Resource don't serialize.** Resources hold data; reference scenes as
-  `PackedScene`, not node instances.
-- **Cyclic references** (A holds B holds A) can fail to save or load cleanly; keep data
-  graphs acyclic or link by id.
-- **`preload` vs `load`.** `preload` needs a constant path and loads with the script;
-  `load` takes a runtime path. Check `ResourceLoader.exists()` first for optional files.
-- **Exported resources are readable.** `.tres` files are converted to binary on export by
-  default (`editor/export/convert_text_resources_to_binary`), but anything in the `.pck` can
-  be extracted, so keep secrets out of them.
+- **Resource dibagi lewat referensi.** Tiap `load()` pada satu path mengembalikan objek cache yang
+  sama, jadi mengubahnya ngubah semua pemakai (dan menyimpan ulang menulis perubahan itu ke file).
+  Duplikat buat state per instance, atau set `resource_local_to_scene = true` biar ada copy per
+  instance scene.
+- **Deep copy masih ngubah sub-resource aslinya** → `duplicate(true)` cuma nyalin sub-resource yang
+  tertanam di file; yang disimpan sebagai `.tres` sendiri (mis. `stats.tres` bersama di dalam
+  `goblin.tres`) tetap objek yang sama. Pakai `duplicate_deep(Resource.DEEP_DUPLICATE_ALL)` kalau
+  itu juga harus disalin.
+- **`class_name` wajib buat pemakaian di editor dan bertipe.** Tanpa itu class-nya nggak muncul di
+  "New Resource" dan nggak bisa jadi tipe `@export`.
+- **`class_name` "not declared" cuma di headless atau CI** → cache global class di `.godot/` belum
+  ada di checkout baru. Jalankan `godot --headless --path . --import` dulu.
+- **`res://` read-only di game yang udah di-export.** Tulis data runtime ke `user://`.
+  `ResourceSaver.save` ke `res://` cuma jalan kalau dijalankan dari folder proyek.
+- **Mindahin `.gd` atau `.tres` di luar editor merusak path `ext_resource`.** Pindahin sidecar `.uid`
+  bareng script, lalu jalankan checker; uid yang masih ter-resolve bikin link-nya tetap jalan.
+- **Node yang disimpan di Resource nggak ikut diserialisasi.** Resource nyimpan data; rujuk scene
+  sebagai `PackedScene`, bukan instance node.
+- **Referensi siklik** (A pegang B pegang A) bisa gagal disimpan atau di-load dengan bersih; jaga
+  graph data tetap asiklik atau hubungkan lewat id.
+- **`preload` vs `load`.** `preload` butuh path konstan dan di-load bareng script; `load` nerima path
+  runtime. Cek `ResourceLoader.exists()` dulu buat file opsional.
+- **Resource yang di-export bisa dibaca orang.** File `.tres` secara default dikonversi ke binary
+  saat export (`editor/export/convert_text_resources_to_binary`), tapi apa pun di `.pck` bisa
+  diekstrak, jadi jangan taruh secret di situ.
 
 ## References
 
-- Read `references/resource-patterns.md` when you need threaded loading with progress,
-  `resource_local_to_scene`, `@tool` resources, a custom `ResourceFormatLoader`/`Saver`
-  for a new file type, uid handling, or a registry layout for many data files.
+- Baca `references/resource-patterns.md` kalau butuh threaded loading dengan progress,
+  `resource_local_to_scene`, resource `@tool`, `ResourceFormatLoader`/`Saver` custom buat tipe file
+  baru, penanganan uid, atau tata letak registry buat banyak file data.
 
 ## Related skills
 
-- `godot-gdscript` for the `@export` annotations that define resource fields.
-- `godot-nodes-scenes` for instancing scenes vs sharing resource data, and the checker.
-- `save-systems` for persisting runtime progress (separate from static data).
-- `godot-gdscript-headless-testing` to keep data tests in CI.
-- `unity-scriptableobjects` for the equivalent Unity pattern.
+- `godot-gdscript` buat anotasi `@export` yang mendefinisikan field resource.
+- `godot-nodes-scenes` buat instancing scene vs berbagi data resource, dan checker-nya.
+- `save-systems` buat menyimpan progress runtime (terpisah dari data statis).
+- `godot-gdscript-headless-testing` biar test data tetap jalan di CI.
+- `unity-scriptableobjects` buat pola padanannya di Unity.
 
 ## Version notes
 
-[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+[Migrasi Godot 4.8](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-`ClassDB.can_instantiate` ignores global script classes. To discover registered
-`class_name` resources, use `ProjectSettings.get_global_class_list()` and check the script path.
+`ClassDB.can_instantiate` mengabaikan global script class. Buat nemuin resource `class_name` yang
+terdaftar, pakai `ProjectSettings.get_global_class_list()` dan cek path script-nya.
 
-Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
-reference and source, and its GDScript snippets were compile-checked on a 4.8 headless binary,
-with errors only for names your project supplies (API cheat sheets were checked name by name against the 4.8 class
-reference).
+Terakhir diverifikasi: 2026-12-16 terhadap Godot 4.8-stable: catatan di bawah cocok dengan class
+reference dan source 4.8, dan snippet GDScript-nya sudah dicek kompilasi di binary headless 4.8,
+dengan error cuma untuk nama yang disediakan proyek kamu (cheat sheet API dicek nama per nama
+terhadap class reference 4.8).
 
-- `Resource.duplicate_deep()` and `DEEP_DUPLICATE_ALL` exist since 4.5.
-- `.uid` sidecar files for scripts and shaders exist since 4.4; commit them.
-- The text format writes `script_class` in the `[gd_resource]` header; since 4.6 it no
-  longer writes or reads `load_steps`, so older files that carry it still load.
+- `Resource.duplicate_deep()` dan `DEEP_DUPLICATE_ALL` ada sejak 4.5.
+- File sidecar `.uid` buat script dan shader ada sejak 4.4; commit file-file itu.
+- Format teks menulis `script_class` di header `[gd_resource]`; sejak 4.6 `load_steps` nggak lagi
+  ditulis atau dibaca, jadi file lama yang masih punya itu tetap bisa di-load.
 
-Sources: [Resource @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Resource.xml),
+Sumber: [Resource @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Resource.xml),
 [resource_format_text.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/scene/resources/resource_format_text.cpp),
 [Resources](https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html),
 [File paths in Godot projects](https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html).
